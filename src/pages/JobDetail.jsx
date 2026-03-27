@@ -1,0 +1,373 @@
+import { useState, useEffect } from 'react'
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
+import { jobService } from '../services/jobService'
+import { resumeService } from '../services/resumeService'
+import { supabase } from '../lib/supabase'
+import { MapPin, DollarSign, Calendar, Building, Clock, Heart, Send, Loader, ArrowLeft, Home, FileText } from 'lucide-react'
+
+export default function JobDetail() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { user, isCandidate } = useAuth()
+  
+  const [job, setJob] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [isFavorite, setIsFavorite] = useState(false)
+  const [applying, setApplying] = useState(false)
+  const [applied, setApplied] = useState(false)
+  const [showApplyModal, setShowApplyModal] = useState(false)
+  const [coverLetter, setCoverLetter] = useState('')
+  const [resumes, setResumes] = useState([])
+  const [selectedResume, setSelectedResume] = useState('')
+
+  useEffect(() => {
+    loadJob()
+  }, [id])
+
+  useEffect(() => {
+    if (user && job) {
+      checkFavorite()
+      checkApplied()
+    }
+  }, [user, job])
+
+  useEffect(() => {
+    if (showApplyModal && user) {
+      loadResumes()
+    }
+  }, [showApplyModal, user])
+
+  async function loadResumes() {
+    try {
+      const data = await resumeService.getResumes()
+      setResumes(data || [])
+    } catch (err) {
+      console.error('Error loading resumes:', err)
+    }
+  }
+
+  async function loadJob() {
+    try {
+      const data = await jobService.getJobById(id)
+      if (!data) {
+        setError('Job not found')
+      } else {
+        setJob(data)
+        // Increment view count
+        await jobService.incrementViewCount(id)
+      }
+    } catch (err) {
+      setError('Failed to load job')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function checkFavorite() {
+    if (!user) return
+    const { data } = await supabase
+      .from('favorites')
+      .select('id')
+      .eq('candidate_id', user.id)
+      .eq('job_id', id)
+      .single()
+    setIsFavorite(!!data)
+  }
+
+  async function checkApplied() {
+    if (!user) return
+    const { data } = await supabase
+      .from('applications')
+      .select('id')
+      .eq('candidate_id', user.id)
+      .eq('job_id', id)
+      .single()
+    setApplied(!!data)
+  }
+
+  async function toggleFavorite() {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+
+    try {
+      if (isFavorite) {
+        await supabase
+          .from('favorites')
+          .delete()
+          .eq('candidate_id', user.id)
+          .eq('job_id', id)
+        setIsFavorite(false)
+      } else {
+        await supabase
+          .from('favorites')
+          .insert({ candidate_id: user.id, job_id: id })
+        setIsFavorite(true)
+      }
+    } catch (err) {
+      console.error('Error toggling favorite:', err)
+    }
+  }
+
+  async function handleApply() {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+
+    setApplying(true)
+    try {
+      const applicationData = { 
+        candidate_id: user.id, 
+        job_id: id,
+        cover_letter: coverLetter || null,
+      }
+      
+      // Add resume_id if selected
+      if (selectedResume) {
+        applicationData.resume_id = selectedResume
+      }
+      
+      await supabase
+        .from('applications')
+        .insert(applicationData)
+      setApplied(true)
+      setShowApplyModal(false)
+    } catch (err) {
+      console.error('Error applying:', err)
+    } finally {
+      setApplying(false)
+    }
+  }
+
+  function formatSalary(job) {
+    if (!job.salary_min && !job.salary_max) return 'Not specified'
+    const currency = job.salary_currency || 'USD'
+    if (job.salary_min && job.salary_max) {
+      return `${currency} ${job.salary_min.toLocaleString()} - ${job.salary_max.toLocaleString()}`
+    }
+    if (job.salary_min) return `From ${currency} ${job.salary_min.toLocaleString()}`
+    return `Up to ${currency} ${job.salary_max.toLocaleString()}`
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader className="h-8 w-8 animate-spin text-primary-600" />
+      </div>
+    )
+  }
+
+  if (error || !job) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-12 text-center">
+        <p className="text-secondary-500">{error || 'Job not found'}</p>
+        <Link to="/jobs" className="text-primary-600 hover:text-primary-700 mt-2 inline-block">
+          Back to jobs
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <button
+        onClick={() => navigate(-1)}
+        className="flex items-center gap-2 text-secondary-600 hover:text-secondary-900 mb-6"
+      >
+        <ArrowLeft className="h-5 w-5" />
+        Back
+      </button>
+
+      <div className="bg-white rounded-xl shadow-sm border border-secondary-100 overflow-hidden">
+        {/* Header */}
+        <div className="p-6 border-b border-secondary-100">
+          {/* Company Info */}
+          {job.companies && (
+            <div className="mb-4 p-4 bg-secondary-50 rounded-lg flex items-center gap-4">
+              {job.companies.logo_url ? (
+                <img src={job.companies.logo_url} alt="" className="w-12 h-12 rounded-lg object-cover" />
+              ) : (
+                <div className="w-12 h-12 rounded-lg bg-primary-100 flex items-center justify-center">
+                  <Building className="w-6 h-6 text-primary-600" />
+                </div>
+              )}
+              <div>
+                <p className="font-medium text-secondary-900">{job.companies.name}</p>
+                {job.companies.website && (
+                  <a 
+                    href={job.companies.website} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-sm text-primary-600 hover:text-primary-700"
+                  >
+                    {job.companies.website.replace(/^https?:\/\//, '')}
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-between items-start">
+            <div>
+              <h1 className="text-2xl font-bold text-secondary-900">{job.title}</h1>
+              <p className="text-lg text-secondary-600 mt-1">{job.company_name}</p>
+            </div>
+            {isCandidate && (
+              <button
+                onClick={toggleFavorite}
+                className={`p-2 rounded-lg border transition-colors ${
+                  isFavorite
+                    ? 'bg-red-50 border-red-200 text-red-600'
+                    : 'border-secondary-200 text-secondary-400 hover:text-red-500 hover:border-red-200'
+                }`}
+              >
+                <Heart className={`h-6 w-6 ${isFavorite ? 'fill-current' : ''}`} />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-4 mt-4 text-sm text-secondary-500">
+            {job.location_city && (
+              <span className="flex items-center gap-1">
+                <MapPin className="h-4 w-4" />
+                {job.location_city}{job.location_state && `, ${job.location_state}`}
+              </span>
+            )}
+            {job.job_type === 'remote' ? (
+              <span className="flex items-center gap-1">
+                <Home className="h-4 w-4" />
+                Remote
+              </span>
+            ) : (
+              <span className="capitalize">
+                {job.job_type === 'on-site' ? 'On Site' : job.job_type}
+              </span>
+            )}
+            <span className="flex items-center gap-1">
+              <DollarSign className="h-4 w-4" />
+              {formatSalary(job)}
+            </span>
+            <span className="flex items-center gap-1">
+              <Clock className="h-4 w-4" />
+              Posted {new Date(job.created_at).toLocaleDateString()}
+            </span>
+            {job.application_deadline && (
+              <span className="flex items-center gap-1">
+                <Calendar className="h-4 w-4" />
+                Due {new Date(job.application_deadline).toLocaleDateString()}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Description */}
+        <div className="p-6">
+          <h2 className="text-lg font-semibold text-secondary-900 mb-4">Job Description</h2>
+          <div className="prose prose-secondary max-w-none text-secondary-600 whitespace-pre-wrap">
+            {job.description}
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="p-6 bg-secondary-50 border-t border-secondary-100">
+          {applied ? (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+              <p className="text-green-700 font-medium">You've applied to this job</p>
+              <p className="text-green-600 text-sm mt-1">Check your dashboard for status updates</p>
+            </div>
+          ) : isCandidate && user ? (
+            <button
+              onClick={() => setShowApplyModal(true)}
+              className="w-full flex justify-center items-center gap-2 py-3 px-6 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+            >
+              <Send className="h-5 w-5" />
+              Apply Now
+            </button>
+          ) : isCandidate ? (
+            <Link
+              to="/login"
+              className="block w-full text-center py-3 px-6 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+            >
+              Sign in to Apply
+            </Link>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Apply Modal */}
+      {showApplyModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6">
+            <h3 className="text-xl font-bold text-secondary-900 mb-4">Apply to {job.title}</h3>
+            <p className="text-secondary-500 mb-4">at {job.company_name}</p>
+            
+            {/* Resume Selection */}
+            {resumes.length > 0 && (
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-secondary-700 mb-2">
+                  <FileText className="w-4 h-4 inline mr-1" />
+                  Attach Resume (optional)
+                </label>
+                <select
+                  value={selectedResume}
+                  onChange={e => setSelectedResume(e.target.value)}
+                  className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
+                >
+                  <option value="">No resume attached</option>
+                  {resumes.map(resume => (
+                    <option key={resume.id} value={resume.id}>
+                      {resume.filename} {resume.is_primary ? '(Primary)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-secondary-700 mb-2">
+                Cover Letter (optional)
+              </label>
+              <textarea
+                rows={4}
+                value={coverLetter}
+                onChange={e => setCoverLetter(e.target.value)}
+                className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
+                placeholder="Tell the employer why you're a great fit..."
+              />
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowApplyModal(false)}
+                className="flex-1 py-3 px-4 border border-secondary-300 text-secondary-700 rounded-lg hover:bg-secondary-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleApply}
+                disabled={applying}
+                className="flex-1 flex justify-center items-center gap-2 py-3 px-4 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 transition-colors"
+              >
+                {applying ? (
+                  <>
+                    <Loader className="h-5 w-5 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-5 w-5" />
+                    Submit Application
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
