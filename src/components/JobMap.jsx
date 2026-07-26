@@ -60,21 +60,24 @@ function MarkerClusterGroup({ jobs }) {
     
     // Add markers for each job
     jobs.forEach(job => {
-      const marker = L.marker([job.lat, job.lng], { icon: jobIcon })
-      
-      const popupContent = `
-        <div class="min-w-48">
-          <h3 class="font-semibold text-secondary-900">${job.title}</h3>
-          <p class="text-sm text-secondary-600">${job.company_name}</p>
-          <p class="text-xs text-secondary-500 mt-1">
-            ${job.location_city || ''}${job.location_state ? `, ${job.location_state}` : ''}
-          </p>
-          <a href="/jobs/${job.id}" class="text-sm text-primary-600 hover:text-primary-700 mt-2 inline-block">
-            View Details
-          </a>
-        </div>
+      const marker = L.marker([Number(job.latitude), Number(job.longitude)], { icon: jobIcon })
+
+      const popupNode = document.createElement('div')
+      popupNode.className = 'min-w-48'
+      popupNode.innerHTML = `
+        <h3 class="font-semibold text-secondary-900"></h3>
+        <p class="text-sm text-secondary-600"></p>
+        <p class="text-xs text-secondary-500 mt-1"></p>
+        <a class="text-sm text-primary-600 hover:text-primary-700 mt-2 inline-block"></a>
       `
-      marker.bindPopup(popupContent)
+      const [titleEl, companyEl, locationEl, linkEl] = popupNode.children
+      titleEl.textContent = job.title || ''
+      companyEl.textContent = job.company_name || ''
+      locationEl.textContent = [job.location_city, job.location_state].filter(Boolean).join(', ')
+      linkEl.href = `/jobs/${job.id}`
+      linkEl.textContent = 'View Details'
+
+      marker.bindPopup(popupNode)
       clusterGroupRef.current.addLayer(marker)
     })
     
@@ -95,11 +98,11 @@ function FitBounds({ jobs }) {
   const map = useMap()
   
   useEffect(() => {
-    const validJobs = jobs.filter(j => j.lat && j.lng)
+    const validJobs = jobs.filter(j => j.latitude != null && j.longitude != null)
     if (validJobs.length === 0) return
-    
+
     const bounds = L.latLngBounds(
-      validJobs.map(j => [j.lat, j.lng])
+      validJobs.map(j => [Number(j.latitude), Number(j.longitude)])
     )
     map.fitBounds(bounds, { padding: [50, 50] })
   }, [jobs, map])
@@ -108,7 +111,7 @@ function FitBounds({ jobs }) {
 }
 
 export default function JobMap({ jobs = [] }) {
-  const jobsWithCoords = jobs.filter(j => j.lat && j.lng)
+  const jobsWithCoords = jobs.filter(j => j.latitude != null && j.longitude != null)
   
   // Default center (US)
   const defaultCenter = [39.8283, -98.5795]

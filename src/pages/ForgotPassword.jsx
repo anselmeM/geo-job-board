@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { Mail, ArrowLeft, Loader } from 'lucide-react'
+import { ArrowLeft, Loader, Mail } from 'lucide-react'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')

@@ -1,19 +1,23 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { jobService, geocodingService } from '../services/jobService'
+import { Search, Filter, Save, Loader, MapPin, Navigation, Home, DollarSign, Calendar } from 'lucide-react'
+import { useJobs } from '../hooks/useJobs'
+import { geocodingService } from '../services/jobService'
 import searchService from '../services/searchService'
 import { useAuth } from '../contexts/AuthContext'
-import { MapPin, DollarSign, Calendar, Search, Filter, Loader, Home, Navigation, Save } from 'lucide-react'
+import { useToast } from '../contexts/ToastContext'
+import { formatSalary } from '../utils/format'
 import JobMap from '../components/JobMap'
 import SavedSearchList from '../components/SavedSearchList'
 
+
+
 export default function JobSearch() {
   const { user, isCandidate } = useAuth()
-  const [jobs, setJobs] = useState([])
-  const [loading, setLoading] = useState(true)
+  const { toast } = useToast()
   const [showFilters, setShowFilters] = useState(false)
   const [showMap, setShowMap] = useState(true)
-  
+
   const [filters, setFilters] = useState({
     search: '',
     jobType: 'all',
@@ -30,20 +34,11 @@ export default function JobSearch() {
   const [locationLoading, setLocationLoading] = useState(false)
   const [savedSearches, setSavedSearches] = useState([])
 
-  useEffect(() => {
-    loadJobs()
-    loadSavedSearches()
-  }, [filters])
+  const { data: jobs = [], isLoading } = useJobs(filters)
 
-  async function loadSavedSearches() {
-    if (!user || !isCandidate) return
-    try {
-      const searches = await searchService.getSavedSearches(user.id)
-      setSavedSearches(searches)
-    } catch (err) {
-      console.log('No saved searches')
-    }
-  }
+  useEffect(() => {
+    if (isCandidate && user) loadSavedSearches()
+  }, [user])
 
   async function handleSaveSearch() {
     if (!user) return
@@ -62,7 +57,16 @@ export default function JobSearch() {
       await loadSavedSearches()
     } catch (err) {
       console.error('Error saving search:', err)
-      alert('Failed to save search')
+      toast.error('Failed to save search')
+    }
+  }
+
+  async function loadSavedSearches() {
+    try {
+      const searches = await searchService.getSavedSearches(user.id)
+      setSavedSearches(searches)
+    } catch (err) {
+      console.error('Error loading saved searches:', err)
     }
   }
 
@@ -83,35 +87,9 @@ export default function JobSearch() {
   async function handleDeleteSavedSearch(id) {
     try {
       await searchService.deleteSavedSearch(id)
-      setSavedSearches(savedSearches.filter(s => s.id !== id))
+      setSavedSearches(prev => prev.filter(s => s.id !== id))
     } catch (err) {
       console.error('Error deleting search:', err)
-    }
-  }
-
-  useEffect(() => {
-    loadJobs()
-  }, [filters])
-
-  async function loadJobs() {
-    setLoading(true)
-    try {
-      const data = await jobService.getJobs({
-        search: filters.search,
-        jobType: filters.jobType,
-        salaryMin: filters.salaryMin ? parseInt(filters.salaryMin) : null,
-        salaryMax: filters.salaryMax ? parseInt(filters.salaryMax) : null,
-        sortBy: filters.sortBy,
-        sortOrder: filters.sortOrder,
-        locationLat: filters.locationLat,
-        locationLng: filters.locationLng,
-        distance: filters.distance,
-      })
-      setJobs(data)
-    } catch (error) {
-      console.error('Error loading jobs:', error)
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -127,11 +105,11 @@ export default function JobSearch() {
           locationLng: result.lng,
         }))
       } else {
-        alert('Location not found. Please try a different address.')
+        toast.error('Location not found. Please try a different address.')
       }
     } catch (err) {
       console.error('Geocoding error:', err)
-      alert('Error finding location. Please try again.')
+      toast.error('Error finding location. Please try again.')
     } finally {
       setLocationLoading(false)
     }
@@ -144,16 +122,6 @@ export default function JobSearch() {
       locationLat: null,
       locationLng: null,
     }))
-  }
-
-  function formatSalary(job) {
-    if (!job.salary_min && !job.salary_max) return null
-    const currency = job.salary_currency || 'USD'
-    if (job.salary_min && job.salary_max) {
-      return `${currency} ${job.salary_min.toLocaleString()} - ${job.salary_max.toLocaleString()}`
-    }
-    if (job.salary_min) return `From ${currency} ${job.salary_min.toLocaleString()}`
-    return `Up to ${currency} ${job.salary_max.toLocaleString()}`
   }
 
   return (
@@ -318,10 +286,17 @@ export default function JobSearch() {
         )}
       </div>
 
+      {/* Saved Searches */}
+      <SavedSearchList
+        searches={savedSearches}
+        onRun={handleRunSavedSearch}
+        onDelete={handleDeleteSavedSearch}
+      />
+
       <div className="flex gap-6">
         {/* Job List */}
         <div className={`${showMap ? 'flex-1' : 'max-w-4xl mx-auto'}`}>
-          {loading ? (
+          {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <Loader className="h-8 w-8 animate-spin text-primary-600" />
             </div>

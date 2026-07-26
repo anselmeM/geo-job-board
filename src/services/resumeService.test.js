@@ -1,30 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { resumeService } from '../services/resumeService'
 
-// Mock supabase
-const mockSupabase = {
-  from: vi.fn(() => ({
-    select: vi.fn(() => Promise.resolve({ data: [], error: null })),
-    insert: vi.fn(() => ({
-      select: vi.fn(() => ({
-        single: vi.fn(() => Promise.resolve({ data: null, error: null })),
-      })),
-    })),
-    update: vi.fn(() => ({
-      eq: vi.fn(() => Promise.resolve({ error: null })),
-    })),
-    delete: vi.fn(() => ({
-      eq: vi.fn(() => Promise.resolve({ error: null })),
-    })),
-  })),
+const mockSupabase = vi.hoisted(() => ({
+  from: vi.fn(),
   storage: {
-    from: vi.fn(() => ({
-      upload: vi.fn(() => Promise.resolve({ error: null })),
-      getPublicUrl: vi.fn(() => ({ data: { publicUrl: 'https://example.com/test.pdf' } })),
-      remove: vi.fn(() => Promise.resolve({ error: null })),
-    })),
+    from: vi.fn(),
   },
-}
+}))
 
 vi.mock('../lib/supabase', () => ({ supabase: mockSupabase }))
 
@@ -36,7 +18,9 @@ describe('resumeService', () => {
   describe('getResumes', () => {
     it('should return empty array when no resumes', async () => {
       mockSupabase.from.mockReturnValue({
-        select: vi.fn().mockResolvedValue({ data: [], error: null }),
+        select: vi.fn().mockReturnValue({
+          order: vi.fn().mockResolvedValue({ data: [], error: null }),
+        }),
       })
 
       const result = await resumeService.getResumes()
@@ -50,7 +34,9 @@ describe('resumeService', () => {
       ]
 
       mockSupabase.from.mockReturnValue({
-        select: vi.fn().mockResolvedValue({ data: mockResumes, error: null }),
+        select: vi.fn().mockReturnValue({
+          order: vi.fn().mockResolvedValue({ data: mockResumes, error: null }),
+        }),
       })
 
       const result = await resumeService.getResumes()
@@ -98,7 +84,6 @@ describe('resumeService', () => {
     })
 
     it('should validate file size - reject oversized file', async () => {
-      // Create a file larger than 5MB
       const largeContent = new Array(6 * 1024 * 1024).fill('x').join('')
       const mockFile = new File([largeContent], 'resume.pdf', { type: 'application/pdf' })
 
@@ -163,15 +148,14 @@ describe('resumeService', () => {
 
   describe('setPrimaryResume', () => {
     it('should set resume as primary', async () => {
-      mockSupabase.from.mockReturnValue({
-        update: vi.fn()
-          .mockReturnValue({
+      mockSupabase.from
+        .mockReturnValueOnce({
+          update: vi.fn().mockReturnValue({
             eq: vi.fn().mockResolvedValue({ error: null }),
-          })
-          .mockReturnValueOnce({
-            eq: vi.fn().mockResolvedValue({ error: null }),
-          })
-          .mockReturnValueOnce({
+          }),
+        })
+        .mockReturnValueOnce({
+          update: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
               select: vi.fn().mockReturnValue({
                 single: vi.fn().mockResolvedValue({
@@ -181,7 +165,7 @@ describe('resumeService', () => {
               }),
             }),
           }),
-      })
+        })
 
       const result = await resumeService.setPrimaryResume('1', 'candidate-1')
       expect(result).toBeDefined()
@@ -195,23 +179,22 @@ describe('resumeService', () => {
         storage_path: 'https://storage.test.com/resumes/candidate-1/123.pdf',
       }
 
-      mockSupabase.from.mockReturnValue({
-        select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            single: vi.fn().mockResolvedValue({ data: mockResume, error: null }),
+      mockSupabase.from
+        .mockReturnValueOnce({
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({ data: mockResume, error: null }),
+            }),
           }),
-        }),
-      })
+        })
+        .mockReturnValueOnce({
+          delete: vi.fn().mockReturnValue({
+            eq: vi.fn().mockResolvedValue({ error: null }),
+          }),
+        })
 
       mockSupabase.storage.from.mockReturnValue({
         remove: vi.fn().mockResolvedValue({ error: null }),
-      })
-
-      // Delete call
-      mockSupabase.from.mockReturnValue({
-        delete: vi.fn().mockReturnValue({
-          eq: vi.fn().mockResolvedValue({ error: null }),
-        }),
       })
 
       await expect(resumeService.deleteResume('1')).resolves.toBeUndefined()

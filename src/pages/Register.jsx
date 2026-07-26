@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { Eye, EyeOff, UserPlus, Briefcase, Users } from 'lucide-react'
+import { Briefcase, Eye, EyeOff, UserPlus, Users } from 'lucide-react'
+
 
 export default function Register() {
   const [email, setEmail] = useState('')

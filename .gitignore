@@ -3,6 +3,12 @@
 .env.local
 .env.*.local
 
+# Coverage reports
+coverage
+
+# Tool configs
+.roo
+
 # Logs
 logs
 *.log

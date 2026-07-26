@@ -1,39 +1,21 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext'
-import { jobService } from '../services/jobService'
-import { MapPin, DollarSign, Calendar, Eye, Edit, Trash2, Plus, Loader, BarChart3 } from 'lucide-react'
+import { useEmployerJobs, useDeleteJob } from '../hooks/useJobs'
+import { formatSalary, formatPostedDate } from '../utils/format'
+import { BarChart3, Calendar, DollarSign, Edit, Eye, Loader, MapPin, Plus, Trash2 } from 'lucide-react'
 
 export default function EmployerDashboard() {
-  const { user } = useAuth()
   const navigate = useNavigate()
-  const [jobs, setJobs] = useState([])
-  const [loading, setLoading] = useState(true)
+  const { data: jobs = [], isLoading } = useEmployerJobs()
+  const deleteMutation = useDeleteJob()
   const [deleting, setDeleting] = useState(null)
-
-  useEffect(() => {
-    loadJobs()
-  }, [user])
-
-  async function loadJobs() {
-    if (!user) return
-    try {
-      const data = await jobService.getEmployerJobs(user.id)
-      setJobs(data)
-    } catch (error) {
-      console.error('Error loading jobs:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
 
   async function handleDelete(jobId) {
     if (!confirm('Are you sure you want to delete this job?')) return
-    
+
     setDeleting(jobId)
     try {
-      await jobService.deleteJob(jobId)
-      setJobs(jobs.filter(j => j.id !== jobId))
+      await deleteMutation.mutateAsync(jobId)
     } catch (error) {
       console.error('Error deleting job:', error)
     } finally {
@@ -41,17 +23,7 @@ export default function EmployerDashboard() {
     }
   }
 
-  function formatSalary(job) {
-    if (!job.salary_min && !job.salary_max) return 'Not specified'
-    const currency = job.salary_currency || 'USD'
-    if (job.salary_min && job.salary_max) {
-      return `${currency} ${job.salary_min.toLocaleString()} - ${job.salary_max.toLocaleString()}`
-    }
-    if (job.salary_min) return `From ${currency} ${job.salary_min.toLocaleString()}`
-    return `Up to ${currency} ${job.salary_max.toLocaleString()}`
-  }
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader className="h-8 w-8 animate-spin text-primary-600" />
@@ -119,7 +91,7 @@ export default function EmployerDashboard() {
                     </span>
                     <span className="flex items-center gap-1">
                       <DollarSign className="h-4 w-4" />
-                      {formatSalary(job)}
+                      {formatSalary(job, 'Not specified')}
                     </span>
                     <span className="capitalize flex items-center gap-1">
                       {job.job_type === 'on-site' ? 'On Site' : job.job_type}
@@ -127,7 +99,7 @@ export default function EmployerDashboard() {
                     {job.application_deadline && (
                       <span className="flex items-center gap-1">
                         <Calendar className="h-4 w-4" />
-                        Due: {new Date(job.application_deadline).toLocaleDateString()}
+                        Due: {formatPostedDate(job.application_deadline)}
                       </span>
                     )}
                     <span className="flex items-center gap-1">

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
-import { User, Mail, Briefcase, Save, Loader } from 'lucide-react'
+import { Briefcase, Loader, Mail, Save, User } from 'lucide-react'
+
 
 export default function Profile() {
   const { user, profile, updateProfile } = useAuth()

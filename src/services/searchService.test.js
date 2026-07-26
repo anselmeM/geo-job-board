@@ -1,19 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { searchService } from '../services/searchService'
 
-// Mock supabase
-const mockSupabase = {
-  from: vi.fn(() => ({
-    select: vi.fn(() => ({
-      eq: vi.fn(() => ({
-        or: vi.fn().mockResolvedValue({ data: [], error: null }),
-        then: vi.fn(),
-      })),
-      then: vi.fn(),
-    })),
-  })),
+const mockSupabase = vi.hoisted(() => ({
+  from: vi.fn(),
   rpc: vi.fn(),
-}
+}))
 
 vi.mock('../lib/supabase', () => ({ supabase: mockSupabase }))
 
@@ -30,7 +21,9 @@ describe('searchService', () => {
 
       mockSupabase.from.mockReturnValue({
         select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+          eq: vi.fn().mockReturnValue({
+            order: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+          }),
         }),
       })
 
@@ -39,17 +32,22 @@ describe('searchService', () => {
     })
 
     it('should filter by job type', async () => {
+      const mockJobs = [
+        { id: '2', title: 'Designer', company_name: 'Design Co', job_type: 'full-time' },
+      ]
+
       mockSupabase.from.mockReturnValue({
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
-            or: vi.fn().mockResolvedValue({ data: [], error: null }),
+            eq: vi.fn().mockReturnValue({
+              order: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+            }),
           }),
         }),
       })
 
-      await searchService.searchJobs('', { jobType: 'full-time' })
-      // Verify that job_type filter was applied
-      expect(mockSupabase.from).toHaveBeenCalledWith('jobs')
+      const result = await searchService.searchJobs('', { jobType: 'full-time' })
+      expect(result).toEqual(mockJobs)
     })
 
     it('should calculate relevance score when query provided', async () => {
@@ -59,7 +57,11 @@ describe('searchService', () => {
 
       mockSupabase.from.mockReturnValue({
         select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+          eq: vi.fn().mockReturnValue({
+            or: vi.fn().mockReturnValue({
+              order: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+            }),
+          }),
         }),
       })
 
@@ -82,21 +84,27 @@ describe('searchService', () => {
         .mockReturnValueOnce({
           select: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
-              ilike: vi.fn().mockResolvedValue({ data: mockTitles, error: null }),
+              ilike: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue({ data: mockTitles, error: null }),
+              }),
             }),
           }),
         })
         .mockReturnValueOnce({
           select: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
-              ilike: vi.fn().mockResolvedValue({ data: mockCompanies, error: null }),
+              ilike: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue({ data: mockCompanies, error: null }),
+              }),
             }),
           }),
         })
         .mockReturnValueOnce({
           select: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
-              ilike: vi.fn().mockResolvedValue({ data: [], error: null }),
+              ilike: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue({ data: [], error: null }),
+              }),
             }),
           }),
         })
@@ -161,27 +169,45 @@ describe('searchService', () => {
   })
 
   describe('advancedSearch', () => {
-    it('should use RPC when available', async () => {
-      const mockResults = [{ id: '1', title: 'Advanced Job' }]
+    it('should use RPC when available and normalize searchScore', async () => {
+      const mockResults = [{ id: '1', title: 'Advanced Job', rank: 0.85 }]
 
       mockSupabase.rpc.mockResolvedValue({ data: mockResults, error: null })
 
       const result = await searchService.advancedSearch('developer')
-      expect(result).toEqual(mockResults)
+      expect(result).toEqual([
+        { id: '1', title: 'Advanced Job', rank: 0.85, searchScore: 0.85 },
+      ])
+    })
+
+    it('should default searchScore to 0 when rank is missing', async () => {
+      mockSupabase.rpc.mockResolvedValue({
+        data: [{ id: '1', title: 'No Rank' }],
+        error: null,
+      })
+
+      const result = await searchService.advancedSearch('developer')
+      expect(result[0].searchScore).toBe(0)
     })
 
     it('should fall back to basic search on RPC error', async () => {
       mockSupabase.rpc.mockRejectedValue(new Error('RPC not available'))
 
-      const mockBasicResults = [{ id: '1', title: 'Basic Job' }]
       mockSupabase.from.mockReturnValue({
         select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockResolvedValue({ data: mockBasicResults, error: null }),
+          eq: vi.fn().mockReturnValue({
+            or: vi.fn().mockReturnValue({
+              order: vi.fn().mockResolvedValue({
+                data: [{ id: '1', title: 'Basic Job' }],
+                error: null,
+              }),
+            }),
+          }),
         }),
       })
 
       const result = await searchService.advancedSearch('developer')
-      expect(result).toEqual(mockBasicResults)
+      expect(result).toEqual([{ id: '1', title: 'Basic Job', searchScore: 0 }])
     })
   })
 })

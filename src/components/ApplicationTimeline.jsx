@@ -50,14 +50,14 @@ export function ApplicationTimeline({ timeline, className = '' }) {
       <div className="space-y-4">
         {timeline.map((event, index) => {
           const config = STATUS_CONFIG[event.status] || STATUS_CONFIG.pending
-          const Icon = config.icon
           const isLatest = index === timeline.length - 1
-          
+
+          const IconComponent = config.icon
           return (
             <div key={event.id || index} className="relative flex items-start gap-3">
               {/* Icon */}
               <div className={`relative z-10 flex items-center justify-center w-8 h-8 rounded-full ${config.bgColor}`}>
-                <Icon className={`w-4 h-4 ${config.color}`} />
+                <IconComponent className={`w-4 h-4 ${config.color}`} />
               </div>
               
               {/* Content */}
@@ -85,11 +85,11 @@ export function ApplicationTimeline({ timeline, className = '' }) {
 
 export function ApplicationStatusBadge({ status, className = '' }) {
   const config = STATUS_CONFIG[status] || STATUS_CONFIG.pending
-  const Icon = config.icon
+  const IconComponent = config.icon
 
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${config.bgColor} ${config.color} ${className}`}>
-      <Icon className="w-3.5 h-3.5" />
+      <IconComponent className="w-3.5 h-3.5" />
       {config.label}
     </span>
   )
@@ -97,8 +97,6 @@ export function ApplicationStatusBadge({ status, className = '' }) {
 
 export function ApplicationCard({ application, onClick }) {
   const { job, status, applied_at, timeline } = application
-  const statusConfig = STATUS_CONFIG[status] || STATUS_CONFIG.pending
-  const StatusIcon = statusConfig.icon
 
   return (
     <div 

@@ -2,7 +2,10 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import companyService from '../services/companyService'
-import { Building2, Globe, Users, Briefcase, Upload, Loader2, Save } from 'lucide-react'
+import { useCompany } from '../hooks/useJobs'
+import { useQueryClient } from '@tanstack/react-query'
+import { useToast } from '../contexts/ToastContext'
+import { Briefcase, Building2, Globe, Loader2, Save, Upload, Users } from 'lucide-react'
 
 const COMPANY_SIZES = [
   { value: '1-10', label: '1-10 employees' },
@@ -31,12 +34,14 @@ const INDUSTRIES = [
 export default function CompanyProfile() {
   const { user, profile } = useAuth()
   const navigate = useNavigate()
-  
-  const [loading, setLoading] = useState(true)
+
+  const { data: company, isLoading } = useCompany()
+  const queryClient = useQueryClient()
+  const { toast } = useToast()
+
   const [saving, setSaving] = useState(false)
-  const [company, setCompany] = useState(null)
   const [error, setError] = useState('')
-  
+
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -49,37 +54,25 @@ export default function CompanyProfile() {
 
   useEffect(() => {
     if (!profile) return
-    
+
     if (profile.role !== 'employer') {
       navigate('/dashboard')
       return
     }
+  }, [profile])
 
-    loadCompany()
-  }, [profile, user])
-
-  const loadCompany = async () => {
-    try {
-      setLoading(true)
-      const data = await companyService.getCompanyByEmployer(user.id)
-      
-      if (data) {
-        setCompany(data)
-        setFormData({
-          name: data.name || '',
-          description: data.description || '',
-          website: data.website || '',
-          size: data.size || '',
-          industry: data.industry || [],
-        })
-        setLogoPreview(data.logo_url || '')
-      }
-    } catch (err) {
-      console.error('Error loading company:', err)
-    } finally {
-      setLoading(false)
+  useEffect(() => {
+    if (company) {
+      setFormData({
+        name: company.name || '',
+        description: company.description || '',
+        website: company.website || '',
+        size: company.size || '',
+        industry: company.industry || [],
+      })
+      setLogoPreview(company.logo_url || '')
     }
-  }
+  }, [company])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -134,11 +127,9 @@ export default function CompanyProfile() {
         await companyService.createCompany(companyData)
       }
 
-      // Reload company data
-      await loadCompany()
-      
-      // Show success (in a real app, you'd show a toast)
-      alert('Company profile saved successfully!')
+      // Refresh the company data
+      queryClient.invalidateQueries({ queryKey: ['company', user.id] })
+      toast.success('Company profile saved successfully!')
     } catch (err) {
       console.error('Error saving company:', err)
       setError(err.message || 'Failed to save company profile')
@@ -147,7 +138,7 @@ export default function CompanyProfile() {
     }
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="w-8 h-8 animate-spin text-primary-600" />

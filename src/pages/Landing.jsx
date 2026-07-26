@@ -1,5 +1,6 @@
+
 import { Link } from 'react-router-dom'
-import { MapPin, Search, Briefcase, Users, ArrowRight, Globe } from 'lucide-react'
+import { ArrowRight, Briefcase, Globe, MapPin, Search } from 'lucide-react'
 
 export default function Landing() {
   return (

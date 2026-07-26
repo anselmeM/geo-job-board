@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
-import { Eye, EyeOff, Lock, Loader } from 'lucide-react'
+import { Eye, EyeOff, Loader, Lock } from 'lucide-react'
+
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams()

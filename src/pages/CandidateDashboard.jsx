@@ -1,70 +1,25 @@
-import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
-import { supabase } from '../lib/supabase'
-import { Link } from 'react-router-dom'
-import { Briefcase, MapPin, DollarSign, Calendar, Loader, Heart, Send, FileText, Trash2 } from 'lucide-react'
 import ResumeUploader from '../components/ResumeUploader'
 import resumeService from '../services/resumeService'
+import { formatSalary, formatPostedDate } from '../utils/format'
+import { Calendar, DollarSign, FileText, Heart, Loader, MapPin, Send, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useResumes, useSavedJobs, useAppliedJobs } from '../hooks/useJobs'
+import { useQueryClient } from '@tanstack/react-query'
 
 export default function CandidateDashboard() {
   const { user } = useAuth()
-  const [loading, setLoading] = useState(true)
-  const [savedJobs, setSavedJobs] = useState([])
-  const [appliedJobs, setAppliedJobs] = useState([])
-  const [resumes, setResumes] = useState([])
-  const [resumesLoading, setResumesLoading] = useState(true)
+  const { data: resumes = [], isLoading: resumesLoading } = useResumes()
+  const { data: savedJobs = [] } = useSavedJobs()
+  const { data: appliedJobs = [], isLoading: applicationsLoading } = useAppliedJobs()
+  const queryClient = useQueryClient()
 
-  useEffect(() => {
-    if (user) {
-      loadData()
-    }
-  }, [user])
-
-  async function loadData() {
-    setLoading(true)
-    try {
-      // Load saved jobs (favorites)
-      const { data: favorites } = await supabase
-        .from('favorites')
-        .select('job_id, jobs(*)')
-        .eq('candidate_id', user.id)
-      
-      if (favorites) {
-        setSavedJobs(favorites.map(f => f.jobs).flat())
-      }
-
-      // Load applied jobs
-      const { data: applications } = await supabase
-        .from('applications')
-        .select('*, jobs(*)')
-        .eq('candidate_id', user.id)
-      
-      if (applications) {
-        setAppliedJobs(applications.map(a => ({ ...a.jobs, application_status: a.status, applied_at: a.applied_at })))
-      }
-
-      // Load resumes
-      setResumesLoading(true)
-      try {
-        const data = await resumeService.getResumes()
-        setResumes(data || [])
-      } catch {
-        console.log('No resumes yet')
-        setResumes([])
-      } finally {
-        setResumesLoading(false)
-      }
-    } catch {
-      console.error('Error loading data')
-    } finally {
-      setLoading(false)
-    }
-  }
+  const isLoading = resumesLoading || applicationsLoading
 
   async function handleDeleteResume(id) {
     try {
       await resumeService.deleteResume(id)
-      setResumes(resumes.filter(r => r.id !== id))
+      queryClient.invalidateQueries({ queryKey: ['resumes', user.id] })
     } catch (err) {
       console.error('Error deleting resume:', err)
     }
@@ -73,23 +28,13 @@ export default function CandidateDashboard() {
   async function handleSetPrimary(id) {
     try {
       await resumeService.setPrimaryResume(id, user.id)
-      setResumes(resumes.map(r => ({ ...r, is_primary: r.id === id })))
+      queryClient.invalidateQueries({ queryKey: ['resumes', user.id] })
     } catch (err) {
       console.error('Error setting primary resume:', err)
     }
   }
 
-  function formatSalary(job) {
-    if (!job.salary_min && !job.salary_max) return null
-    const currency = job.salary_currency || 'USD'
-    if (job.salary_min && job.salary_max) {
-      return `${currency} ${job.salary_min.toLocaleString()} - ${job.salary_max.toLocaleString()}`
-    }
-    if (job.salary_min) return `From ${currency} ${job.salary_min.toLocaleString()}`
-    return `Up to ${currency} ${job.salary_max.toLocaleString()}`
-  }
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader className="h-8 w-8 animate-spin text-primary-600" />
@@ -123,7 +68,7 @@ export default function CandidateDashboard() {
                       <div>
                         <p className="font-medium text-gray-900">{resume.filename}</p>
                         <p className="text-sm text-gray-500">
-                          {new Date(resume.created_at).toLocaleDateString()}
+                          {formatPostedDate(resume.created_at)}
                           {resume.is_primary && <span className="ml-2 text-green-600">• Primary</span>}
                         </p>
                       </div>
@@ -151,8 +96,8 @@ export default function CandidateDashboard() {
             
             <ResumeUploader 
               candidateId={user.id} 
-              onUploadComplete={(resume) => {
-                setResumes([...resumes, resume])
+              onUploadComplete={() => {
+                queryClient.invalidateQueries({ queryKey: ['resumes', user.id] })
               }}
             />
           </div>
@@ -202,6 +147,8 @@ export default function CandidateDashboard() {
         </section>
 
         {/* Applied Jobs Section */}
+
+        {/* Applied Jobs Section */}
         <section>
           <div className="flex items-center gap-2 mb-4">
             <Send className="h-5 w-5 text-primary-600" />
@@ -236,7 +183,7 @@ export default function CandidateDashboard() {
                         )}
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
-                          Applied {new Date(job.applied_at).toLocaleDateString()}
+                          Applied {formatPostedDate(job.applied_at)}
                         </span>
                       </div>
                     </div>

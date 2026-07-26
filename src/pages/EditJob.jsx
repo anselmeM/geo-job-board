@@ -1,19 +1,22 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { jobService, geocodingService } from '../services/jobService'
-import { MapPin, DollarSign, Calendar, Briefcase, Loader, ArrowLeft } from 'lucide-react'
+import { geocodingService } from '../services/jobService'
+import { useJob, useUpdateJob } from '../hooks/useJobs'
+import { ArrowLeft, Briefcase, Loader, MapPin } from 'lucide-react'
 
 export default function EditJob() {
   const { id } = useParams()
   const { user } = useAuth()
   const navigate = useNavigate()
-  
+
+  const { data: job, isLoading: fetching } = useJob(id)
+  const updateMutation = useUpdateJob()
+
   const [loading, setLoading] = useState(false)
-  const [fetching, setFetching] = useState(true)
   const [geocoding, setGeocoding] = useState(false)
   const [error, setError] = useState('')
-  
+
   const [formData, setFormData] = useState({
     title: '',
     company_name: '',
@@ -33,22 +36,11 @@ export default function EditJob() {
   })
 
   useEffect(() => {
-    loadJob()
-  }, [id])
-
-  async function loadJob() {
-    try {
-      const job = await jobService.getJobById(id)
-      if (!job) {
-        setError('Job not found')
-        return
-      }
-      // Check ownership
+    if (job) {
       if (job.employer_id !== user?.id) {
         setError('You can only edit your own jobs')
         return
       }
-      
       setFormData({
         title: job.title || '',
         company_name: job.company_name || '',
@@ -66,12 +58,8 @@ export default function EditJob() {
         application_deadline: job.application_deadline || '',
         is_active: job.is_active ?? true,
       })
-    } catch (err) {
-      setError('Failed to load job')
-    } finally {
-      setFetching(false)
     }
-  }
+  }, [job])
 
   async function handleGeocode() {
     if (!formData.location_address) {
@@ -95,6 +83,7 @@ export default function EditJob() {
       }
     } catch (err) {
       setError('Geocoding failed. Please enter coordinates manually.')
+      console.error('Geocoding error:', err)
     } finally {
       setGeocoding(false)
     }
@@ -106,7 +95,7 @@ export default function EditJob() {
     setError('')
 
     try {
-      await jobService.updateJob(id, {
+      await updateMutation.mutateAsync({ id, updates: {
         title: formData.title,
         company_name: formData.company_name,
         description: formData.description,
@@ -122,7 +111,7 @@ export default function EditJob() {
         job_type: formData.job_type,
         application_deadline: formData.application_deadline || null,
         is_active: formData.is_active,
-      })
+      }})
 
       navigate('/employer/jobs')
     } catch (err) {

@@ -1,19 +1,21 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { useJob } from '../hooks/useJobs'
 import { jobService } from '../services/jobService'
 import { resumeService } from '../services/resumeService'
 import { supabase } from '../lib/supabase'
-import { MapPin, DollarSign, Calendar, Building, Clock, Heart, Send, Loader, ArrowLeft, Home, FileText } from 'lucide-react'
+import { formatSalary, formatPostedDate } from '../utils/format'
+import { ArrowLeft, Building, Calendar, Clock, DollarSign, FileText, Heart, Home, Loader, MapPin, Send } from 'lucide-react'
+
 
 export default function JobDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, isCandidate } = useAuth()
-  
-  const [job, setJob] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+
+  const { data: job, isLoading, error: queryError } = useJob(id)
+
   const [isFavorite, setIsFavorite] = useState(false)
   const [applying, setApplying] = useState(false)
   const [applied, setApplied] = useState(false)
@@ -23,15 +25,12 @@ export default function JobDetail() {
   const [selectedResume, setSelectedResume] = useState('')
 
   useEffect(() => {
-    loadJob()
-  }, [id])
-
-  useEffect(() => {
     if (user && job) {
       checkFavorite()
       checkApplied()
+      jobService.incrementViewCount(id)
     }
-  }, [user, job])
+  }, [user, job, id])
 
   useEffect(() => {
     if (showApplyModal && user) {
@@ -45,23 +44,6 @@ export default function JobDetail() {
       setResumes(data || [])
     } catch (err) {
       console.error('Error loading resumes:', err)
-    }
-  }
-
-  async function loadJob() {
-    try {
-      const data = await jobService.getJobById(id)
-      if (!data) {
-        setError('Job not found')
-      } else {
-        setJob(data)
-        // Increment view count
-        await jobService.incrementViewCount(id)
-      }
-    } catch (err) {
-      setError('Failed to load job')
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -120,17 +102,17 @@ export default function JobDetail() {
 
     setApplying(true)
     try {
-      const applicationData = { 
-        candidate_id: user.id, 
+      const applicationData = {
+        candidate_id: user.id,
         job_id: id,
         cover_letter: coverLetter || null,
       }
-      
+
       // Add resume_id if selected
       if (selectedResume) {
         applicationData.resume_id = selectedResume
       }
-      
+
       await supabase
         .from('applications')
         .insert(applicationData)
@@ -143,17 +125,7 @@ export default function JobDetail() {
     }
   }
 
-  function formatSalary(job) {
-    if (!job.salary_min && !job.salary_max) return 'Not specified'
-    const currency = job.salary_currency || 'USD'
-    if (job.salary_min && job.salary_max) {
-      return `${currency} ${job.salary_min.toLocaleString()} - ${job.salary_max.toLocaleString()}`
-    }
-    if (job.salary_min) return `From ${currency} ${job.salary_min.toLocaleString()}`
-    return `Up to ${currency} ${job.salary_max.toLocaleString()}`
-  }
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader className="h-8 w-8 animate-spin text-primary-600" />
@@ -161,10 +133,10 @@ export default function JobDetail() {
     )
   }
 
-  if (error || !job) {
+  if (queryError || !job) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12 text-center">
-        <p className="text-secondary-500">{error || 'Job not found'}</p>
+        <p className="text-secondary-500">{queryError?.message || 'Job not found'}</p>
         <Link to="/jobs" className="text-primary-600 hover:text-primary-700 mt-2 inline-block">
           Back to jobs
         </Link>
@@ -249,11 +221,11 @@ export default function JobDetail() {
             )}
             <span className="flex items-center gap-1">
               <DollarSign className="h-4 w-4" />
-              {formatSalary(job)}
+              {formatSalary(job, 'Not specified')}
             </span>
             <span className="flex items-center gap-1">
               <Clock className="h-4 w-4" />
-              Posted {new Date(job.created_at).toLocaleDateString()}
+              Posted {formatPostedDate(job.created_at)}
             </span>
             {job.application_deadline && (
               <span className="flex items-center gap-1">

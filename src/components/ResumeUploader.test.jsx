@@ -123,7 +123,8 @@ describe('ResumeCard', () => {
 
     render(<ResumeCard resume={mockResume} onDelete={onDelete} />)
     
-    const deleteButton = screen.getByRole('button')
+    const buttons = screen.getAllByRole('button')
+    const deleteButton = buttons[buttons.length - 1]
     await user.click(deleteButton)
     
     expect(onDelete).toHaveBeenCalledWith('1')

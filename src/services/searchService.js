@@ -179,6 +179,7 @@ export const searchService = {
   /**
    * Advanced search with PostgreSQL full-text search
    * This uses the database function if available
+   * Normalizes results to always include `searchScore` for consistent sorting
    */
   async advancedSearch(query, filters = {}) {
     try {
@@ -194,7 +195,11 @@ export const searchService = {
         return this.searchJobs(query, filters)
       }
 
-      return data || []
+      // RPC returns ranked results; expose rank as searchScore for UI consistency
+      return (data || []).map(job => ({
+        ...job,
+        searchScore: job.rank != null ? Number(job.rank) : 0,
+      }))
     } catch {
       // Fall back to regular search
       console.warn('Advanced search failed, falling back to basic search')

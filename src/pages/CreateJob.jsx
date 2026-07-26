@@ -1,19 +1,18 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext'
-import { jobService, geocodingService } from '../services/jobService'
-import companyService from '../services/companyService'
-import { MapPin, DollarSign, Calendar, Briefcase, Loader, Building2 } from 'lucide-react'
+import { geocodingService } from '../services/jobService'
+import { useCreateJob, useCompany } from '../hooks/useJobs'
+import { Briefcase, Loader, MapPin } from 'lucide-react'
 
 export default function CreateJob() {
-  const { user } = useAuth()
   const navigate = useNavigate()
-  
+  const { data: company } = useCompany()
+  const createMutation = useCreateJob()
+
   const [loading, setLoading] = useState(false)
   const [geocoding, setGeocoding] = useState(false)
   const [error, setError] = useState('')
-  const [company, setCompany] = useState(null)
-  
+
   const [formData, setFormData] = useState({
     title: '',
     company_name: '',
@@ -33,24 +32,14 @@ export default function CreateJob() {
   })
 
   useEffect(() => {
-    loadCompanyProfile()
-  }, [])
-
-  async function loadCompanyProfile() {
-    try {
-      const companyData = await companyService.getCompanyByEmployer(user.id)
-      if (companyData) {
-        setCompany(companyData)
-        setFormData(prev => ({
-          ...prev,
-          company_name: companyData.name,
-          company_id: companyData.id,
-        }))
-      }
-    } catch (err) {
-      console.log('No company profile found')
+    if (company) {
+      setFormData(prev => ({
+        ...prev,
+        company_name: company.name,
+        company_id: company.id,
+      }))
     }
-  }
+  }, [company])
 
   async function handleGeocode() {
     if (!formData.location_address) {
@@ -74,6 +63,7 @@ export default function CreateJob() {
       }
     } catch (err) {
       setError('Geocoding failed. Please enter coordinates manually.')
+      console.error('Geocoding error:', err)
     } finally {
       setGeocoding(false)
     }
@@ -101,13 +91,12 @@ export default function CreateJob() {
         job_type: formData.job_type,
         application_deadline: formData.application_deadline || null,
       }
-      
-      // Only include company_id if one is selected
+
       if (formData.company_id) {
         jobData.company_id = formData.company_id
       }
-      
-      await jobService.createJob(jobData, user.id)
+
+      await createMutation.mutateAsync(jobData)
 
       navigate('/dashboard')
     } catch (err) {

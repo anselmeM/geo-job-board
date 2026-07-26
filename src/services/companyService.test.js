@@ -1,5 +1,7 @@
-// Mock supabase for testing
-const mockSupabase = {
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { companyService } from '../services/companyService'
+
+const mockSupabase = vi.hoisted(() => ({
   from: vi.fn(() => ({
     select: vi.fn(() => ({
       eq: vi.fn(() => ({
@@ -31,14 +33,11 @@ const mockSupabase = {
       remove: vi.fn(() => Promise.resolve({ error: null })),
     })),
   },
-}
+}))
 
 vi.mock('../lib/supabase', () => ({
   supabase: mockSupabase,
 }))
-
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { companyService } from '../services/companyService'
 
 describe('companyService', () => {
   beforeEach(() => {

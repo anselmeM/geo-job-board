@@ -58,12 +58,12 @@ export const jobService = {
     if (filters.locationLat && filters.locationLng && filters.distance) {
       const radiusMiles = filters.distance
       return data.filter(job => {
-        if (!job.lat || !job.lng) return false
+        if (job.latitude == null || job.longitude == null) return false
         const distance = calculateDistance(
           filters.locationLat,
           filters.locationLng,
-          job.lat,
-          job.lng
+          Number(job.latitude),
+          Number(job.longitude)
         )
         return distance <= radiusMiles
       })

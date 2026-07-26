@@ -1,105 +1,16 @@
-import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext'
-import analyticsService from '../services/analyticsService'
-import { 
-  ArrowLeft, 
-  Loader2, 
-  Eye, 
-  Users, 
-  TrendingUp, 
-  BarChart3,
-  Calendar,
-  MapPin
-} from 'lucide-react'
-
-// Note: In production, install recharts: npm install recharts
-// For now, we'll create a simple chart component
-
-function SimpleLineChart({ data, dataKey, color = '#3B82F6' }) {
-  const maxValue = Math.max(...data.map(d => d[dataKey]), 1)
-  
-  return (
-    <div className="flex items-end gap-1 h-32">
-      {data.map((item, index) => (
-        <div
-          key={index}
-          className="flex-1 rounded-t"
-          style={{
-            height: `${(item[dataKey] / maxValue) * 100}%`,
-            backgroundColor: color,
-            minHeight: '4px',
-          }}
-          title={`${item.date}: ${item[dataKey]} views`}
-        />
-      ))}
-    </div>
-  )
-}
-
-function SimpleBarChart({ data, categories, colors }) {
-  const maxValue = Math.max(...categories.map(cat => 
-    Math.max(...data.map(d => d[cat]), 0)
-  ), 1)
-  
-  return (
-    <div className="flex items-end gap-4 h-32">
-      {categories.map((cat, catIndex) => (
-        <div key={cat} className="flex-1 flex flex-col items-center">
-          <div 
-            className="w-full rounded-t"
-            style={{
-              height: `${(data[0]?.[cat] || 0) / maxValue * 100}%`,
-              backgroundColor: colors[catIndex],
-              minHeight: '4px',
-            }}
-          />
-          <span className="text-xs text-gray-500 mt-2 capitalize">{cat}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
+import SimpleLineChart from '../components/SimpleLineChart'
+import { ArrowLeft, BarChart3, Calendar, Eye, Loader2, MapPin, TrendingUp, Users } from 'lucide-react'
+import { useJobAnalytics, useViewsTimeline } from '../hooks/useJobs'
 
 export default function JobAnalytics() {
   const { id } = useParams()
-  const { profile } = useAuth()
   const navigate = useNavigate()
-  
-  const [loading, setLoading] = useState(true)
-  const [analytics, setAnalytics] = useState(null)
-  const [timeline, setTimeline] = useState([])
-  const [error, setError] = useState('')
 
-  useEffect(() => {
-    if (!profile || profile.role !== 'employer') {
-      navigate('/dashboard')
-      return
-    }
+  const { data: analytics, isLoading, error } = useJobAnalytics(id)
+  const { data: timeline = [] } = useViewsTimeline(id, 14)
 
-    loadAnalytics()
-  }, [id, profile])
-
-  const loadAnalytics = async () => {
-    try {
-      setLoading(true)
-      
-      const [analyticsData, timelineData] = await Promise.all([
-        analyticsService.getJobAnalytics(id),
-        analyticsService.getViewsTimeline(id, 14),
-      ])
-      
-      setAnalytics(analyticsData)
-      setTimeline(timelineData)
-    } catch (err) {
-      console.error('Error loading analytics:', err)
-      setError('Failed to load job analytics')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
@@ -111,7 +22,7 @@ export default function JobAnalytics() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
-          {error}
+          {error?.message || 'Failed to load analytics'}
         </div>
         <button
           onClick={() => navigate('/employer/jobs')}
