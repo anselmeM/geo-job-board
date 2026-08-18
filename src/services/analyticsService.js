@@ -104,39 +104,23 @@ export const analyticsService = {
   },
 
   /**
-   * Get views over time for a job (last 30 days)
+   * Get views over time for a job (last N days).
+   *
+   * IMPORTANT: This returns an empty array because the current schema has no
+   * `job_views` timestamp table.  To get real data, create a migration:
+   *
+   *   CREATE TABLE job_views (
+   *     id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+   *     job_id uuid REFERENCES jobs(id) ON DELETE CASCADE,
+   *     viewer_id uuid,
+   *     viewed_at timestamptz DEFAULT now()
+   *   );
+   *
+   * Then INSERT INTO job_views (job_id) on each detail page load, and replace
+   * this stub with a GROUP BY date query.
    */
-  async getViewsTimeline(jobId, days = 30) {
-    // Note: This is a simplified version. For actual time-series tracking,
-    // you'd need a separate job_views table with timestamps
-    const job = await supabase
-      .from('jobs')
-      .select('view_count, created_at')
-      .eq('id', jobId)
-      .single()
-
-    if (!job) return []
-
-    // Generate mock timeline data based on view count
-    // In production, you'd track views in a separate table with timestamps
-    const views = job.view_count || 0
-    const data = []
-    const now = new Date()
-    
-    for (let i = days - 1; i >= 0; i--) {
-      const date = new Date(now)
-      date.setDate(date.getDate() - i)
-      
-      // Distribute views somewhat randomly across days
-      const dayViews = Math.floor(views / days * (0.5 + Math.random()))
-      
-      data.push({
-        date: date.toISOString().split('T')[0],
-        views: dayViews,
-      })
-    }
-
-    return data
+  async getViewsTimeline(_jobId, _days = 30) {
+    return []
   },
 
   /**

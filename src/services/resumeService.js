@@ -7,13 +7,22 @@ const BUCKET_NAME = 'resumes'
 export const resumeService = {
   /**
    * Get all resumes for the current candidate
+   * Note: RLS enforces auth.uid() = candidate_id, but we also pass
+   * the candidate_id filter here as defense-in-depth.
    */
-  async getResumes() {
-    const { data, error } = await supabase
+  async getResumes(candidateId) {
+    let query = supabase
       .from('resumes')
       .select('*')
       .order('created_at', { ascending: false })
 
+    // Defense-in-depth: filter by candidate_id if provided
+    // RLS will enforce auth.uid() = candidate_id regardless
+    if (candidateId) {
+      query = query.eq('candidate_id', candidateId)
+    }
+
+    const { data, error } = await query
     if (error) throw error
 
     return data || []
@@ -22,12 +31,17 @@ export const resumeService = {
   /**
    * Get the primary resume for the current candidate
    */
-  async getPrimaryResume() {
-    const { data, error } = await supabase
+  async getPrimaryResume(candidateId) {
+    let query = supabase
       .from('resumes')
       .select('*')
       .eq('is_primary', true)
-      .single()
+
+    if (candidateId) {
+      query = query.eq('candidate_id', candidateId)
+    }
+
+    const { data, error } = await query.single()
 
     if (error && error.code !== 'PGRST116') {
       throw error
@@ -166,8 +180,8 @@ export const resumeService = {
   /**
    * Get all available resumes for a candidate (for application)
    */
-  async getResumesForApplication() {
-    const resumes = await this.getResumes()
+  async getResumesForApplication(candidateId) {
+    const resumes = await this.getResumes(candidateId)
     
     // If no resumes, return empty
     if (resumes.length === 0) {

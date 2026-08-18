@@ -22,7 +22,9 @@ describe('searchService', () => {
       mockSupabase.from.mockReturnValue({
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
-            order: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+            or: vi.fn().mockReturnValue({
+              order: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+            }),
           }),
         }),
       })
@@ -40,7 +42,9 @@ describe('searchService', () => {
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
-              order: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+              or: vi.fn().mockReturnValue({
+                order: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+              }),
             }),
           }),
         }),
@@ -59,7 +63,9 @@ describe('searchService', () => {
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
             or: vi.fn().mockReturnValue({
-              order: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+              or: vi.fn().mockReturnValue({
+                order: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
+              }),
             }),
           }),
         }),
@@ -197,9 +203,11 @@ describe('searchService', () => {
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
             or: vi.fn().mockReturnValue({
-              order: vi.fn().mockResolvedValue({
-                data: [{ id: '1', title: 'Basic Job' }],
-                error: null,
+              or: vi.fn().mockReturnValue({
+                order: vi.fn().mockResolvedValue({
+                  data: [{ id: '1', title: 'Basic Job' }],
+                  error: null,
+                }),
               }),
             }),
           }),

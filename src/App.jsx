@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import { ToastProvider } from './contexts/ToastContext'
 import Navbar from './components/Navbar'
+import BackToTop from './components/BackToTop'
 import ProtectedRoute from './components/ProtectedRoute'
 import ErrorBoundary from './components/ErrorBoundary'
 import { Loader } from 'lucide-react'
@@ -38,8 +39,10 @@ export default function App() {
       <ToastProvider>
         <BrowserRouter>
         <div className="min-h-screen bg-secondary-50">
+          <a href="#main-content" className="skip-link">Skip to main content</a>
           <ErrorBoundary>
             <Navbar />
+            <main id="main-content">
             <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* Public routes */}
@@ -132,10 +135,12 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
+            </main>
           </ErrorBoundary>
         </div>
       </BrowserRouter>
       </ToastProvider>
+      <BackToTop />
     </AuthProvider>
   )
 }

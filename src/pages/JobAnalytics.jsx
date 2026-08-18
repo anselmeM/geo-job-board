@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import SimpleLineChart from '../components/SimpleLineChart'
 import { ArrowLeft, BarChart3, Calendar, Eye, Loader2, MapPin, TrendingUp, Users } from 'lucide-react'
-import { useJobAnalytics, useViewsTimeline } from '../hooks/useJobs'
+import { useJobAnalytics, useViewsTimeline } from '../hooks/useAnalytics'
 
 export default function JobAnalytics() {
   const { id } = useParams()

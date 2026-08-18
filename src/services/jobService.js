@@ -1,27 +1,22 @@
 import { supabase } from '../lib/supabase'
 
-// Haversine formula to calculate distance between two points in miles
-function calculateDistance(lat1, lon1, lat2, lon2) {
-  const R = 3959 // Earth's radius in miles
-  const dLat = toRad(lat2 - lat1)
-  const dLon = toRad(lon2 - lon1)
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2)
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  return R * c
-}
-
-function toRad(deg) {
-  return deg * (Math.PI / 180)
-}
-
 export const jobService = {
-  // Get all active jobs with optional filters
-  async getJobs(filters = {}) {
+  // Get all active jobs with optional filters and pagination
+  async getJobs(filters = {}, { page = 1, pageSize = 20 } = {}) {
+    // If distance filtering is requested, delegate to the PostGIS RPC
+    if (filters.locationLat && filters.locationLng && filters.distance) {
+      return this.getNearbyJobs(
+        filters.locationLat,
+        filters.locationLng,
+        filters.distance,
+        page,
+        pageSize,
+      )
+    }
+
     let query = supabase
       .from('jobs')
-      .select('*')
+      .select('*', { count: 'exact' })
       .eq('is_active', true)
 
     // Handle sorting
@@ -51,25 +46,33 @@ export const jobService = {
       query = query.or(`title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`)
     }
 
-    const { data, error } = await query
+    // Filter out expired jobs (deadline has passed)
+    const now = new Date().toISOString()
+    query = query.or(`application_deadline.is.null,application_deadline.gte.${now}`)
+
+    // Pagination
+    const from = (page - 1) * pageSize
+    const to = from + pageSize - 1
+    query = query.range(from, to)
+
+    const { data, error, count } = await query
     if (error) throw error
 
-    // Filter by distance if location provided
-    if (filters.locationLat && filters.locationLng && filters.distance) {
-      const radiusMiles = filters.distance
-      return data.filter(job => {
-        if (job.latitude == null || job.longitude == null) return false
-        const distance = calculateDistance(
-          filters.locationLat,
-          filters.locationLng,
-          Number(job.latitude),
-          Number(job.longitude)
-        )
-        return distance <= radiusMiles
-      })
-    }
+    return { jobs: data, total: count, page, pageSize }
+  },
 
-    return data
+  // Get nearby jobs using PostGIS RPC (server-side distance filtering)
+  async getNearbyJobs(lat, lng, radiusMiles = 25, page = 1, pageSize = 20) {
+    const { data, error } = await supabase.rpc('nearby_jobs', {
+      p_lat: lat,
+      p_lng: lng,
+      radius_miles: radiusMiles,
+      page_num: page,
+      page_size: pageSize,
+    })
+
+    if (error) throw error
+    return { jobs: data || [], total: null, page, pageSize }
   },
 
   // Get job by ID with company info
@@ -127,11 +130,11 @@ export const jobService = {
     return data
   },
 
-  // Delete a job
+  // Delete a job (soft delete — deactivate)
   async deleteJob(id) {
     const { error } = await supabase
       .from('jobs')
-      .delete()
+      .update({ is_active: false, updated_at: new Date().toISOString() })
       .eq('id', id)
 
     if (error) throw error
@@ -142,28 +145,93 @@ export const jobService = {
     const { error } = await supabase.rpc('increment_job_view_count', { job_id: id })
     if (error) console.error('Error incrementing view count:', error)
   },
-}
 
-// Geocoding service using OpenStreetMap Nominatim
-export const geocodingService = {
-  async geocodeAddress(address) {
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`
-      )
-      const data = await response.json()
-      
-      if (data && data.length > 0) {
-        return {
-          lat: parseFloat(data[0].lat),
-          lng: parseFloat(data[0].lon),
-          displayName: data[0].display_name,
-        }
-      }
-      return null
-    } catch (error) {
-      console.error('Geocoding error:', error)
-      return null
-    }
+  // Get saved/favorited jobs for a candidate
+  async getSavedJobs(candidateId) {
+    const { data, error } = await supabase
+      .from('favorites')
+      .select('job_id, jobs(*)')
+      .eq('candidate_id', candidateId)
+    if (error) throw error
+    return data?.map((f) => f.jobs).flat().filter(Boolean) || []
+  },
+
+  // Get applied jobs for a candidate
+  async getAppliedJobs(candidateId) {
+    const { data, error } = await supabase
+      .from('applications')
+      .select('*, jobs(*)')
+      .eq('candidate_id', candidateId)
+    if (error) throw error
+    return data?.map((a) => ({
+      ...a.jobs,
+      application_status: a.status,
+      applied_at: a.applied_at,
+    })) || []
+  },
+
+  // Add a job to favorites
+  async addFavorite(candidateId, jobId) {
+    const { error } = await supabase
+      .from('favorites')
+      .insert({ candidate_id: candidateId, job_id: jobId })
+    if (error) throw error
+  },
+
+  // Remove a job from favorites
+  async removeFavorite(candidateId, jobId) {
+    const { error } = await supabase
+      .from('favorites')
+      .delete()
+      .eq('candidate_id', candidateId)
+      .eq('job_id', jobId)
+    if (error) throw error
+  },
+
+  // Update application status (for employers)
+  async updateApplicationStatus(applicationId, status) {
+    const { data, error } = await supabase
+      .from('applications')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', applicationId)
+      .select()
+      .single()
+    if (error) throw error
+    return data
+  },
+
+  // Check if a candidate has applied to a job
+  async hasApplied(candidateId, jobId) {
+    const { data, error } = await supabase
+      .from('applications')
+      .select('id')
+      .eq('candidate_id', candidateId)
+      .eq('job_id', jobId)
+      .maybeSingle()
+    if (error) throw error
+    return !!data
+  },
+
+  // Check if a candidate has favorited a job
+  async hasFavorited(candidateId, jobId) {
+    const { data, error } = await supabase
+      .from('favorites')
+      .select('id')
+      .eq('candidate_id', candidateId)
+      .eq('job_id', jobId)
+      .maybeSingle()
+    if (error) throw error
+    return !!data
+  },
+
+  // Submit a job application
+  async submitApplication(applicationData) {
+    const { data, error } = await supabase
+      .from('applications')
+      .insert(applicationData)
+      .select()
+      .single()
+    if (error) throw error
+    return data
   },
 }

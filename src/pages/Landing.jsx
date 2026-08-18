@@ -120,7 +120,7 @@ export default function Landing() {
       {/* Footer */}
       <footer className="bg-secondary-900 text-secondary-400 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p>&copy; 2024 GeoJobs. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} GeoJobs. All rights reserved.</p>
         </div>
       </footer>
     </div>

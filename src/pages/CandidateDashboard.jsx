@@ -4,7 +4,8 @@ import resumeService from '../services/resumeService'
 import { formatSalary, formatPostedDate } from '../utils/format'
 import { Calendar, DollarSign, FileText, Heart, Loader, MapPin, Send, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useResumes, useSavedJobs, useAppliedJobs } from '../hooks/useJobs'
+import { useResumes } from '../hooks/useResumes'
+import { useSavedJobs, useAppliedJobs } from '../hooks/useJobs'
 import { useQueryClient } from '@tanstack/react-query'
 
 export default function CandidateDashboard() {

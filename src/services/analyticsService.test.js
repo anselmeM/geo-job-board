@@ -83,17 +83,9 @@ describe('analyticsService', () => {
   })
 
   describe('getViewsTimeline', () => {
-    it('returns correct number of entries', async () => {
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'single'], { data: { view_count: 100 }, error: null }))
-      expect((await analyticsService.getViewsTimeline('j1', 7)).length).toBe(7)
-      expect((await analyticsService.getViewsTimeline('j1')).length).toBe(30)
-    })
-
-    it('each entry has date and views', async () => {
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'single'], { data: { view_count: 10 }, error: null }))
-      const r = await analyticsService.getViewsTimeline('j1', 5)
-      expect(typeof r[0].date).toBe('string')
-      expect(typeof r[0].views).toBe('number')
+    it('returns empty array (stub — needs job_views table)', async () => {
+      const r = await analyticsService.getViewsTimeline('j1', 7)
+      expect(r).toEqual([])
     })
   })
 

@@ -48,6 +48,10 @@ export const searchService = {
       supabaseQuery = supabaseQuery.ilike('location_city', `%${filters.locationCity}%`)
     }
 
+    // Filter out expired jobs
+    const now = new Date().toISOString()
+    supabaseQuery = supabaseQuery.or(`application_deadline.is.null,application_deadline.gte.${now}`)
+
     // Order by creation date (newest first)
     supabaseQuery = supabaseQuery.order('created_at', { ascending: false })
 

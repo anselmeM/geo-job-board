@@ -1,9 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { jobService } from '../services/jobService'
-import companyService from '../services/companyService'
-import analyticsService from '../services/analyticsService'
-import resumeService from '../services/resumeService'
-import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 
 export const jobKeys = {
@@ -15,10 +11,10 @@ export const jobKeys = {
   employer: (employerId) => [...jobKeys.all, 'employer', employerId],
 }
 
-export function useJobs(filters = {}) {
+export function useJobs(filters = {}, page = 1) {
   return useQuery({
-    queryKey: jobKeys.list(filters),
-    queryFn: () => jobService.getJobs(filters),
+    queryKey: jobKeys.list({ ...filters, page }),
+    queryFn: () => jobService.getJobs(filters, { page }),
     placeholderData: (prev) => prev,
   })
 }
@@ -74,51 +70,11 @@ export function useDeleteJob() {
   })
 }
 
-export function useCompany() {
-  const { user } = useAuth()
-  return useQuery({
-    queryKey: ['company', user?.id],
-    queryFn: () => companyService.getCompanyByEmployer(user.id),
-    enabled: !!user,
-  })
-}
-
-export function useJobAnalytics(jobId) {
-  return useQuery({
-    queryKey: ['analytics', 'job', jobId],
-    queryFn: () => analyticsService.getJobAnalytics(jobId),
-    enabled: !!jobId,
-  })
-}
-
-export function useViewsTimeline(jobId, days = 14) {
-  return useQuery({
-    queryKey: ['analytics', 'views', jobId, days],
-    queryFn: () => analyticsService.getViewsTimeline(jobId, days),
-    enabled: !!jobId,
-  })
-}
-
-export function useResumes() {
-  const { user } = useAuth()
-  return useQuery({
-    queryKey: ['resumes', user?.id],
-    queryFn: () => resumeService.getResumes(),
-    enabled: !!user,
-  })
-}
-
 export function useSavedJobs() {
   const { user } = useAuth()
   return useQuery({
     queryKey: ['savedJobs', user?.id],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('favorites')
-        .select('job_id, jobs(*)')
-        .eq('candidate_id', user.id)
-      return data?.map((f) => f.jobs).flat().filter(Boolean) || []
-    },
+    queryFn: () => jobService.getSavedJobs(user.id),
     enabled: !!user,
   })
 }
@@ -127,17 +83,51 @@ export function useAppliedJobs() {
   const { user } = useAuth()
   return useQuery({
     queryKey: ['appliedJobs', user?.id],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('applications')
-        .select('*, jobs(*)')
-        .eq('candidate_id', user.id)
-      return data?.map((a) => ({
-        ...a.jobs,
-        application_status: a.status,
-        applied_at: a.applied_at,
-      })) || []
-    },
+    queryFn: () => jobService.getAppliedJobs(user.id),
     enabled: !!user,
+  })
+}
+
+export function useToggleFavorite() {
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
+
+  return useMutation({
+    mutationFn: async ({ jobId, isFavorited }) => {
+      if (isFavorited) {
+        await jobService.removeFavorite(user.id, jobId)
+      } else {
+        await jobService.addFavorite(user.id, jobId)
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['savedJobs'] })
+    },
+  })
+}
+
+export function useUpdateApplicationStatus() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ applicationId, status }) =>
+      jobService.updateApplicationStatus(applicationId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['appliedJobs'] })
+      queryClient.invalidateQueries({ queryKey: ['employerApplications'] })
+    },
+  })
+}
+
+export function useSubmitApplication() {
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
+
+  return useMutation({
+    mutationFn: (applicationData) =>
+      jobService.submitApplication({ ...applicationData, candidate_id: user.id }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['appliedJobs'] })
+    },
   })
 }

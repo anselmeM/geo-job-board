@@ -10,6 +10,10 @@ vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }))
 
+vi.mock('../hooks/useDarkMode', () => ({
+  default: () => [false, vi.fn()],
+}))
+
 const mockNavigate = vi.fn()
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
@@ -101,7 +105,7 @@ describe('Navbar', () => {
       const user = userEvent.setup()
       renderNavbar()
 
-      const signOutButton = screen.getByRole('button', { name: '' })
+      const signOutButton = screen.getByRole('button', { name: /sign out/i })
       await user.click(signOutButton)
 
       expect(mockSignOut).toHaveBeenCalledTimes(1)

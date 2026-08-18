@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { geocodingService } from '../services/jobService'
-import { useCreateJob, useCompany } from '../hooks/useJobs'
+import { geocodingService } from '../services/geocodingService'
+import { useCreateJob } from '../hooks/useJobs'
+import { useCompany } from '../hooks/useCompany'
 import { Briefcase, Loader, MapPin } from 'lucide-react'
 
 export default function CreateJob() {

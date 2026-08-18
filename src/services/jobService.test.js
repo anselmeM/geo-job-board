@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
-import { jobService, geocodingService } from './jobService'
+import { jobService } from './jobService'
+import { geocodingService } from './geocodingService'
 
 const mockSupabase = vi.hoisted(() => ({
   from: vi.fn(),
@@ -26,29 +27,37 @@ describe('jobService', () => {
     ]
 
     it('fetches active jobs sorted by newest first', async () => {
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'order'], { data: mockJobs, error: null }))
+      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'order', 'or', 'range'], { data: mockJobs, error: null, count: 2 }))
       const result = await jobService.getJobs()
-      expect(result).toEqual(mockJobs)
+      expect(result.jobs).toEqual(mockJobs)
+      expect(result.total).toBe(2)
     })
 
-    it('filters by distance when location is provided', async () => {
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'order'], { data: mockJobs, error: null }))
-      const result = await jobService.getJobs({ locationLat: 40.7, locationLng: -74, distance: 50 })
-      expect(result.length).toBe(1)
-    })
-
-    it('excludes jobs without lat/lng from distance filtering', async () => {
-      const jobs = [
-        { id: '1', latitude: 40.7, longitude: -74, is_active: true, view_count: 0, salary_currency: 'USD', created_at: '2026-01-01' },
-        { id: '2', latitude: null, longitude: null, is_active: true, view_count: 0, salary_currency: 'USD', created_at: '2026-01-01' },
+    it('delegates to nearby_jobs RPC when location is provided', async () => {
+      const nearbyResults = [
+        { id: '1', title: 'Dev', distance_miles: 10 },
       ]
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'order'], { data: jobs, error: null }))
+      mockSupabase.rpc.mockResolvedValue({ data: nearbyResults, error: null })
       const result = await jobService.getJobs({ locationLat: 40.7, locationLng: -74, distance: 50 })
-      expect(result.length).toBe(1)
+      expect(mockSupabase.rpc).toHaveBeenCalledWith('nearby_jobs', {
+        p_lat: 40.7,
+        p_lng: -74,
+        radius_miles: 50,
+        page_num: 1,
+        page_size: 20,
+      })
+      expect(result.jobs).toEqual(nearbyResults)
+    })
+
+    it('throws when nearby_jobs RPC fails', async () => {
+      mockSupabase.rpc.mockResolvedValue({ data: null, error: new Error('rpc fail') })
+      await expect(
+        jobService.getJobs({ locationLat: 40.7, locationLng: -74, distance: 50 })
+      ).rejects.toThrow('rpc fail')
     })
 
     it('re-throws supabase errors', async () => {
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'order'], { data: null, error: new Error('fail') }))
+      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'order', 'or', 'range'], { data: null, error: new Error('fail'), count: 0 }))
       await expect(jobService.getJobs()).rejects.toThrow('fail')
     })
   })
@@ -95,8 +104,8 @@ describe('jobService', () => {
   })
 
   describe('deleteJob', () => {
-    it('deletes a job successfully', async () => {
-      mockSupabase.from.mockReturnValue(chain(['delete', 'eq'], { error: null }))
+    it('soft-deletes a job by deactivating it', async () => {
+      mockSupabase.from.mockReturnValue(chain(['update', 'eq'], { error: null }))
       await expect(jobService.deleteJob('1')).resolves.toBeUndefined()
     })
   })

@@ -42,6 +42,55 @@ body {
   color: var(--color-secondary-900);
 }
 
+/* Dark mode */
+.dark body,
+.dark {
+  background-color: var(--color-secondary-950);
+  color: var(--color-secondary-100);
+}
+
+.dark .bg-white {
+  background-color: var(--color-secondary-800);
+}
+
+.dark .bg-secondary-50 {
+  background-color: var(--color-secondary-900);
+}
+
+.dark .bg-secondary-100 {
+  background-color: var(--color-secondary-800);
+}
+
+.dark .text-secondary-900 {
+  color: var(--color-secondary-100);
+}
+
+.dark .text-secondary-600 {
+  color: var(--color-secondary-400);
+}
+
+.dark .text-secondary-500 {
+  color: var(--color-secondary-400);
+}
+
+.dark .border-secondary-100,
+.dark .border-secondary-200 {
+  border-color: var(--color-secondary-700);
+}
+
+.dark .shadow-sm,
+.dark .shadow {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: var(--color-secondary-800);
+  border-color: var(--color-secondary-600);
+  color: var(--color-secondary-100);
+}
+
 /* Leaflet map container fix */
 .leaflet-container {
   width: 100%;
@@ -63,4 +112,91 @@ body {
 
 .animate-slide-up {
   animation: slide-up 0.3s ease-out;
+}
+
+/* Leaflet marker cluster styles */
+.marker-cluster-custom {
+  background: transparent;
+}
+.cluster-icon {
+  background: #059669;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+}
+.cluster-small {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+.cluster-medium {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+.cluster-large {
+  width: 52px;
+  height: 52px;
+  font-size: 18px;
+}
+
+/* Focus-visible styles for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+/* Skip to main content link for screen readers */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--color-primary-600);
+  color: white;
+  padding: 8px 16px;
+  z-index: 100;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Print styles for JobDetail page */
+@media print {
+  nav, .fixed, button, [role="button"] {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 12pt;
+  }
+  .shadow-sm, .shadow, .shadow-lg {
+    box-shadow: none !important;
+  }
+  .border {
+    border-color: #ccc !important;
+  }
+  a {
+    color: black !important;
+    text-decoration: underline;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
 }

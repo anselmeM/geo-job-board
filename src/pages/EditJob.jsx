@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { geocodingService } from '../services/jobService'
+import { geocodingService } from '../services/geocodingService'
 import { useJob, useUpdateJob } from '../hooks/useJobs'
 import { ArrowLeft, Briefcase, Loader, MapPin } from 'lucide-react'
 

@@ -4,9 +4,53 @@ import { useAuth } from '../contexts/AuthContext'
 import { useJob } from '../hooks/useJobs'
 import { jobService } from '../services/jobService'
 import { resumeService } from '../services/resumeService'
-import { supabase } from '../lib/supabase'
 import { formatSalary, formatPostedDate } from '../utils/format'
+import usePageMeta from '../hooks/usePageMeta'
 import { ArrowLeft, Building, Calendar, Clock, DollarSign, FileText, Heart, Home, Loader, MapPin, Send } from 'lucide-react'
+
+function JobJsonLd({ job }) {
+  if (!job) return null
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: job.title,
+    description: job.description,
+    datePosted: job.created_at,
+    validThrough: job.application_deadline || undefined,
+    employmentType: job.job_type === 'full-time' ? 'FULL_TIME' : job.job_type === 'part-time' ? 'PART_TIME' : job.job_type === 'contract' ? 'CONTRACT' : 'OTHER',
+    hiringOrganization: {
+      '@type': 'Organization',
+      name: job.company_name || 'Unknown Company',
+    },
+    jobLocation: job.latitude && job.longitude ? {
+      '@type': 'Place',
+      address: job.location_address || job.location_city || '',
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: job.latitude,
+        longitude: job.longitude,
+      },
+    } : undefined,
+    ...(job.salary_min || job.salary_max ? {
+      baseSalary: {
+        '@type': 'MonetaryAmount',
+        currency: job.salary_currency || 'USD',
+        value: {
+          '@type': 'QuantitativeValue',
+          minValue: job.salary_min,
+          maxValue: job.salary_max,
+          unitText: 'YEAR',
+        },
+      },
+    } : {}),
+  }
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  )
+}
 
 
 export default function JobDetail() {
@@ -15,6 +59,11 @@ export default function JobDetail() {
   const { user, isCandidate } = useAuth()
 
   const { data: job, isLoading, error: queryError } = useJob(id)
+
+  usePageMeta(job?.title, {
+    description: job?.description?.substring(0, 160),
+    type: 'article',
+  })
 
   const [isFavorite, setIsFavorite] = useState(false)
   const [applying, setApplying] = useState(false)
@@ -40,7 +89,7 @@ export default function JobDetail() {
 
   async function loadResumes() {
     try {
-      const data = await resumeService.getResumes()
+      const data = await resumeService.getResumes(user.id)
       setResumes(data || [])
     } catch (err) {
       console.error('Error loading resumes:', err)
@@ -49,24 +98,14 @@ export default function JobDetail() {
 
   async function checkFavorite() {
     if (!user) return
-    const { data } = await supabase
-      .from('favorites')
-      .select('id')
-      .eq('candidate_id', user.id)
-      .eq('job_id', id)
-      .single()
-    setIsFavorite(!!data)
+    const result = await jobService.hasFavorited(user.id, id)
+    setIsFavorite(result)
   }
 
   async function checkApplied() {
     if (!user) return
-    const { data } = await supabase
-      .from('applications')
-      .select('id')
-      .eq('candidate_id', user.id)
-      .eq('job_id', id)
-      .single()
-    setApplied(!!data)
+    const result = await jobService.hasApplied(user.id, id)
+    setApplied(result)
   }
 
   async function toggleFavorite() {
@@ -77,16 +116,10 @@ export default function JobDetail() {
 
     try {
       if (isFavorite) {
-        await supabase
-          .from('favorites')
-          .delete()
-          .eq('candidate_id', user.id)
-          .eq('job_id', id)
+        await jobService.removeFavorite(user.id, id)
         setIsFavorite(false)
       } else {
-        await supabase
-          .from('favorites')
-          .insert({ candidate_id: user.id, job_id: id })
+        await jobService.addFavorite(user.id, id)
         setIsFavorite(true)
       }
     } catch (err) {
@@ -108,14 +141,11 @@ export default function JobDetail() {
         cover_letter: coverLetter || null,
       }
 
-      // Add resume_id if selected
       if (selectedResume) {
         applicationData.resume_id = selectedResume
       }
 
-      await supabase
-        .from('applications')
-        .insert(applicationData)
+      await jobService.submitApplication(applicationData)
       setApplied(true)
       setShowApplyModal(false)
     } catch (err) {
@@ -146,6 +176,7 @@ export default function JobDetail() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <JobJsonLd job={job} />
       <button
         onClick={() => navigate(-1)}
         className="flex items-center gap-2 text-secondary-600 hover:text-secondary-900 mb-6"

@@ -1,22 +1,32 @@
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { Search, Filter, Save, Loader, MapPin, Navigation, Home, DollarSign, Calendar } from 'lucide-react'
+import { useState, useEffect, lazy, Suspense } from 'react'
+import { Search, Filter, Save, Loader, MapPin, Navigation, ChevronDown, Map, List } from 'lucide-react'
 import { useJobs } from '../hooks/useJobs'
-import { geocodingService } from '../services/jobService'
+import { geocodingService } from '../services/geocodingService'
 import searchService from '../services/searchService'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
-import { formatSalary } from '../utils/format'
-import JobMap from '../components/JobMap'
 import SavedSearchList from '../components/SavedSearchList'
+import SaveSearchModal from '../components/SaveSearchModal'
+import { JobListSkeleton } from '../components/Skeletons'
+import JobCard from '../components/JobCard'
+import usePageMeta from '../hooks/usePageMeta'
+
+const JobMap = lazy(() => import('../components/JobMap'))
 
 
 
 export default function JobSearch() {
   const { user, isCandidate } = useAuth()
   const { toast } = useToast()
+
+  usePageMeta('Find Jobs', {
+    description: 'Search and discover geographic jobs near you with interactive map view.',
+  })
   const [showFilters, setShowFilters] = useState(false)
   const [showMap, setShowMap] = useState(true)
+  const [mobileView, setMobileView] = useState('list') // 'list' | 'map'
+  const [page, setPage] = useState(1)
+  const [allJobs, setAllJobs] = useState([])
 
   const [filters, setFilters] = useState({
     search: '',
@@ -33,8 +43,31 @@ export default function JobSearch() {
 
   const [locationLoading, setLocationLoading] = useState(false)
   const [savedSearches, setSavedSearches] = useState([])
+  const [showSaveModal, setShowSaveModal] = useState(false)
 
-  const { data: jobs = [], isLoading } = useJobs(filters)
+  const { data, isLoading, isFetching } = useJobs(filters, page)
+  const jobs = data?.jobs || []
+  const total = data?.total || 0
+  const hasMore = allJobs.length < total
+
+  // Accumulate jobs across pages
+  useEffect(() => {
+    if (page === 1) {
+      setAllJobs(jobs)
+    } else if (jobs.length > 0) {
+      setAllJobs(prev => {
+        const existingIds = new Set(prev.map(j => j.id))
+        const newJobs = jobs.filter(j => !existingIds.has(j.id))
+        return [...prev, ...newJobs]
+      })
+    }
+  }, [jobs, page])
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    setPage(1)
+    setAllJobs([])
+  }, [filters.search, filters.jobType, filters.salaryMin, filters.salaryMax, filters.sortBy, filters.locationLat, filters.locationLng, filters.distance])
 
   useEffect(() => {
     if (isCandidate && user) loadSavedSearches()
@@ -42,9 +75,10 @@ export default function JobSearch() {
 
   async function handleSaveSearch() {
     if (!user) return
-    const name = prompt('Enter a name for this search:')
-    if (!name) return
+    setShowSaveModal(true)
+  }
 
+  async function doSaveSearch(name) {
     try {
       const searchQuery = {
         query: filters.search,
@@ -55,6 +89,7 @@ export default function JobSearch() {
       }
       await searchService.saveSearch(user.id, name, searchQuery)
       await loadSavedSearches()
+      toast.success('Search saved!')
     } catch (err) {
       console.error('Error saving search:', err)
       toast.error('Failed to save search')
@@ -294,13 +329,39 @@ export default function JobSearch() {
       />
 
       <div className="flex gap-6">
+        {/* Mobile view toggle */}
+        {allJobs.length > 0 && (
+          <div className="flex lg:hidden w-full mb-4 rounded-lg border border-secondary-200 overflow-hidden">
+            <button
+              onClick={() => setMobileView('list')}
+              className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium transition-colors ${
+                mobileView === 'list'
+                  ? 'bg-primary-600 text-white'
+                  : 'bg-white text-secondary-600 hover:bg-secondary-50'
+              }`}
+            >
+              <List className="h-4 w-4" />
+              List
+            </button>
+            <button
+              onClick={() => setMobileView('map')}
+              className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium transition-colors ${
+                mobileView === 'map'
+                  ? 'bg-primary-600 text-white'
+                  : 'bg-white text-secondary-600 hover:bg-secondary-50'
+              }`}
+            >
+              <Map className="h-4 w-4" />
+              Map
+            </button>
+          </div>
+        )}
+
         {/* Job List */}
-        <div className={`${showMap ? 'flex-1' : 'max-w-4xl mx-auto'}`}>
-          {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader className="h-8 w-8 animate-spin text-primary-600" />
-            </div>
-          ) : jobs.length === 0 ? (
+        <div className={`${showMap ? 'flex-1' : 'max-w-4xl mx-auto'} ${mobileView === 'map' ? 'hidden lg:block' : ''}`}>
+          {isLoading && page === 1 ? (
+            <JobListSkeleton count={5} />
+          ) : allJobs.length === 0 ? (
             <div className="bg-white rounded-xl shadow-sm p-12 border border-secondary-100 text-center">
               <Search className="h-12 w-12 text-secondary-300 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-secondary-900">No jobs found</h3>
@@ -308,70 +369,54 @@ export default function JobSearch() {
             </div>
           ) : (
             <div className="space-y-4">
-              <p className="text-secondary-500">{jobs.length} job{jobs.length !== 1 ? 's' : ''} found</p>
-              {jobs.map(job => (
-                <Link
-                  key={job.id}
-                  to={`/jobs/${job.id}`}
-                  className="block bg-white rounded-xl shadow-sm p-5 border border-secondary-100 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="text-lg font-semibold text-secondary-900">{job.title}</h3>
-                      <p className="text-secondary-600">{job.company_name}</p>
-                    </div>
-                    <span className={`px-2 py-1 text-xs rounded-full ${
-                      job.job_type === 'remote' 
-                        ? 'bg-green-100 text-green-700' 
-                        : job.job_type === 'hybrid'
-                        ? 'bg-amber-100 text-amber-700'
-                        : 'bg-blue-100 text-blue-700'
-                    }`}>
-                      {job.job_type === 'on-site' ? 'On Site' : job.job_type}
-                    </span>
-                  </div>
-                  
-                  <div className="flex flex-wrap gap-3 mt-3 text-sm text-secondary-500">
-                    {job.location_city && (
-                      <span className="flex items-center gap-1">
-                        <MapPin className="h-4 w-4" />
-                        {job.location_city}{job.location_state && `, ${job.location_state}`}
-                      </span>
-                    )}
-                    {job.job_type === 'remote' && (
-                      <span className="flex items-center gap-1">
-                        <Home className="h-4 w-4" />
-                        Remote
-                      </span>
-                    )}
-                    {formatSalary(job) && (
-                      <span className="flex items-center gap-1">
-                        <DollarSign className="h-4 w-4" />
-                        {formatSalary(job)}
-                      </span>
-                    )}
-                    {job.application_deadline && (
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-4 w-4" />
-                        Due {new Date(job.application_deadline).toLocaleDateString()}
-                      </span>
-                    )}
-                  </div>
-                </Link>
+              <p className="text-secondary-500">{total} job{total !== 1 ? 's' : ''} found</p>
+              {allJobs.map(job => (
+                <JobCard key={job.id} job={job} />
               ))}
+
+              {/* Load More */}
+              {hasMore && (
+                <div className="flex justify-center pt-4">
+                  <button
+                    onClick={() => setPage(prev => prev + 1)}
+                    disabled={isFetching}
+                    className="flex items-center gap-2 px-6 py-3 bg-white border border-secondary-200 rounded-lg text-secondary-700 hover:bg-secondary-50 hover:border-secondary-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isFetching ? (
+                      <>
+                        <Loader className="h-4 w-4 animate-spin" />
+                        Loading...
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="h-4 w-4" />
+                        Load More ({allJobs.length} of {total})
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
 
         {/* Map */}
-        {showMap && jobs.length > 0 && (
-          <div className="w-96 hidden lg:block">
+        {showMap && allJobs.length > 0 && (
+          <div className={`w-96 hidden lg:block ${mobileView === 'map' ? '!block w-full lg:w-96' : ''}`}>
             <div className="sticky top-6">
-              <JobMap jobs={jobs} />
+              <Suspense fallback={<div className="h-96 bg-secondary-100 rounded-lg animate-pulse" />}>
+                <JobMap jobs={allJobs} />
+              </Suspense>
             </div>
           </div>
         )}
       </div>
+
+      <SaveSearchModal
+        isOpen={showSaveModal}
+        onClose={() => setShowSaveModal(false)}
+        onSave={doSaveSearch}
+      />
     </div>
   )
 }

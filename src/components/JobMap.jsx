@@ -64,18 +64,28 @@ function MarkerClusterGroup({ jobs }) {
 
       const popupNode = document.createElement('div')
       popupNode.className = 'min-w-48'
-      popupNode.innerHTML = `
-        <h3 class="font-semibold text-secondary-900"></h3>
-        <p class="text-sm text-secondary-600"></p>
-        <p class="text-xs text-secondary-500 mt-1"></p>
-        <a class="text-sm text-primary-600 hover:text-primary-700 mt-2 inline-block"></a>
-      `
-      const [titleEl, companyEl, locationEl, linkEl] = popupNode.children
+
+      const titleEl = document.createElement('h3')
+      titleEl.className = 'font-semibold text-secondary-900'
       titleEl.textContent = job.title || ''
+
+      const companyEl = document.createElement('p')
+      companyEl.className = 'text-sm text-secondary-600'
       companyEl.textContent = job.company_name || ''
+
+      const locationEl = document.createElement('p')
+      locationEl.className = 'text-xs text-secondary-500 mt-1'
       locationEl.textContent = [job.location_city, job.location_state].filter(Boolean).join(', ')
+
+      const linkEl = document.createElement('a')
+      linkEl.className = 'text-sm text-primary-600 hover:text-primary-700 mt-2 inline-block'
       linkEl.href = `/jobs/${job.id}`
       linkEl.textContent = 'View Details'
+
+      popupNode.appendChild(titleEl)
+      popupNode.appendChild(companyEl)
+      popupNode.appendChild(locationEl)
+      popupNode.appendChild(linkEl)
 
       marker.bindPopup(popupNode)
       clusterGroupRef.current.addLayer(marker)
@@ -144,37 +154,6 @@ export default function JobMap({ jobs = [] }) {
         <MarkerClusterGroup jobs={jobsWithCoords} />
       </MapContainer>
       
-      {/* Custom cluster icon styles */}
-      <style>{`
-        .marker-cluster-custom {
-          background: transparent;
-        }
-        .cluster-icon {
-          background: #4F46E5;
-          color: white;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: 600;
-          box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
-        }
-        .cluster-small {
-          width: 36px;
-          height: 36px;
-          font-size: 14px;
-        }
-        .cluster-medium {
-          width: 44px;
-          height: 44px;
-          font-size: 16px;
-        }
-        .cluster-large {
-          width: 52px;
-          height: 52px;
-          font-size: 18px;
-        }
-      `}</style>
     </div>
   )
 }
