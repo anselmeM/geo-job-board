@@ -49,7 +49,7 @@ export default function EmployerDashboard() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-secondary-900">My Job Listings</h1>
+          <h1 className="text-3xl text-secondary-900">My Job Listings</h1>
           <p className="text-secondary-500">Manage your posted jobs</p>
         </div>
         <button

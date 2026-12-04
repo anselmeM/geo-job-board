@@ -113,7 +113,7 @@ export default function EditJob() {
         Back to My Jobs
       </button>
 
-      <h1 className="text-2xl font-bold text-secondary-900 mb-6">Edit Job</h1>
+      <h1 className="text-3xl text-secondary-900 mb-6">Edit Job</h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {error && (

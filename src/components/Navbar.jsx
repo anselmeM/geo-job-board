@@ -46,7 +46,7 @@ export default function Navbar() {
               <Link
                 to="/jobs"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 text-secondary-600 hover:text-secondary-900 px-3 py-2 rounded-lg hover:bg-secondary-50 transition-colors"
+                className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
               >
                 <Search className="h-5 w-5" />
                 <span>Find Jobs</span>
@@ -54,7 +54,7 @@ export default function Navbar() {
               <Link
                 to="/saved"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 text-secondary-600 hover:text-secondary-900 px-3 py-2 rounded-lg hover:bg-secondary-50 transition-colors"
+                className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
               >
                 <Heart className="h-5 w-5" />
                 <span>Saved</span>
@@ -67,7 +67,7 @@ export default function Navbar() {
               <Link
                 to="/dashboard"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 text-secondary-600 hover:text-secondary-900 px-3 py-2 rounded-lg hover:bg-secondary-50 transition-colors"
+                className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
               >
                 <Briefcase className="h-5 w-5" />
                 <span>My Jobs</span>
@@ -75,7 +75,7 @@ export default function Navbar() {
               <Link
                 to="/company"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 text-secondary-600 hover:text-secondary-900 px-3 py-2 rounded-lg hover:bg-secondary-50 transition-colors"
+                className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
               >
                 <Building2 className="h-5 w-5" />
                 <span>Company</span>
@@ -87,7 +87,7 @@ export default function Navbar() {
             <Link
               to="/dashboard"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 text-secondary-600 hover:text-secondary-900 px-3 py-2 rounded-lg hover:bg-secondary-50 transition-colors"
+              className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
             >
               <User className="h-5 w-5" />
               <span>Dashboard</span>
@@ -129,7 +129,7 @@ export default function Navbar() {
           <Link
             to="/register"
             onClick={() => setMobileOpen(false)}
-            className="bg-primary-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-primary-700 transition-colors text-center"
+            className="bg-primary-600 text-white px-4 py-2 rounded-full font-medium hover:bg-primary-700 transition-colors text-center"
           >
             Get Started
           </Link>
@@ -139,16 +139,17 @@ export default function Navbar() {
   )
 
   return (
-    <nav aria-label="Main" className="bg-white border-b border-secondary-200 shadow-sm">
+    <nav
+      aria-label="Main"
+      className="sticky top-0 z-40 bg-secondary-50/95 backdrop-blur border-b border-secondary-200"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           {/* Logo */}
           <div className="flex items-center">
             <Link to="/" className="flex items-center gap-2">
-              <div className="bg-primary-600 p-2 rounded-lg">
-                <MapPin className="h-6 w-6 text-white" />
-              </div>
-              <span className="text-xl font-bold text-secondary-900">GeoJobs</span>
+              <MapPin className="h-5 w-5 text-primary-600" />
+              <span className="font-display text-2xl text-secondary-900">GeoJobs</span>
             </Link>
           </div>
 

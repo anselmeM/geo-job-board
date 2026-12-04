@@ -45,7 +45,7 @@ export default function Profile() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-      <h1 className="text-2xl font-bold text-secondary-900 mb-6">My Profile</h1>
+      <h1 className="text-3xl text-secondary-900 mb-6">My Profile</h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {message && (

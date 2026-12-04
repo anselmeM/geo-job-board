@@ -267,7 +267,7 @@ export default function MobileCandidatePage() {
 
       <div className="flex-1 overflow-hidden flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-zinc-800">
-          <h1 className="text-xl font-bold text-white">GeoJobs</h1>
+          <h1 className="text-2xl text-white">GeoJobs</h1>
           <button
             onClick={() => setShowSettingsModal(true)}
             className="w-10 h-10 bg-zinc-900 rounded-full flex items-center justify-center"

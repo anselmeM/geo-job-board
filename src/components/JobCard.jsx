@@ -1,33 +1,43 @@
 import { memo } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Home, DollarSign, Calendar } from 'lucide-react'
+import { MapPin, Home, DollarSign, Calendar, ArrowUpRight } from 'lucide-react'
 import { formatSalary, formatPostedDate } from '../utils/format'
+
+const JOB_TYPE_STYLES = {
+  remote: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  hybrid: 'bg-accent-500/10 text-accent-600 ring-accent-500/30',
+  'on-site': 'bg-primary-50 text-primary-700 ring-primary-200',
+}
 
 const JobCard = memo(function JobCard({ job }) {
   return (
     <Link
       to={`/jobs/${job.id}`}
-      className="block bg-white rounded-xl shadow-sm p-5 border border-secondary-100 hover:shadow-md transition-shadow"
+      className="group block bg-white rounded-xl border border-secondary-200 p-5 transition-all hover:border-secondary-400 hover:shadow-md"
     >
-      <div className="flex justify-between items-start">
-        <div>
-          <h3 className="text-lg font-semibold text-secondary-900">{job.title}</h3>
+      <div className="flex justify-between items-start gap-4">
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold text-secondary-900 group-hover:text-primary-700 transition-colors">
+            {job.title}
+          </h3>
           <p className="text-secondary-600">{job.company_name}</p>
         </div>
-        <span
-          className={`px-2 py-1 text-xs rounded-full ${
-            job.job_type === 'remote'
-              ? 'bg-green-100 text-green-700'
-              : job.job_type === 'hybrid'
-                ? 'bg-amber-100 text-amber-700'
-                : 'bg-blue-100 text-blue-700'
-          }`}
-        >
-          {job.job_type === 'on-site' ? 'On Site' : job.job_type}
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span
+            className={`px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide rounded-full ring-1 ring-inset ${
+              JOB_TYPE_STYLES[job.job_type] || JOB_TYPE_STYLES['on-site']
+            }`}
+          >
+            {job.job_type === 'on-site' ? 'On Site' : job.job_type}
+          </span>
+          <ArrowUpRight
+            className="h-4 w-4 text-secondary-400 group-hover:text-primary-600 transition-colors"
+            aria-hidden="true"
+          />
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-3 mt-3 text-sm text-secondary-500">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 mt-4 text-sm text-secondary-500">
         {job.location_city && (
           <span className="flex items-center gap-1">
             <MapPin className="h-4 w-4" />

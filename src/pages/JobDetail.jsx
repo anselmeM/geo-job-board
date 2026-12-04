@@ -230,7 +230,7 @@ export default function JobDetail() {
 
           <div className="flex justify-between items-start">
             <div>
-              <h1 className="text-2xl font-bold text-secondary-900">{job.title}</h1>
+              <h1 className="text-3xl text-secondary-900">{job.title}</h1>
               <p className="text-lg text-secondary-600 mt-1">{job.company_name}</p>
             </div>
             {isCandidate && (

@@ -8,7 +8,7 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <h1 className="text-2xl font-bold text-secondary-900">
+      <h1 className="text-3xl text-secondary-900">
         Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}!
       </h1>
       <p className="mt-1 text-secondary-500 capitalize">You're signed in as a {profile?.role}</p>

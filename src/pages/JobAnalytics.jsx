@@ -77,7 +77,7 @@ export default function JobAnalytics() {
           Back to Jobs
         </button>
 
-        <h1 className="text-2xl font-bold text-gray-900">{job.title}</h1>
+        <h1 className="text-3xl text-gray-900">{job.title}</h1>
         <div className="flex items-center gap-2 text-gray-600 mt-1">
           <span>{job.company_name}</span>
           {job.location_city && (

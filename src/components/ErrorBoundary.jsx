@@ -22,7 +22,7 @@ export default class ErrorBoundary extends Component {
             <div className="bg-red-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
               <span className="text-3xl">!</span>
             </div>
-            <h1 className="text-xl font-bold text-secondary-900 mb-2">Something went wrong</h1>
+            <h1 className="text-2xl text-secondary-900 mb-2">Something went wrong</h1>
             <p className="text-secondary-500 mb-4">
               {this.state.error?.message || 'An unexpected error occurred'}
             </p>

@@ -1,39 +1,48 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Primary colors - Emerald green for geo/nature theme */
-  --color-primary-50: #ecfdf5;
-  --color-primary-100: #d1fae5;
-  --color-primary-200: #a7f3d0;
-  --color-primary-300: #6ee7b7;
-  --color-primary-400: #34d399;
-  --color-primary-500: #10b981;
-  --color-primary-600: #059669;
-  --color-primary-700: #047857;
-  --color-primary-800: #065f46;
-  --color-primary-900: #064e3b;
-  --color-primary-950: #022c22;
+  /* Primary - vermilion ink: the single accent colour */
+  --color-primary-50: #fdf4f0;
+  --color-primary-100: #fbe4da;
+  --color-primary-200: #f7c6b2;
+  --color-primary-300: #f09d7f;
+  --color-primary-400: #e7704a;
+  --color-primary-500: #d4502b;
+  --color-primary-600: #b8401f;
+  --color-primary-700: #963219;
+  --color-primary-800: #7a2c18;
+  --color-primary-900: #672a19;
+  --color-primary-950: #38130a;
 
-  /* Secondary colors - Slate */
-  --color-secondary-50: #f8fafc;
-  --color-secondary-100: #f1f5f9;
-  --color-secondary-200: #e2e8f0;
-  --color-secondary-300: #cbd5e1;
-  --color-secondary-400: #94a3b8;
-  --color-secondary-500: #64748b;
-  --color-secondary-600: #475569;
-  --color-secondary-700: #334155;
-  --color-secondary-800: #1e293b;
-  --color-secondary-900: #0f172a;
-  --color-secondary-950: #020617;
+  /* Secondary - warm paper and ink neutrals */
+  --color-secondary-50: #f8f5ef;
+  --color-secondary-100: #f1ece2;
+  --color-secondary-200: #e4dccd;
+  --color-secondary-300: #cfc5b1;
+  --color-secondary-400: #9b927e;
+  --color-secondary-500: #6f6757;
+  --color-secondary-600: #534c40;
+  --color-secondary-700: #3d372e;
+  --color-secondary-800: #2a2620;
+  --color-secondary-900: #1c1915;
+  --color-secondary-950: #12100d;
 
-  /* Accent - Amber for highlights */
-  --color-accent-500: #f59e0b;
-  --color-accent-600: #d97706;
+  /* Accent - ochre for highlights */
+  --color-accent-500: #d99a1e;
+  --color-accent-600: #b47a10;
 
-  /* Font family */
   --font-sans:
-    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    'Instrument Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
 }
 
 /* Base styles */
@@ -41,6 +50,7 @@ body {
   font-family: var(--font-sans);
   background-color: var(--color-secondary-50);
   color: var(--color-secondary-900);
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Dark mode */
@@ -64,6 +74,18 @@ body {
 
 .dark .text-secondary-900 {
   color: var(--color-secondary-100);
+}
+
+.dark .text-secondary-800 {
+  color: var(--color-secondary-100);
+}
+
+.dark .text-secondary-700 {
+  color: var(--color-secondary-300);
+}
+
+.dark nav[aria-label='Main'] {
+  background-color: rgb(28 25 21 / 0.95);
 }
 
 .dark .text-secondary-600 {
@@ -120,14 +142,14 @@ body {
   background: transparent;
 }
 .cluster-icon {
-  background: #059669;
+  background: var(--color-primary-600);
   color: white;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+  box-shadow: 0 2px 8px rgba(184, 64, 31, 0.35);
 }
 .cluster-small {
   width: 36px;
