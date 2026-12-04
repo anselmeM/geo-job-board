@@ -168,8 +168,13 @@ export default function JobSearch() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <header className="mb-6">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary-700">Directory</p>
+        <h1 className="mt-2 text-4xl sm:text-5xl text-secondary-900">Find jobs</h1>
+      </header>
+
       {/* Search Header */}
-      <div className="bg-white rounded-xl shadow-sm p-4 border border-secondary-100 mb-6">
+      <div className="bg-white rounded-2xl border border-secondary-200 p-3 sm:p-4 mb-6">
         <div className="flex flex-col sm:flex-row gap-4">
           {/* Search Input */}
           <div className="flex-1 relative">
@@ -180,14 +185,14 @@ export default function JobSearch() {
               aria-label="Search jobs by title or description"
               value={filters.search}
               onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-              className="w-full pl-10 pr-4 py-3 border border-secondary-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
+              className="w-full pl-10 pr-4 py-3 border border-secondary-200 rounded-full focus:ring-primary-500 focus:border-primary-500"
             />
           </div>
 
           <div className="flex gap-2">
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-3 rounded-lg border transition-colors ${
+              className={`flex items-center gap-2 px-4 py-3 rounded-full border transition-colors ${
                 showFilters
                   ? 'bg-primary-50 border-primary-300 text-primary-700'
                   : 'border-secondary-300 text-secondary-600 hover:bg-secondary-50'
@@ -198,7 +203,7 @@ export default function JobSearch() {
             </button>
             <button
               onClick={() => setShowMap(!showMap)}
-              className={`flex items-center gap-2 px-4 py-3 rounded-lg border transition-colors ${
+              className={`flex items-center gap-2 px-4 py-3 rounded-full border transition-colors ${
                 showMap
                   ? 'bg-primary-50 border-primary-300 text-primary-700'
                   : 'border-secondary-300 text-secondary-600 hover:bg-secondary-50'
@@ -209,7 +214,7 @@ export default function JobSearch() {
             {isCandidate && user && (
               <button
                 onClick={handleSaveSearch}
-                className="flex items-center gap-2 px-4 py-3 rounded-lg border border-secondary-300 text-secondary-600 hover:bg-secondary-50 transition-colors"
+                className="flex items-center gap-2 px-4 py-3 rounded-full border border-secondary-300 text-secondary-600 hover:bg-secondary-50 transition-colors"
               >
                 <Save className="h-5 w-5" />
                 Save Search
@@ -240,7 +245,7 @@ export default function JobSearch() {
       <div className="flex gap-6">
         {/* Mobile view toggle */}
         {allJobs.length > 0 && (
-          <div className="flex lg:hidden w-full mb-4 rounded-lg border border-secondary-200 overflow-hidden">
+          <div className="flex lg:hidden w-full mb-4 rounded-full border border-secondary-200 overflow-hidden">
             <button
               onClick={() => setMobileView('list')}
               className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium transition-colors ${
@@ -273,14 +278,14 @@ export default function JobSearch() {
           {isLoading && page === 1 ? (
             <JobListSkeleton count={5} />
           ) : allJobs.length === 0 ? (
-            <div className="bg-white rounded-xl shadow-sm p-12 border border-secondary-100 text-center">
+            <div className="bg-white rounded-2xl border border-dashed border-secondary-300 p-12 text-center">
               <Search className="h-12 w-12 text-secondary-300 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-secondary-900">No jobs found</h3>
               <p className="text-secondary-500 mt-1">Try adjusting your filters or search terms</p>
             </div>
           ) : (
             <div className="space-y-4">
-              <p className="text-secondary-500">
+              <p className="font-mono text-xs uppercase tracking-wider text-secondary-500">
                 {total} job{total !== 1 ? 's' : ''} found
               </p>
               {allJobs.map((job) => (
@@ -293,7 +298,7 @@ export default function JobSearch() {
                   <button
                     onClick={() => setPage((prev) => prev + 1)}
                     disabled={isFetching}
-                    className="flex items-center gap-2 px-6 py-3 bg-white border border-secondary-200 rounded-lg text-secondary-700 hover:bg-secondary-50 hover:border-secondary-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 px-6 py-3 bg-white border border-secondary-200 rounded-full text-secondary-700 hover:bg-secondary-50 hover:border-secondary-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isFetching ? (
                       <>
