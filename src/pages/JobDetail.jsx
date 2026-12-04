@@ -195,7 +195,7 @@ export default function JobDetail() {
         Back
       </button>
 
-      <div className="bg-white rounded-xl shadow-sm border border-secondary-100 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-secondary-200 overflow-hidden">
         {/* Header */}
         <div className="p-6 border-b border-secondary-100">
           {/* Company Info */}
@@ -286,7 +286,7 @@ export default function JobDetail() {
 
         {/* Description */}
         <div className="p-6">
-          <h2 className="text-lg font-semibold text-secondary-900 mb-4">Job Description</h2>
+          <h2 className="font-display text-3xl text-secondary-900 mb-4">Job Description</h2>
           <div className="prose prose-secondary max-w-none text-secondary-600 whitespace-pre-wrap">
             {job.description}
           </div>
@@ -302,7 +302,7 @@ export default function JobDetail() {
           ) : isCandidate && user ? (
             <button
               onClick={() => setShowApplyModal(true)}
-              className="w-full flex justify-center items-center gap-2 py-3 px-6 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+              className="w-full flex justify-center items-center gap-2 py-3 px-6 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
             >
               <Send className="h-5 w-5" />
               Apply Now
@@ -310,7 +310,7 @@ export default function JobDetail() {
           ) : isCandidate ? (
             <Link
               to="/login"
-              className="block w-full text-center py-3 px-6 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+              className="block w-full text-center py-3 px-6 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
             >
               Sign in to Apply
             </Link>
@@ -321,7 +321,7 @@ export default function JobDetail() {
       {/* Apply Modal */}
       {showApplyModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6">
             <h3 className="text-xl font-bold text-secondary-900 mb-4">Apply to {job.title}</h3>
             <p className="text-secondary-500 mb-4">at {job.company_name}</p>
 

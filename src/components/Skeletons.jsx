@@ -1,6 +1,6 @@
 export function JobCardSkeleton() {
   return (
-    <div className="bg-white rounded-xl shadow-sm p-5 border border-secondary-100 animate-pulse">
+    <div className="bg-white rounded-2xl border border-secondary-200 p-5 animate-pulse">
       <div className="flex justify-between items-start">
         <div className="flex-1">
           <div className="h-5 bg-secondary-200 rounded w-2/3 mb-2" />
@@ -29,7 +29,7 @@ export function JobListSkeleton({ count = 5 }) {
 
 export function StatCardSkeleton() {
   return (
-    <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100 animate-pulse">
+    <div className="bg-white rounded-2xl border border-secondary-200 p-6 animate-pulse">
       <div className="h-4 bg-secondary-200 rounded w-24 mb-3" />
       <div className="h-8 bg-secondary-200 rounded w-16" />
     </div>
