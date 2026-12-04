@@ -137,6 +137,13 @@ function buildSessionData(user, role) {
  * Intercept all Supabase REST + Auth API calls with mock responses.
  */
 export async function mockSupabaseAPI(page, { user = null, profile = null } = {}) {
+  // External CDN assets (Leaflet CSS, Google Fonts) are render-blocking in
+  // index.html. Abort them so page loads never wait on third-party networks.
+  await page.route(
+    /^https:\/\/(unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//,
+    (route) => route.abort(),
+  )
+
   // Auth endpoints
   await page.route('**/auth/v1/token**', (route) =>
     route.fulfill({
