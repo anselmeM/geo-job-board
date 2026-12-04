@@ -29,7 +29,7 @@ function renderNavbar() {
   return render(
     <MemoryRouter>
       <Navbar />
-    </MemoryRouter>
+    </MemoryRouter>,
   )
 }
 

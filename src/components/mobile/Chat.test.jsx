@@ -19,10 +19,7 @@ describe('ChatInterface', () => {
 
   it('renders recipient name and company when provided', () => {
     render(
-      <ChatInterface
-        messages={messages}
-        recipient={{ name: 'Sarah Chen', company: 'TechCorp' }}
-      />
+      <ChatInterface messages={messages} recipient={{ name: 'Sarah Chen', company: 'TechCorp' }} />,
     )
     expect(screen.getByText('Sarah Chen')).toBeInTheDocument()
     expect(screen.getByText('TechCorp')).toBeInTheDocument()

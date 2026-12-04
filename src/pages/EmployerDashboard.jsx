@@ -1,11 +1,23 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useEmployerJobs, useDeleteJob } from '../hooks/useJobs'
+import { useToast } from '../contexts/ToastContext'
 import { formatSalary, formatPostedDate } from '../utils/format'
-import { BarChart3, Calendar, DollarSign, Edit, Eye, Loader, MapPin, Plus, Trash2 } from 'lucide-react'
+import {
+  BarChart3,
+  Calendar,
+  DollarSign,
+  Edit,
+  Eye,
+  Loader,
+  MapPin,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 
 export default function EmployerDashboard() {
   const navigate = useNavigate()
+  const { toast } = useToast()
   const { data: jobs = [], isLoading } = useEmployerJobs()
   const deleteMutation = useDeleteJob()
   const [deleting, setDeleting] = useState(null)
@@ -16,8 +28,10 @@ export default function EmployerDashboard() {
     setDeleting(jobId)
     try {
       await deleteMutation.mutateAsync(jobId)
+      toast.success('Job deleted')
     } catch (error) {
       console.error('Error deleting job:', error)
+      toast.error('Failed to delete the job. Please try again.')
     } finally {
       setDeleting(null)
     }
@@ -64,7 +78,7 @@ export default function EmployerDashboard() {
         </div>
       ) : (
         <div className="space-y-4">
-          {jobs.map(job => (
+          {jobs.map((job) => (
             <div
               key={job.id}
               className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100 hover:shadow-md transition-shadow"
@@ -73,16 +87,18 @@ export default function EmployerDashboard() {
                 <div className="flex-1">
                   <div className="flex items-center gap-3">
                     <h3 className="text-lg font-semibold text-secondary-900">{job.title}</h3>
-                    <span className={`px-2 py-1 text-xs rounded-full ${
-                      job.is_active 
-                        ? 'bg-green-100 text-green-700' 
-                        : 'bg-secondary-100 text-secondary-600'
-                    }`}>
+                    <span
+                      className={`px-2 py-1 text-xs rounded-full ${
+                        job.is_active
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-secondary-100 text-secondary-600'
+                      }`}
+                    >
                       {job.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </div>
                   <p className="text-secondary-600">{job.company_name}</p>
-                  
+
                   <div className="flex flex-wrap gap-4 mt-3 text-sm text-secondary-500">
                     <span className="flex items-center gap-1">
                       <MapPin className="h-4 w-4" />
@@ -108,7 +124,7 @@ export default function EmployerDashboard() {
                     </span>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center gap-2 ml-4">
                   <Link
                     to={`/employer/jobs/${job.id}/analytics`}

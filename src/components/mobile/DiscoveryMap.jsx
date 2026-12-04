@@ -1,21 +1,38 @@
 import { useState, useEffect } from 'react'
 import { Loader } from 'lucide-react'
+import {
+  CARTO_DARK_TILE_ATTRIBUTION,
+  CARTO_DARK_TILE_URL,
+  MAP_FALLBACK_CENTER,
+} from '../../lib/externalUrls'
 
-export function DiscoveryMap() {
+export function DiscoveryMap({ jobs = [] }) {
   const [MapContainer, setMapContainer] = useState(null)
-  const [jobs] = useState([
-    { id: 1, title: 'Frontend Developer', company: 'TechCorp', lat: 40.7128, lng: -74.006, salary: '$80k-120k' },
-    { id: 2, title: 'UX Designer', company: 'DesignHub', lat: 40.7282, lng: -73.9942, salary: '$70k-100k' },
-    { id: 3, title: 'Backend Engineer', company: 'DataSys', lat: 40.7589, lng: -73.9851, salary: '$90k-130k' },
-    { id: 4, title: 'Product Manager', company: 'InnovateCo', lat: 40.7484, lng: -73.9857, salary: '$100k-150k' },
-    { id: 5, title: 'DevOps Engineer', company: 'CloudTech', lat: 40.7061, lng: -74.0089, salary: '$95k-140k' },
-  ])
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
-    import('react-leaflet').then((mod) => {
-      setMapContainer(() => mod)
-    })
+    let cancelled = false
+    import('react-leaflet')
+      .then((mod) => {
+        if (!cancelled) setMapContainer(() => mod)
+      })
+      .catch((err) => {
+        // Without this the component spins forever if the chunk fails to load.
+        console.error('Failed to load map:', err)
+        if (!cancelled) setLoadError(true)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [])
+
+  if (loadError) {
+    return (
+      <div className="w-full h-full bg-zinc-900 flex items-center justify-center px-4 text-center">
+        <p className="text-zinc-400 text-sm">Map is unavailable right now.</p>
+      </div>
+    )
+  }
 
   if (!MapContainer) {
     return (
@@ -27,17 +44,12 @@ export function DiscoveryMap() {
 
   const { MapContainer: MapEl, TileLayer, Marker, Popup } = MapContainer
 
+  // Center on the first available job, falling back to the default city view.
+  const center = jobs.length > 0 ? [jobs[0].lat, jobs[0].lng] : MAP_FALLBACK_CENTER
+
   return (
-    <MapEl
-      center={[40.7128, -74.006]}
-      zoom={13}
-      className="w-full h-full"
-      zoomControl={false}
-    >
-      <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      />
+    <MapEl center={center} zoom={13} className="w-full h-full" zoomControl={false}>
+      <TileLayer url={CARTO_DARK_TILE_URL} attribution={CARTO_DARK_TILE_ATTRIBUTION} />
       {jobs.map((job) => (
         <Marker key={job.id} position={[job.lat, job.lng]}>
           <Popup>

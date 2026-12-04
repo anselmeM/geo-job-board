@@ -1,14 +1,27 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import SimpleLineChart from '../components/SimpleLineChart'
-import { ArrowLeft, BarChart3, Calendar, Eye, Loader2, MapPin, TrendingUp, Users } from 'lucide-react'
+import {
+  ArrowLeft,
+  BarChart3,
+  Calendar,
+  Eye,
+  Loader2,
+  MapPin,
+  TrendingUp,
+  Users,
+} from 'lucide-react'
 import { useJobAnalytics, useViewsTimeline } from '../hooks/useAnalytics'
+import { formatPostedDate } from '../utils/format'
+
+// Window shown in the views timeline (used by both the query and the label).
+const VIEWS_TIMELINE_DAYS = 14
 
 export default function JobAnalytics() {
   const { id } = useParams()
   const navigate = useNavigate()
 
   const { data: analytics, isLoading, error } = useJobAnalytics(id)
-  const { data: timeline = [] } = useViewsTimeline(id, 14)
+  const { data: timeline = [] } = useViewsTimeline(id, VIEWS_TIMELINE_DAYS)
 
   if (isLoading) {
     return (
@@ -63,7 +76,7 @@ export default function JobAnalytics() {
           <ArrowLeft className="w-4 h-4" />
           Back to Jobs
         </button>
-        
+
         <h1 className="text-2xl font-bold text-gray-900">{job.title}</h1>
         <div className="flex items-center gap-2 text-gray-600 mt-1">
           <span>{job.company_name}</span>
@@ -71,7 +84,9 @@ export default function JobAnalytics() {
             <>
               <span>•</span>
               <MapPin className="w-4 h-4" />
-              <span>{job.location_city}, {job.location_country}</span>
+              <span>
+                {job.location_city}, {job.location_country}
+              </span>
             </>
           )}
         </div>
@@ -122,9 +137,7 @@ export default function JobAnalytics() {
             </div>
             <div>
               <p className="text-sm text-gray-500">Active</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {job.is_active ? 'Yes' : 'No'}
-              </p>
+              <p className="text-2xl font-bold text-gray-900">{job.is_active ? 'Yes' : 'No'}</p>
             </div>
           </div>
         </div>
@@ -136,7 +149,7 @@ export default function JobAnalytics() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-900">
               <Calendar className="inline w-5 h-5 mr-2" />
-              Views Over Time (14 days)
+              Views Over Time ({VIEWS_TIMELINE_DAYS} days)
             </h2>
           </div>
           <SimpleLineChart data={timeline} dataKey="views" color="#3B82F6" />
@@ -149,26 +162,24 @@ export default function JobAnalytics() {
 
       {/* Application Status Breakdown */}
       <div className="bg-white rounded-xl border border-gray-200 p-6 mb-8">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">
-          Application Status
-        </h2>
-        
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Application Status</h2>
+
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="text-center p-4 bg-yellow-50 rounded-lg">
             <p className="text-2xl font-bold text-yellow-700">{statusBreakdown.pending}</p>
             <p className="text-sm text-yellow-600">Pending</p>
           </div>
-          
+
           <div className="text-center p-4 bg-blue-50 rounded-lg">
             <p className="text-2xl font-bold text-blue-700">{statusBreakdown.viewed}</p>
             <p className="text-sm text-blue-600">Viewed</p>
           </div>
-          
+
           <div className="text-center p-4 bg-green-50 rounded-lg">
             <p className="text-2xl font-bold text-green-700">{statusBreakdown.accepted}</p>
             <p className="text-sm text-green-600">Accepted</p>
           </div>
-          
+
           <div className="text-center p-4 bg-red-50 rounded-lg">
             <p className="text-2xl font-bold text-red-700">{statusBreakdown.rejected}</p>
             <p className="text-sm text-red-600">Rejected</p>
@@ -178,16 +189,14 @@ export default function JobAnalytics() {
 
       {/* Job Details */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">
-          Job Details
-        </h2>
-        
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Job Details</h2>
+
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
             <p className="text-gray-500">Job Type</p>
             <p className="font-medium text-gray-900 capitalize">{job.job_type}</p>
           </div>
-          
+
           <div>
             <p className="text-gray-500">Salary Range</p>
             <p className="font-medium text-gray-900">
@@ -196,20 +205,16 @@ export default function JobAnalytics() {
                 : 'Not specified'}
             </p>
           </div>
-          
+
           <div>
             <p className="text-gray-500">Posted</p>
-            <p className="font-medium text-gray-900">
-              {new Date(job.created_at).toLocaleDateString()}
-            </p>
+            <p className="font-medium text-gray-900">{formatPostedDate(job.created_at)}</p>
           </div>
-          
+
           <div>
             <p className="text-gray-500">Deadline</p>
             <p className="font-medium text-gray-900">
-              {job.application_deadline
-                ? new Date(job.application_deadline).toLocaleDateString()
-                : 'None'}
+              {job.application_deadline ? formatPostedDate(job.application_deadline) : 'None'}
             </p>
           </div>
         </div>

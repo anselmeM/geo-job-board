@@ -175,11 +175,11 @@ describe('companyService', () => {
   describe('uploadLogo', () => {
     it('should upload logo and return public URL', async () => {
       const mockFile = new File(['test'], 'logo.png', { type: 'image/png' })
-      
+
       mockSupabase.storage.from.mockReturnValue({
         upload: vi.fn().mockResolvedValue({ error: null }),
-        getPublicUrl: vi.fn().mockReturnValue({ 
-          data: { publicUrl: 'https://storage.test.com/logos/logo.png' } 
+        getPublicUrl: vi.fn().mockReturnValue({
+          data: { publicUrl: 'https://storage.test.com/logos/logo.png' },
         }),
       })
 
@@ -189,7 +189,7 @@ describe('companyService', () => {
 
     it('should throw error on upload failure', async () => {
       const mockFile = new File(['test'], 'logo.png', { type: 'image/png' })
-      
+
       mockSupabase.storage.from.mockReturnValue({
         upload: vi.fn().mockResolvedValue({ error: new Error('Upload failed') }),
       })

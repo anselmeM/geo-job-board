@@ -41,16 +41,6 @@ vi.mock('../components/SavedSearchList', () => ({ __esModule: true, default: () 
 vi.mock('../components/SaveSearchModal', () => ({ __esModule: true, default: () => null }))
 vi.mock('../components/Skeletons', () => ({ JobListSkeleton: () => null }))
 vi.mock('../components/JobCard', () => ({ __esModule: true, default: () => null }))
-vi.mock('./JobSearch', () => ({
-  __esModule: true,
-  default: function MockJobSearch() {
-    return createElement('div', { 'data-testid': 'job-search' },
-      createElement('input', { placeholder: 'Search jobs...' }),
-      createElement('p', null, 'No jobs found'),
-      createElement('button', null, 'Filters'),
-    )
-  },
-}))
 
 describe('JobSearch page', () => {
   beforeEach(() => {
@@ -63,10 +53,10 @@ describe('JobSearch page', () => {
       defaultOptions: { queries: { retry: false, gcTime: 0 } },
     })
     render(
-      createElement(QueryClientProvider, { client: queryClient },
-        createElement(MemoryRouter, null,
-          createElement(JobSearch),
-        ),
+      createElement(
+        QueryClientProvider,
+        { client: queryClient },
+        createElement(MemoryRouter, null, createElement(JobSearch)),
       ),
     )
     expect(screen.getByPlaceholderText(/search/i)).toBeInTheDocument()
@@ -78,13 +68,14 @@ describe('JobSearch page', () => {
       defaultOptions: { queries: { retry: false, gcTime: 0 } },
     })
     render(
-      createElement(QueryClientProvider, { client: queryClient },
-        createElement(MemoryRouter, null,
-          createElement(JobSearch),
-        ),
+      createElement(
+        QueryClientProvider,
+        { client: queryClient },
+        createElement(MemoryRouter, null, createElement(JobSearch)),
       ),
     )
-    expect(screen.getByText(/no jobs found/i)).toBeInTheDocument()
+    // Real component: the empty state renders after the jobs query resolves.
+    expect(await screen.findByText(/no jobs found/i)).toBeInTheDocument()
   })
 
   it('renders filter toggle button', async () => {
@@ -93,10 +84,10 @@ describe('JobSearch page', () => {
       defaultOptions: { queries: { retry: false, gcTime: 0 } },
     })
     render(
-      createElement(QueryClientProvider, { client: queryClient },
-        createElement(MemoryRouter, null,
-          createElement(JobSearch),
-        ),
+      createElement(
+        QueryClientProvider,
+        { client: queryClient },
+        createElement(MemoryRouter, null, createElement(JobSearch)),
       ),
     )
     expect(screen.getByText(/filters/i)).toBeInTheDocument()

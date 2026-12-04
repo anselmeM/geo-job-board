@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { MapPin, Home, DollarSign, Calendar } from 'lucide-react'
-import { formatSalary } from '../utils/format'
+import { formatSalary, formatPostedDate } from '../utils/format'
 
 const JobCard = memo(function JobCard({ job }) {
   return (
@@ -50,7 +50,7 @@ const JobCard = memo(function JobCard({ job }) {
         {job.application_deadline && (
           <span className="flex items-center gap-1">
             <Calendar className="h-4 w-4" />
-            Due {new Date(job.application_deadline).toLocaleDateString()}
+            Due {formatPostedDate(job.application_deadline)}
           </span>
         )}
       </div>

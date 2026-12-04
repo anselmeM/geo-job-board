@@ -159,7 +159,10 @@ BEGIN
   VALUES (NEW.id, NEW.email, COALESCE(NEW.raw_user_meta_data->>'role', 'candidate'));
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+-- Pin search_path: SECURITY DEFINER functions must not resolve objects
+-- via the caller's (potentially hijacked) schema.
+SET search_path = public;
 
 -- Trigger for new user signup
 CREATE TRIGGER on_auth_user_created

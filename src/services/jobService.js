@@ -14,10 +14,7 @@ export const jobService = {
       )
     }
 
-    let query = supabase
-      .from('jobs')
-      .select('*', { count: 'exact' })
-      .eq('is_active', true)
+    let query = supabase.from('jobs').select('*', { count: 'exact' }).eq('is_active', true)
 
     // Handle sorting
     if (filters.sortBy === 'created_at_old') {
@@ -153,7 +150,12 @@ export const jobService = {
       .select('job_id, jobs(*)')
       .eq('candidate_id', candidateId)
     if (error) throw error
-    return data?.map((f) => f.jobs).flat().filter(Boolean) || []
+    return (
+      data
+        ?.map((f) => f.jobs)
+        .flat()
+        .filter(Boolean) || []
+    )
   },
 
   // Get applied jobs for a candidate
@@ -163,11 +165,13 @@ export const jobService = {
       .select('*, jobs(*)')
       .eq('candidate_id', candidateId)
     if (error) throw error
-    return data?.map((a) => ({
-      ...a.jobs,
-      application_status: a.status,
-      applied_at: a.applied_at,
-    })) || []
+    return (
+      data?.map((a) => ({
+        ...a.jobs,
+        application_status: a.status,
+        applied_at: a.applied_at,
+      })) || []
+    )
   },
 
   // Add a job to favorites

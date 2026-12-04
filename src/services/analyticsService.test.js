@@ -18,16 +18,28 @@ function chain(methods, result) {
 }
 
 describe('analyticsService', () => {
-
   describe('getJobAnalytics', () => {
     it('fetches job details, application count, and status breakdown', async () => {
       mockSupabase.from
-        .mockReturnValueOnce(chain(['select', 'eq', 'single'], { data: { id: 'job-1', title: 'Dev', view_count: 100 }, error: null }))
+        .mockReturnValueOnce(
+          chain(['select', 'eq', 'single'], {
+            data: { id: 'job-1', title: 'Dev', view_count: 100 },
+            error: null,
+          }),
+        )
         .mockReturnValueOnce(chain(['select', 'eq'], { count: 25, error: null }))
-        .mockReturnValueOnce(chain(['select', 'eq'], { data: [
-          { status: 'pending' }, { status: 'pending' },
-          { status: 'viewed' }, { status: 'accepted' }, { status: 'rejected' },
-        ], error: null }))
+        .mockReturnValueOnce(
+          chain(['select', 'eq'], {
+            data: [
+              { status: 'pending' },
+              { status: 'pending' },
+              { status: 'viewed' },
+              { status: 'accepted' },
+              { status: 'rejected' },
+            ],
+            error: null,
+          }),
+        )
 
       const r = await analyticsService.getJobAnalytics('job-1')
       expect(r.totalViews).toBe(100)
@@ -38,7 +50,9 @@ describe('analyticsService', () => {
 
     it('handles zero views', async () => {
       mockSupabase.from
-        .mockReturnValueOnce(chain(['select', 'eq', 'single'], { data: { id: 'j1', view_count: 0 }, error: null }))
+        .mockReturnValueOnce(
+          chain(['select', 'eq', 'single'], { data: { id: 'j1', view_count: 0 }, error: null }),
+        )
         .mockReturnValueOnce(chain(['select', 'eq'], { count: 0, error: null }))
         .mockReturnValueOnce(chain(['select', 'eq'], { data: [], error: null }))
       const r = await analyticsService.getJobAnalytics('job-1')
@@ -46,7 +60,9 @@ describe('analyticsService', () => {
     })
 
     it('throws when job fetch fails', async () => {
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'single'], { data: null, error: new Error('fail') }))
+      mockSupabase.from.mockReturnValue(
+        chain(['select', 'eq', 'single'], { data: null, error: new Error('fail') }),
+      )
       await expect(analyticsService.getJobAnalytics('bad')).rejects.toThrow()
     })
   })
@@ -54,13 +70,21 @@ describe('analyticsService', () => {
   describe('getEmployerAnalytics', () => {
     it('returns summary stats', async () => {
       mockSupabase.from
-        .mockReturnValueOnce(chain(['select', 'eq', 'order'], { data: [
-          { id: 'j1', employer_id: 'emp1', view_count: 50, is_active: true },
-          { id: 'j2', employer_id: 'emp1', view_count: 30, is_active: false },
-        ], error: null }))
-        .mockReturnValueOnce(chain(['select', 'in'], { data: [
-          { job_id: 'j1' }, { job_id: 'j1' }, { job_id: 'j2' },
-        ], error: null }))
+        .mockReturnValueOnce(
+          chain(['select', 'eq', 'order'], {
+            data: [
+              { id: 'j1', employer_id: 'emp1', view_count: 50, is_active: true },
+              { id: 'j2', employer_id: 'emp1', view_count: 30, is_active: false },
+            ],
+            error: null,
+          }),
+        )
+        .mockReturnValueOnce(
+          chain(['select', 'in'], {
+            data: [{ job_id: 'j1' }, { job_id: 'j1' }, { job_id: 'j2' }],
+            error: null,
+          }),
+        )
 
       const r = await analyticsService.getEmployerAnalytics('emp1')
       expect(r.totalViews).toBe(80)
@@ -77,7 +101,9 @@ describe('analyticsService', () => {
     })
 
     it('throws on error', async () => {
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'order'], { data: null, error: new Error('fail') }))
+      mockSupabase.from.mockReturnValue(
+        chain(['select', 'eq', 'order'], { data: null, error: new Error('fail') }),
+      )
       await expect(analyticsService.getEmployerAnalytics('emp1')).rejects.toThrow()
     })
   })
@@ -103,12 +129,16 @@ describe('analyticsService', () => {
     })
 
     it('returns [] when no timeline', async () => {
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'order'], { data: null, error: null }))
+      mockSupabase.from.mockReturnValue(
+        chain(['select', 'eq', 'order'], { data: null, error: null }),
+      )
       expect(await analyticsService.getApplicationTimeline('a1')).toEqual([])
     })
 
     it('throws on error', async () => {
-      mockSupabase.from.mockReturnValue(chain(['select', 'eq', 'order'], { data: null, error: new Error('fail') }))
+      mockSupabase.from.mockReturnValue(
+        chain(['select', 'eq', 'order'], { data: null, error: new Error('fail') }),
+      )
       await expect(analyticsService.getApplicationTimeline('a1')).rejects.toThrow()
     })
   })
@@ -116,14 +146,26 @@ describe('analyticsService', () => {
   describe('getCandidateApplications', () => {
     it('groups timelines by application id', async () => {
       mockSupabase.from
-        .mockReturnValueOnce(chain(['select', 'eq', 'order'], {
-          data: [{ id: 'a1', candidate_id: 'c1', job_id: 'j1', status: 'pending', applied_at: '2026-02-01' }],
-          error: null,
-        }))
-        .mockReturnValueOnce(chain(['select', 'in', 'order'], {
-          data: [{ id: 't1', application_id: 'a1', status: 'pending', created_at: '2026-02-01' }],
-          error: null,
-        }))
+        .mockReturnValueOnce(
+          chain(['select', 'eq', 'order'], {
+            data: [
+              {
+                id: 'a1',
+                candidate_id: 'c1',
+                job_id: 'j1',
+                status: 'pending',
+                applied_at: '2026-02-01',
+              },
+            ],
+            error: null,
+          }),
+        )
+        .mockReturnValueOnce(
+          chain(['select', 'in', 'order'], {
+            data: [{ id: 't1', application_id: 'a1', status: 'pending', created_at: '2026-02-01' }],
+            error: null,
+          }),
+        )
 
       const r = await analyticsService.getCandidateApplications('c1')
       expect(r[0].timeline.length).toBe(1)
@@ -131,10 +173,20 @@ describe('analyticsService', () => {
 
     it('handles empty timelines', async () => {
       mockSupabase.from
-        .mockReturnValueOnce(chain(['select', 'eq', 'order'], {
-          data: [{ id: 'a1', candidate_id: 'c1', job_id: 'j1', status: 'pending', applied_at: '2026-02-01' }],
-          error: null,
-        }))
+        .mockReturnValueOnce(
+          chain(['select', 'eq', 'order'], {
+            data: [
+              {
+                id: 'a1',
+                candidate_id: 'c1',
+                job_id: 'j1',
+                status: 'pending',
+                applied_at: '2026-02-01',
+              },
+            ],
+            error: null,
+          }),
+        )
         .mockReturnValueOnce(chain(['select', 'in', 'order'], { data: null, error: null }))
 
       const r = await analyticsService.getCandidateApplications('c1')

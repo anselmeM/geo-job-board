@@ -8,7 +8,7 @@ export default function ForgotPassword() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [emailSent, setEmailSent] = useState(false)
-  
+
   const { resetPassword } = useAuth()
 
   async function handleSubmit(e) {
@@ -34,14 +34,12 @@ export default function ForgotPassword() {
             <div className="bg-green-100 rounded-full p-3 w-fit mx-auto">
               <Mail className="h-8 w-8 text-green-600" />
             </div>
-            <h2 className="mt-6 text-2xl font-bold text-secondary-900">
-              Check your email
-            </h2>
+            <h2 className="mt-6 text-2xl font-bold text-secondary-900">Check your email</h2>
             <p className="mt-2 text-secondary-600">
               We've sent password reset instructions to <span className="font-medium">{email}</span>
             </p>
           </div>
-          
+
           <div className="text-center">
             <Link
               to="/login"
@@ -60,9 +58,7 @@ export default function ForgotPassword() {
     <div className="min-h-screen flex items-center justify-center bg-secondary-50 py-12 px-4">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h2 className="text-3xl font-bold text-secondary-900">
-            Reset your password
-          </h2>
+          <h2 className="text-3xl font-bold text-secondary-900">Reset your password</h2>
           <p className="mt-2 text-secondary-600">
             Enter your email and we'll send you reset instructions
           </p>

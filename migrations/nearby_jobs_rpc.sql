@@ -37,6 +37,9 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
+-- Pin the search path so this SECURITY DEFINER function cannot be used to
+-- reach objects in the caller's or a hijacked schema.
+SET search_path = public, postgis
 AS $$
 DECLARE
   radius_meters DOUBLE PRECISION;

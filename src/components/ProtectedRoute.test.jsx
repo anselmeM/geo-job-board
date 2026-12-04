@@ -16,9 +16,16 @@ function renderProtected(props, { initialPath = '/protected' } = {}) {
       <Routes>
         <Route path="/login" element={<div>Login Page</div>} />
         <Route path="/dashboard" element={<div>Dashboard Page</div>} />
-        <Route path="/protected" element={<ProtectedRoute {...props}><div>Protected Content</div></ProtectedRoute>} />
+        <Route
+          path="/protected"
+          element={
+            <ProtectedRoute {...props}>
+              <div>Protected Content</div>
+            </ProtectedRoute>
+          }
+        />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
   )
 }
 

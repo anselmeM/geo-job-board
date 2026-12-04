@@ -1,12 +1,12 @@
 import { useAuth } from '../contexts/AuthContext'
-import ResumeUploader from '../components/ResumeUploader'
-import resumeService from '../services/resumeService'
+import ResumeUploader, { ResumeCard } from '../components/ResumeUploader'
 import { formatSalary, formatPostedDate } from '../utils/format'
-import { Calendar, DollarSign, FileText, Heart, Loader, MapPin, Send, Trash2 } from 'lucide-react'
+import { Calendar, DollarSign, FileText, Heart, Loader, MapPin, Send } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useResumes } from '../hooks/useResumes'
+import { useResumes, useDeleteResume, useSetPrimaryResume } from '../hooks/useResumes'
 import { useSavedJobs, useAppliedJobs } from '../hooks/useJobs'
 import { useQueryClient } from '@tanstack/react-query'
+import { useToast } from '../contexts/ToastContext'
 
 export default function CandidateDashboard() {
   const { user } = useAuth()
@@ -14,24 +14,29 @@ export default function CandidateDashboard() {
   const { data: savedJobs = [] } = useSavedJobs()
   const { data: appliedJobs = [], isLoading: applicationsLoading } = useAppliedJobs()
   const queryClient = useQueryClient()
+  const { toast } = useToast()
+  const deleteResume = useDeleteResume()
+  const setPrimaryResume = useSetPrimaryResume()
 
   const isLoading = resumesLoading || applicationsLoading
 
   async function handleDeleteResume(id) {
     try {
-      await resumeService.deleteResume(id)
-      queryClient.invalidateQueries({ queryKey: ['resumes', user.id] })
+      await deleteResume.mutateAsync(id)
+      toast.success('Resume deleted')
     } catch (err) {
       console.error('Error deleting resume:', err)
+      toast.error('Failed to delete resume')
     }
   }
 
   async function handleSetPrimary(id) {
     try {
-      await resumeService.setPrimaryResume(id, user.id)
-      queryClient.invalidateQueries({ queryKey: ['resumes', user.id] })
+      await setPrimaryResume.mutateAsync(id)
+      toast.success('Primary resume updated')
     } catch (err) {
       console.error('Error setting primary resume:', err)
+      toast.error('Failed to update primary resume')
     }
   }
 
@@ -54,7 +59,7 @@ export default function CandidateDashboard() {
             <FileText className="h-5 w-5 text-primary-600" />
             <h2 className="text-lg font-semibold text-secondary-900">My Resumes</h2>
           </div>
-          
+
           <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100">
             {resumesLoading ? (
               <div className="flex items-center justify-center py-4">
@@ -62,41 +67,19 @@ export default function CandidateDashboard() {
               </div>
             ) : resumes.length > 0 ? (
               <div className="space-y-3 mb-4">
-                {resumes.map(resume => (
-                  <div key={resume.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <FileText className="w-5 h-5 text-primary-600" />
-                      <div>
-                        <p className="font-medium text-gray-900">{resume.filename}</p>
-                        <p className="text-sm text-gray-500">
-                          {formatPostedDate(resume.created_at)}
-                          {resume.is_primary && <span className="ml-2 text-green-600">• Primary</span>}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {!resume.is_primary && (
-                        <button
-                          onClick={() => handleSetPrimary(resume.id)}
-                          className="text-sm text-gray-500 hover:text-primary-600"
-                        >
-                          Set as primary
-                        </button>
-                      )}
-                      <button
-                        onClick={() => handleDeleteResume(resume.id)}
-                        className="text-gray-400 hover:text-red-600"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
+                {resumes.map((resume) => (
+                  <ResumeCard
+                    key={resume.id}
+                    resume={resume}
+                    onDelete={handleDeleteResume}
+                    onSetPrimary={handleSetPrimary}
+                  />
                 ))}
               </div>
             ) : null}
-            
-            <ResumeUploader 
-              candidateId={user.id} 
+
+            <ResumeUploader
+              candidateId={user.id}
               onUploadComplete={() => {
                 queryClient.invalidateQueries({ queryKey: ['resumes', user.id] })
               }}
@@ -109,17 +92,22 @@ export default function CandidateDashboard() {
             <Heart className="h-5 w-5 text-red-500" />
             <h2 className="text-lg font-semibold text-secondary-900">Saved Jobs</h2>
           </div>
-          
+
           {savedJobs.length === 0 ? (
             <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100 text-center">
-              <p className="text-secondary-500">No saved jobs yet. Browse jobs and click the heart to save them.</p>
-              <Link to="/jobs" className="text-primary-600 hover:text-primary-700 font-medium mt-2 inline-block">
+              <p className="text-secondary-500">
+                No saved jobs yet. Browse jobs and click the heart to save them.
+              </p>
+              <Link
+                to="/jobs"
+                className="text-primary-600 hover:text-primary-700 font-medium mt-2 inline-block"
+              >
                 Browse Jobs →
               </Link>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              {savedJobs.map(job => (
+              {savedJobs.map((job) => (
                 <Link
                   key={job.id}
                   to={`/jobs/${job.id}`}
@@ -148,24 +136,27 @@ export default function CandidateDashboard() {
         </section>
 
         {/* Applied Jobs Section */}
-
-        {/* Applied Jobs Section */}
         <section>
           <div className="flex items-center gap-2 mb-4">
             <Send className="h-5 w-5 text-primary-600" />
             <h2 className="text-lg font-semibold text-secondary-900">My Applications</h2>
           </div>
-          
+
           {appliedJobs.length === 0 ? (
             <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100 text-center">
-              <p className="text-secondary-500">No applications yet. Apply to jobs you're interested in!</p>
-              <Link to="/jobs" className="text-primary-600 hover:text-primary-700 font-medium mt-2 inline-block">
+              <p className="text-secondary-500">
+                No applications yet. Apply to jobs you're interested in!
+              </p>
+              <Link
+                to="/jobs"
+                className="text-primary-600 hover:text-primary-700 font-medium mt-2 inline-block"
+              >
                 Find Jobs →
               </Link>
             </div>
           ) : (
             <div className="space-y-4">
-              {appliedJobs.map(job => (
+              {appliedJobs.map((job) => (
                 <Link
                   key={job.id}
                   to={`/jobs/${job.id}`}
@@ -188,12 +179,17 @@ export default function CandidateDashboard() {
                         </span>
                       </div>
                     </div>
-                    <span className={`px-2 py-1 text-xs rounded-full ${
-                      job.application_status === 'pending' ? 'bg-amber-100 text-amber-700' :
-                      job.application_status === 'viewed' ? 'bg-blue-100 text-blue-700' :
-                      job.application_status === 'accepted' ? 'bg-green-100 text-green-700' :
-                      'bg-red-100 text-red-700'
-                    }`}>
+                    <span
+                      className={`px-2 py-1 text-xs rounded-full ${
+                        job.application_status === 'pending'
+                          ? 'bg-amber-100 text-amber-700'
+                          : job.application_status === 'viewed'
+                            ? 'bg-blue-100 text-blue-700'
+                            : job.application_status === 'accepted'
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-red-100 text-red-700'
+                      }`}
+                    >
                       {job.application_status}
                     </span>
                   </div>

@@ -12,12 +12,14 @@
 **Before:** The `resumes` table created in `phase1-setup.sql` had **no RLS enabled**. Any authenticated user could read, modify, or delete any other user's resumes.
 
 **Fix:** `migrations/rls-hardening-postgis.sql` enables RLS with four policies:
+
 - `SELECT`: `auth.uid() = candidate_id`
 - `INSERT`: `auth.uid() = candidate_id`
 - `UPDATE`: `auth.uid() = candidate_id`
 - `DELETE`: `auth.uid() = candidate_id`
 
 **Code hardening:** `resumeService.getResumes(candidateId)` and `getPrimaryResume(candidateId)` now accept an optional `candidateId` parameter for defense-in-depth filtering. Callers updated:
+
 - `src/hooks/useResumes.js` — passes `user.id`
 - `src/pages/JobDetail.jsx` — passes `user.id`
 
@@ -42,6 +44,7 @@
 **Before:** `jobService.getJobs()` used a JavaScript Haversine formula to filter by distance **after** fetching all matching rows from the database. This was inefficient (fetches more data than needed) and returned incorrect `total` counts.
 
 **Fix:** Replaced with a PostGIS `nearby_jobs()` RPC function (`migrations/nearby_jobs_rpc.sql`) that:
+
 - Uses `ST_DWithin()` on geography types for accurate great-circle distance
 - Returns `distance_miles` per job for display
 - Handles pagination server-side
@@ -54,16 +57,16 @@
 
 ## RLS Policy Summary (All Tables)
 
-| Table | RLS Enabled | SELECT | INSERT | UPDATE | DELETE |
-|-------|------------|--------|--------|--------|--------|
-| `profiles` | ✅ | own | own | own | — |
-| `jobs` | ✅ | active + own (new) | employer owns | employer owns | employer owns |
-| `favorites` | ✅ | own | own | — | own |
-| `applications` | ✅ | own + employer | own | employer | — |
-| `companies` | ✅ | all | own | own | own |
-| `application_timeline` | ✅ | own + employer | — | — | — |
-| `resumes` | ✅ (new) | own | own | own | own |
-| `saved_searches` | ✅ (new) | own | own | own | own |
+| Table                  | RLS Enabled | SELECT             | INSERT        | UPDATE        | DELETE        |
+| ---------------------- | ----------- | ------------------ | ------------- | ------------- | ------------- |
+| `profiles`             | ✅          | own                | own           | own           | —             |
+| `jobs`                 | ✅          | active + own (new) | employer owns | employer owns | employer owns |
+| `favorites`            | ✅          | own                | own           | —             | own           |
+| `applications`         | ✅          | own + employer     | own           | employer      | —             |
+| `companies`            | ✅          | all                | own           | own           | own           |
+| `application_timeline` | ✅          | own + employer     | —             | —             | —             |
+| `resumes`              | ✅ (new)    | own                | own           | own           | own           |
+| `saved_searches`       | ✅ (new)    | own                | own           | own           | own           |
 
 ---
 

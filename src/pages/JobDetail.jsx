@@ -1,12 +1,28 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
-import { useJob } from '../hooks/useJobs'
+import { useToast } from '../contexts/ToastContext'
+import { useJob, useToggleFavorite, useSubmitApplication } from '../hooks/useJobs'
+import { useResumes } from '../hooks/useResumes'
 import { jobService } from '../services/jobService'
-import { resumeService } from '../services/resumeService'
 import { formatSalary, formatPostedDate } from '../utils/format'
 import usePageMeta from '../hooks/usePageMeta'
-import { ArrowLeft, Building, Calendar, Clock, DollarSign, FileText, Heart, Home, Loader, MapPin, Send } from 'lucide-react'
+import {
+  ArrowLeft,
+  Building,
+  Calendar,
+  Clock,
+  DollarSign,
+  FileText,
+  Heart,
+  Home,
+  Loader,
+  MapPin,
+  Send,
+} from 'lucide-react'
+
+const DESCRIPTION_PREVIEW_LENGTH = 160
 
 function JobJsonLd({ job }) {
   if (!job) return null
@@ -17,32 +33,44 @@ function JobJsonLd({ job }) {
     description: job.description,
     datePosted: job.created_at,
     validThrough: job.application_deadline || undefined,
-    employmentType: job.job_type === 'full-time' ? 'FULL_TIME' : job.job_type === 'part-time' ? 'PART_TIME' : job.job_type === 'contract' ? 'CONTRACT' : 'OTHER',
+    employmentType:
+      job.job_type === 'full-time'
+        ? 'FULL_TIME'
+        : job.job_type === 'part-time'
+          ? 'PART_TIME'
+          : job.job_type === 'contract'
+            ? 'CONTRACT'
+            : 'OTHER',
     hiringOrganization: {
       '@type': 'Organization',
       name: job.company_name || 'Unknown Company',
     },
-    jobLocation: job.latitude && job.longitude ? {
-      '@type': 'Place',
-      address: job.location_address || job.location_city || '',
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: job.latitude,
-        longitude: job.longitude,
-      },
-    } : undefined,
-    ...(job.salary_min || job.salary_max ? {
-      baseSalary: {
-        '@type': 'MonetaryAmount',
-        currency: job.salary_currency || 'USD',
-        value: {
-          '@type': 'QuantitativeValue',
-          minValue: job.salary_min,
-          maxValue: job.salary_max,
-          unitText: 'YEAR',
-        },
-      },
-    } : {}),
+    jobLocation:
+      job.latitude && job.longitude
+        ? {
+            '@type': 'Place',
+            address: job.location_address || job.location_city || '',
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: job.latitude,
+              longitude: job.longitude,
+            },
+          }
+        : undefined,
+    ...(job.salary_min || job.salary_max
+      ? {
+          baseSalary: {
+            '@type': 'MonetaryAmount',
+            currency: job.salary_currency || 'USD',
+            value: {
+              '@type': 'QuantitativeValue',
+              minValue: job.salary_min,
+              maxValue: job.salary_max,
+              unitText: 'YEAR',
+            },
+          },
+        }
+      : {}),
   }
   return (
     <script
@@ -52,61 +80,52 @@ function JobJsonLd({ job }) {
   )
 }
 
-
 export default function JobDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, isCandidate } = useAuth()
+  const { toast } = useToast()
 
   const { data: job, isLoading, error: queryError } = useJob(id)
 
   usePageMeta(job?.title, {
-    description: job?.description?.substring(0, 160),
+    description: job?.description?.substring(0, DESCRIPTION_PREVIEW_LENGTH),
     type: 'article',
   })
 
-  const [isFavorite, setIsFavorite] = useState(false)
-  const [applying, setApplying] = useState(false)
-  const [applied, setApplied] = useState(false)
   const [showApplyModal, setShowApplyModal] = useState(false)
   const [coverLetter, setCoverLetter] = useState('')
-  const [resumes, setResumes] = useState([])
   const [selectedResume, setSelectedResume] = useState('')
+
+  const queryClient = useQueryClient()
+
+  // Favorite / applied status — fetched once, cached, RLS-scoped.
+  const favoriteKey = ['favorite', user?.id, id]
+  const appliedKey = ['applied', user?.id, id]
+  const { data: isFavorite = false } = useQuery({
+    queryKey: favoriteKey,
+    queryFn: () => jobService.hasFavorited(user.id, id),
+    enabled: !!user && !!job,
+  })
+  const { data: applied = false } = useQuery({
+    queryKey: appliedKey,
+    queryFn: () => jobService.hasApplied(user.id, id),
+    enabled: !!user && !!job,
+  })
+
+  // React Query mutations — invalidation handled in the hooks.
+  const toggleFavoriteMutation = useToggleFavorite()
+  const submitApplicationMutation = useSubmitApplication()
+  const applying = submitApplicationMutation.isPending
+
+  // Resumes for the apply modal (cached + RLS-scoped).
+  const { data: resumes = [] } = useResumes()
 
   useEffect(() => {
     if (user && job) {
-      checkFavorite()
-      checkApplied()
       jobService.incrementViewCount(id)
     }
   }, [user, job, id])
-
-  useEffect(() => {
-    if (showApplyModal && user) {
-      loadResumes()
-    }
-  }, [showApplyModal, user])
-
-  async function loadResumes() {
-    try {
-      const data = await resumeService.getResumes(user.id)
-      setResumes(data || [])
-    } catch (err) {
-      console.error('Error loading resumes:', err)
-    }
-  }
-
-  async function checkFavorite() {
-    if (!user) return
-    const result = await jobService.hasFavorited(user.id, id)
-    setIsFavorite(result)
-  }
-
-  async function checkApplied() {
-    if (!user) return
-    const result = await jobService.hasApplied(user.id, id)
-    setApplied(result)
-  }
 
   async function toggleFavorite() {
     if (!user) {
@@ -114,16 +133,15 @@ export default function JobDetail() {
       return
     }
 
+    const previous = queryClient.getQueryData(favoriteKey)
+    queryClient.setQueryData(favoriteKey, !isFavorite) // optimistic
     try {
-      if (isFavorite) {
-        await jobService.removeFavorite(user.id, id)
-        setIsFavorite(false)
-      } else {
-        await jobService.addFavorite(user.id, id)
-        setIsFavorite(true)
-      }
+      await toggleFavoriteMutation.mutateAsync({ jobId: id, isFavorited: isFavorite })
+      queryClient.invalidateQueries({ queryKey: favoriteKey })
     } catch (err) {
       console.error('Error toggling favorite:', err)
+      queryClient.setQueryData(favoriteKey, previous) // roll back
+      toast.error('Could not update your saved jobs.')
     }
   }
 
@@ -133,28 +151,20 @@ export default function JobDetail() {
       return
     }
 
-    setApplying(true)
     try {
-      const applicationData = {
-        candidate_id: user.id,
+      await submitApplicationMutation.mutateAsync({
         job_id: id,
         cover_letter: coverLetter || null,
-      }
-
-      if (selectedResume) {
-        applicationData.resume_id = selectedResume
-      }
-
-      await jobService.submitApplication(applicationData)
-      setApplied(true)
+        ...(selectedResume && { resume_id: selectedResume }),
+      })
+      queryClient.setQueryData(appliedKey, true)
       setShowApplyModal(false)
+      toast.success('Application submitted!')
     } catch (err) {
       console.error('Error applying:', err)
-    } finally {
-      setApplying(false)
+      toast.error(err?.message || 'Failed to submit your application. Please try again.')
     }
   }
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -192,7 +202,11 @@ export default function JobDetail() {
           {job.companies && (
             <div className="mb-4 p-4 bg-secondary-50 rounded-lg flex items-center gap-4">
               {job.companies.logo_url ? (
-                <img src={job.companies.logo_url} alt="" className="w-12 h-12 rounded-lg object-cover" />
+                <img
+                  src={job.companies.logo_url}
+                  alt=""
+                  className="w-12 h-12 rounded-lg object-cover"
+                />
               ) : (
                 <div className="w-12 h-12 rounded-lg bg-primary-100 flex items-center justify-center">
                   <Building className="w-6 h-6 text-primary-600" />
@@ -201,9 +215,9 @@ export default function JobDetail() {
               <div>
                 <p className="font-medium text-secondary-900">{job.companies.name}</p>
                 {job.companies.website && (
-                  <a 
-                    href={job.companies.website} 
-                    target="_blank" 
+                  <a
+                    href={job.companies.website}
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="text-sm text-primary-600 hover:text-primary-700"
                   >
@@ -222,6 +236,8 @@ export default function JobDetail() {
             {isCandidate && (
               <button
                 onClick={toggleFavorite}
+                aria-pressed={isFavorite}
+                aria-label={isFavorite ? 'Remove from saved jobs' : 'Save job'}
                 className={`p-2 rounded-lg border transition-colors ${
                   isFavorite
                     ? 'bg-red-50 border-red-200 text-red-600'
@@ -237,7 +253,8 @@ export default function JobDetail() {
             {job.location_city && (
               <span className="flex items-center gap-1">
                 <MapPin className="h-4 w-4" />
-                {job.location_city}{job.location_state && `, ${job.location_state}`}
+                {job.location_city}
+                {job.location_state && `, ${job.location_state}`}
               </span>
             )}
             {job.job_type === 'remote' ? (
@@ -261,7 +278,7 @@ export default function JobDetail() {
             {job.application_deadline && (
               <span className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />
-                Due {new Date(job.application_deadline).toLocaleDateString()}
+                Due {formatPostedDate(job.application_deadline)}
               </span>
             )}
           </div>
@@ -307,21 +324,25 @@ export default function JobDetail() {
           <div className="bg-white rounded-xl max-w-lg w-full p-6">
             <h3 className="text-xl font-bold text-secondary-900 mb-4">Apply to {job.title}</h3>
             <p className="text-secondary-500 mb-4">at {job.company_name}</p>
-            
+
             {/* Resume Selection */}
             {resumes.length > 0 && (
               <div className="mb-4">
-                <label className="block text-sm font-medium text-secondary-700 mb-2">
+                <label
+                  htmlFor="apply-resume"
+                  className="block text-sm font-medium text-secondary-700 mb-2"
+                >
                   <FileText className="w-4 h-4 inline mr-1" />
                   Attach Resume (optional)
                 </label>
                 <select
+                  id="apply-resume"
                   value={selectedResume}
-                  onChange={e => setSelectedResume(e.target.value)}
+                  onChange={(e) => setSelectedResume(e.target.value)}
                   className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
                 >
                   <option value="">No resume attached</option>
-                  {resumes.map(resume => (
+                  {resumes.map((resume) => (
                     <option key={resume.id} value={resume.id}>
                       {resume.filename} {resume.is_primary ? '(Primary)' : ''}
                     </option>
@@ -329,15 +350,19 @@ export default function JobDetail() {
                 </select>
               </div>
             )}
-            
+
             <div className="mb-4">
-              <label className="block text-sm font-medium text-secondary-700 mb-2">
+              <label
+                htmlFor="apply-cover-letter"
+                className="block text-sm font-medium text-secondary-700 mb-2"
+              >
                 Cover Letter (optional)
               </label>
               <textarea
+                id="apply-cover-letter"
                 rows={4}
                 value={coverLetter}
-                onChange={e => setCoverLetter(e.target.value)}
+                onChange={(e) => setCoverLetter(e.target.value)}
                 className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
                 placeholder="Tell the employer why you're a great fit..."
               />

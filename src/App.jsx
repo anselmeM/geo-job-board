@@ -38,107 +38,109 @@ export default function App() {
     <AuthProvider>
       <ToastProvider>
         <BrowserRouter>
-        <div className="min-h-screen bg-secondary-50">
-          <a href="#main-content" className="skip-link">Skip to main content</a>
-          <ErrorBoundary>
-            <Navbar />
-            <main id="main-content">
-            <Suspense fallback={<PageLoader />}>
-            <Routes>
-              {/* Public routes */}
-              <Route path="/" element={<Landing />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/jobs" element={<JobSearch />} />
-              <Route path="/jobs/:id" element={<JobDetail />} />
+          <div className="min-h-screen bg-secondary-50">
+            <a href="#main-content" className="skip-link">
+              Skip to main content
+            </a>
+            <ErrorBoundary>
+              <Navbar />
+              <main id="main-content">
+                <Suspense fallback={<PageLoader />}>
+                  <Routes>
+                    {/* Public routes */}
+                    <Route path="/" element={<Landing />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/jobs" element={<JobSearch />} />
+                    <Route path="/jobs/:id" element={<JobDetail />} />
 
-              {/* Protected routes - General */}
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <Dashboard />
-                  </ProtectedRoute>
-                }
-              />
-              {/* Protected routes - Candidates */}
-              <Route
-                path="/mobile"
-                element={
-                  <ProtectedRoute requireCandidate>
-                    <MobileCandidate />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/saved"
-                element={
-                  <ProtectedRoute requireCandidate>
-                    <CandidateDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute>
-                    <Profile />
-                  </ProtectedRoute>
-                }
-              />
+                    {/* Protected routes - General */}
+                    <Route
+                      path="/dashboard"
+                      element={
+                        <ProtectedRoute>
+                          <Dashboard />
+                        </ProtectedRoute>
+                      }
+                    />
+                    {/* Protected routes - Candidates */}
+                    <Route
+                      path="/mobile"
+                      element={
+                        <ProtectedRoute requireCandidate>
+                          <MobileCandidate />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/saved"
+                      element={
+                        <ProtectedRoute requireCandidate>
+                          <CandidateDashboard />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/profile"
+                      element={
+                        <ProtectedRoute>
+                          <Profile />
+                        </ProtectedRoute>
+                      }
+                    />
 
-              {/* Protected routes - Employers */}
-              <Route
-                path="/jobs/new"
-                element={
-                  <ProtectedRoute requireEmployer>
-                    <CreateJob />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/employer/jobs"
-                element={
-                  <ProtectedRoute requireEmployer>
-                    <EmployerDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/jobs/:id/edit"
-                element={
-                  <ProtectedRoute requireEmployer>
-                    <EditJob />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/company"
-                element={
-                  <ProtectedRoute requireEmployer>
-                    <CompanyProfile />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/employer/jobs/:id/analytics"
-                element={
-                  <ProtectedRoute requireEmployer>
-                    <JobAnalytics />
-                  </ProtectedRoute>
-                }
-              />
+                    {/* Protected routes - Employers */}
+                    <Route
+                      path="/jobs/new"
+                      element={
+                        <ProtectedRoute requireEmployer>
+                          <CreateJob />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/employer/jobs"
+                      element={
+                        <ProtectedRoute requireEmployer>
+                          <EmployerDashboard />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/jobs/:id/edit"
+                      element={
+                        <ProtectedRoute requireEmployer>
+                          <EditJob />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/company"
+                      element={
+                        <ProtectedRoute requireEmployer>
+                          <CompanyProfile />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/employer/jobs/:id/analytics"
+                      element={
+                        <ProtectedRoute requireEmployer>
+                          <JobAnalytics />
+                        </ProtectedRoute>
+                      }
+                    />
 
-              {/* Fallback */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-            </main>
-          </ErrorBoundary>
-        </div>
-      </BrowserRouter>
+                    {/* Fallback */}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
+              </main>
+            </ErrorBoundary>
+          </div>
+        </BrowserRouter>
       </ToastProvider>
       <BackToTop />
     </AuthProvider>

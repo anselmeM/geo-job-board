@@ -79,7 +79,7 @@ describe('resumeService', () => {
       const mockFile = new File(['test'], 'resume.exe', { type: 'application/x-executable' })
 
       await expect(resumeService.uploadResume(mockFile, 'candidate-1')).rejects.toThrow(
-        'Invalid file type. Please upload a PDF or DOCX file.'
+        'Invalid file type. Please upload a PDF or DOCX file.',
       )
     })
 
@@ -88,7 +88,7 @@ describe('resumeService', () => {
       const mockFile = new File([largeContent], 'resume.pdf', { type: 'application/pdf' })
 
       await expect(resumeService.uploadResume(mockFile, 'candidate-1')).rejects.toThrow(
-        'File too large. Maximum size is 5MB.'
+        'File too large. Maximum size is 5MB.',
       )
     })
 
@@ -97,25 +97,27 @@ describe('resumeService', () => {
 
       mockSupabase.storage.from.mockReturnValue({
         upload: vi.fn().mockResolvedValue({ error: null }),
-        getPublicUrl: vi.fn().mockReturnValue({
-          data: { publicUrl: 'https://storage.test.com/resumes/test.pdf' },
-        }),
       })
 
-      mockSupabase.from.mockReturnValue({
-        insert: vi.fn().mockReturnValue({
-          select: vi.fn().mockReturnValue({
-            single: vi.fn().mockResolvedValue({
-              data: { id: '1', filename: 'resume.pdf' },
-              error: null,
-            }),
+      const insert = vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          single: vi.fn().mockResolvedValue({
+            data: { id: '1', filename: 'resume.pdf' },
+            error: null,
           }),
         }),
       })
+      mockSupabase.from.mockReturnValue({ insert })
 
       const result = await resumeService.uploadResume(mockFile, 'candidate-1')
       expect(result).toBeDefined()
       expect(result.filename).toBe('resume.pdf')
+
+      // Bucket is private: storage_path must be the bare object path,
+      // never a public URL.
+      const payload = insert.mock.calls[0][0]
+      expect(payload.storage_path).toMatch(/^candidate-1\/\d+\.pdf$/)
+      expect(payload.storage_path).not.toMatch(/^https?:\/\//)
     })
 
     it('should upload valid DOCX file', async () => {
@@ -125,9 +127,6 @@ describe('resumeService', () => {
 
       mockSupabase.storage.from.mockReturnValue({
         upload: vi.fn().mockResolvedValue({ error: null }),
-        getPublicUrl: vi.fn().mockReturnValue({
-          data: { publicUrl: 'https://storage.test.com/resumes/test.docx' },
-        }),
       })
 
       mockSupabase.from.mockReturnValue({
@@ -198,6 +197,69 @@ describe('resumeService', () => {
       })
 
       await expect(resumeService.deleteResume('1')).resolves.toBeUndefined()
+    })
+  })
+
+  describe('_objectPath', () => {
+    it('passes through bare object paths unchanged', () => {
+      expect(resumeService._objectPath('candidate-1/123.pdf')).toBe('candidate-1/123.pdf')
+    })
+
+    it('strips everything up to the bucket name from legacy public URLs', () => {
+      expect(
+        resumeService._objectPath('https://storage.test.com/resumes/candidate-1/123.pdf'),
+      ).toBe('candidate-1/123.pdf')
+    })
+
+    it('falls back to the last two segments for URLs without a bucket segment', () => {
+      expect(resumeService._objectPath('https://cdn.test.com/other/candidate-1/123.pdf')).toBe(
+        'candidate-1/123.pdf',
+      )
+    })
+
+    it('returns null for empty values', () => {
+      expect(resumeService._objectPath(null)).toBeNull()
+      expect(resumeService._objectPath('')).toBeNull()
+    })
+  })
+
+  describe('getSignedUrl', () => {
+    it('creates a signed URL for a bare object path', async () => {
+      const createSignedUrl = vi.fn().mockResolvedValue({
+        data: { signedUrl: 'https://signed.test/candidate-1/123.pdf' },
+        error: null,
+      })
+      mockSupabase.storage.from.mockReturnValue({ createSignedUrl })
+
+      const url = await resumeService.getSignedUrl('candidate-1/123.pdf')
+
+      expect(mockSupabase.storage.from).toHaveBeenCalledWith('resumes')
+      expect(createSignedUrl).toHaveBeenCalledWith('candidate-1/123.pdf', 3600)
+      expect(url).toBe('https://signed.test/candidate-1/123.pdf')
+    })
+
+    it('resolves legacy public URLs to the object path first', async () => {
+      const createSignedUrl = vi.fn().mockResolvedValue({
+        data: { signedUrl: 'https://signed.test/x' },
+        error: null,
+      })
+      mockSupabase.storage.from.mockReturnValue({ createSignedUrl })
+
+      await resumeService.getSignedUrl('https://storage.test.com/resumes/candidate-1/123.pdf')
+
+      expect(createSignedUrl).toHaveBeenCalledWith('candidate-1/123.pdf', 3600)
+    })
+
+    it('throws when signed URL creation fails', async () => {
+      mockSupabase.storage.from.mockReturnValue({
+        createSignedUrl: vi.fn().mockResolvedValue({ data: null, error: new Error('nope') }),
+      })
+
+      await expect(resumeService.getSignedUrl('candidate-1/123.pdf')).rejects.toThrow('nope')
+    })
+
+    it('returns null when there is no storage path', async () => {
+      await expect(resumeService.getSignedUrl(null)).resolves.toBeNull()
     })
   })
 })

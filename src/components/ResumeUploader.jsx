@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import resumeService from '../services/resumeService'
+import { formatPostedDate } from '../utils/format'
 import { Upload, FileText, Trash2, Star, Loader, Check } from 'lucide-react'
 
 export default function ResumeUploader({ candidateId, onUploadComplete }) {
@@ -40,7 +41,7 @@ export default function ResumeUploader({ candidateId, onUploadComplete }) {
         className="hidden"
         id="resume-upload"
       />
-      
+
       <label htmlFor="resume-upload" className="cursor-pointer">
         <div className="flex flex-col items-center">
           {uploading ? (
@@ -58,9 +59,7 @@ export default function ResumeUploader({ candidateId, onUploadComplete }) {
         </div>
       </label>
 
-      {error && (
-        <p className="text-red-600 text-sm mt-3">{error}</p>
-      )}
+      {error && <p className="text-red-600 text-sm mt-3">{error}</p>}
     </div>
   )
 }
@@ -74,9 +73,7 @@ export function ResumeCard({ resume, onDelete, onSetPrimary, showPrimary = true 
         </div>
         <div>
           <p className="font-medium text-gray-900">{resume.filename}</p>
-          <p className="text-sm text-gray-500">
-            Uploaded {new Date(resume.created_at).toLocaleDateString()}
-          </p>
+          <p className="text-sm text-gray-500">Uploaded {formatPostedDate(resume.created_at)}</p>
         </div>
       </div>
 
@@ -90,6 +87,7 @@ export function ResumeCard({ resume, onDelete, onSetPrimary, showPrimary = true 
               </span>
             ) : (
               <button
+                type="button"
                 onClick={() => onSetPrimary?.(resume.id)}
                 className="flex items-center gap-1 text-sm text-gray-500 hover:text-primary-600"
               >
@@ -99,9 +97,11 @@ export function ResumeCard({ resume, onDelete, onSetPrimary, showPrimary = true 
             )}
           </>
         )}
-        
+
         <button
+          type="button"
           onClick={() => onDelete?.(resume.id)}
+          aria-label={`Delete ${resume.filename}`}
           className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
         >
           <Trash2 className="w-4 h-4" />

@@ -11,9 +11,7 @@ export default function Dashboard() {
       <h1 className="text-2xl font-bold text-secondary-900">
         Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}!
       </h1>
-      <p className="mt-1 text-secondary-500 capitalize">
-        You're signed in as a {profile?.role}
-      </p>
+      <p className="mt-1 text-secondary-500 capitalize">You're signed in as a {profile?.role}</p>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {isCandidate && (
@@ -39,9 +37,7 @@ export default function Dashboard() {
                 <Briefcase className="h-6 w-6 text-amber-600" />
               </div>
               <h3 className="mt-4 text-lg font-semibold text-secondary-900">Saved Jobs</h3>
-              <p className="mt-2 text-secondary-500">
-                View your saved job listings.
-              </p>
+              <p className="mt-2 text-secondary-500">View your saved job listings.</p>
             </button>
 
             <button
@@ -52,9 +48,7 @@ export default function Dashboard() {
                 <User className="h-6 w-6 text-green-600" />
               </div>
               <h3 className="mt-4 text-lg font-semibold text-secondary-900">My Applications</h3>
-              <p className="mt-2 text-secondary-500">
-                Track your job applications.
-              </p>
+              <p className="mt-2 text-secondary-500">Track your job applications.</p>
             </button>
           </>
         )}
@@ -82,9 +76,7 @@ export default function Dashboard() {
                 <Search className="h-6 w-6 text-amber-600" />
               </div>
               <h3 className="mt-4 text-lg font-semibold text-secondary-900">My Job Listings</h3>
-              <p className="mt-2 text-secondary-500">
-                View and manage your posted jobs.
-              </p>
+              <p className="mt-2 text-secondary-500">View and manage your posted jobs.</p>
             </button>
           </>
         )}

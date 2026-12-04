@@ -23,9 +23,8 @@ export const analyticsService = {
       .eq('job_id', jobId)
 
     // Calculate conversion rate
-    const conversionRate = job.view_count > 0 
-      ? ((applicationCount || 0) / job.view_count * 100).toFixed(1)
-      : 0
+    const conversionRate =
+      job.view_count > 0 ? (((applicationCount || 0) / job.view_count) * 100).toFixed(1) : 0
 
     // Get application breakdown by status
     const { data: applications } = await supabase
@@ -40,7 +39,7 @@ export const analyticsService = {
       rejected: 0,
     }
 
-    applications?.forEach(app => {
+    applications?.forEach((app) => {
       if (app.status in statusBreakdown) {
         statusBreakdown[app.status]++
       }
@@ -70,17 +69,17 @@ export const analyticsService = {
 
     // Calculate totals
     const totalViews = jobs.reduce((sum, job) => sum + (job.view_count || 0), 0)
-    const activeJobs = jobs.filter(job => job.is_active).length
-    
+    const activeJobs = jobs.filter((job) => job.is_active).length
+
     // Get application counts per job
-    const jobIds = jobs.map(j => j.id)
+    const jobIds = jobs.map((j) => j.id)
     const { data: applications } = await supabase
       .from('applications')
       .select('job_id, status')
       .in('job_id', jobIds)
 
     const applicationCounts = {}
-    applications?.forEach(app => {
+    applications?.forEach((app) => {
       if (!applicationCounts[app.job_id]) {
         applicationCounts[app.job_id] = 0
       }
@@ -90,7 +89,7 @@ export const analyticsService = {
     const totalApplications = Object.values(applicationCounts).reduce((a, b) => a + b, 0)
 
     return {
-      jobs: jobs.map(job => ({
+      jobs: jobs.map((job) => ({
         ...job,
         applicationCount: applicationCounts[job.id] || 0,
       })),
@@ -153,7 +152,8 @@ export const analyticsService = {
   async getCandidateApplications(candidateId) {
     const { data: applications, error } = await supabase
       .from('applications')
-      .select(`
+      .select(
+        `
         *,
         job:jobs (
           id,
@@ -165,14 +165,15 @@ export const analyticsService = {
           salary_max,
           view_count
         )
-      `)
+      `,
+      )
       .eq('candidate_id', candidateId)
       .order('applied_at', { ascending: false })
 
     if (error) throw error
 
     // Get timeline for each application
-    const applicationIds = applications.map(a => a.id)
+    const applicationIds = applications.map((a) => a.id)
     const { data: timelines } = await supabase
       .from('application_timeline')
       .select('*')
@@ -181,14 +182,14 @@ export const analyticsService = {
 
     // Group timelines by application
     const timelineMap = {}
-    timelines?.forEach(event => {
+    timelines?.forEach((event) => {
       if (!timelineMap[event.application_id]) {
         timelineMap[event.application_id] = []
       }
       timelineMap[event.application_id].push(event)
     })
 
-    return applications.map(app => ({
+    return applications.map((app) => ({
       ...app,
       timeline: timelineMap[app.id] || [],
     }))

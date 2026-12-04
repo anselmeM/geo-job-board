@@ -1,17 +1,38 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { MapPin, LogOut, User, Briefcase, Search, Heart, Settings, Building2, Menu, X, Moon, Sun } from 'lucide-react'
+import { useToast } from '../contexts/ToastContext'
+import {
+  MapPin,
+  LogOut,
+  User,
+  Briefcase,
+  Search,
+  Heart,
+  Settings,
+  Building2,
+  Menu,
+  X,
+  Moon,
+  Sun,
+} from 'lucide-react'
 import useDarkMode from '../hooks/useDarkMode'
 
 export default function Navbar() {
   const { user, profile, signOut, isEmployer, isCandidate } = useAuth()
   const navigate = useNavigate()
+  const { toast } = useToast()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [dark, setDark] = useDarkMode()
 
   async function handleSignOut() {
-    await signOut()
+    try {
+      await signOut()
+    } catch (err) {
+      console.error('Error signing out:', err)
+      toast.error('Failed to sign out. Please try again.')
+      return
+    }
     setMobileOpen(false)
     navigate('/')
   }
@@ -118,7 +139,7 @@ export default function Navbar() {
   )
 
   return (
-    <nav className="bg-white border-b border-secondary-200 shadow-sm">
+    <nav aria-label="Main" className="bg-white border-b border-secondary-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           {/* Logo */}
@@ -154,6 +175,8 @@ export default function Navbar() {
             </button>
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
               className="p-2 rounded-lg text-secondary-600 hover:bg-secondary-100 transition-colors"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             >
@@ -165,10 +188,10 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-secondary-200 bg-white">
-          <div className="px-4 py-3 space-y-1">
+        <div id="mobile-menu" className="lg:hidden border-t border-secondary-200 bg-white">
+          <nav aria-label="Mobile" className="px-4 py-3 space-y-1">
             {navLinks}
-          </div>
+          </nav>
         </div>
       )}
     </nav>

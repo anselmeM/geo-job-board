@@ -4,8 +4,9 @@ import { formatSalary, formatPostedDate, formatDateTime } from './format'
 describe('formatSalary', () => {
   it('returns fallback when both salary fields are null', () => {
     expect(formatSalary({ salary_min: null, salary_max: null })).toBeNull()
-    expect(formatSalary({ salary_min: null, salary_max: null }, 'Not specified'))
-      .toBe('Not specified')
+    expect(formatSalary({ salary_min: null, salary_max: null }, 'Not specified')).toBe(
+      'Not specified',
+    )
   })
 
   it('returns fallback when both salary fields are undefined', () => {
@@ -17,28 +18,25 @@ describe('formatSalary', () => {
   })
 
   it('formats a full range with default USD currency', () => {
-    expect(formatSalary({ salary_min: 50000, salary_max: 80000 }))
-      .toBe('USD 50,000 - 80,000')
+    expect(formatSalary({ salary_min: 50000, salary_max: 80000 })).toBe('USD 50,000 - 80,000')
   })
 
   it('formats a full range with custom currency', () => {
-    expect(formatSalary({ salary_min: 50000, salary_max: 80000, salary_currency: 'EUR' }))
-      .toBe('EUR 50,000 - 80,000')
+    expect(formatSalary({ salary_min: 50000, salary_max: 80000, salary_currency: 'EUR' })).toBe(
+      'EUR 50,000 - 80,000',
+    )
   })
 
   it('formats "From X" when only min is set', () => {
-    expect(formatSalary({ salary_min: 50000, salary_max: null }))
-      .toBe('From USD 50,000')
+    expect(formatSalary({ salary_min: 50000, salary_max: null })).toBe('From USD 50,000')
   })
 
   it('formats "Up to X" when only max is set', () => {
-    expect(formatSalary({ salary_min: null, salary_max: 120000 }))
-      .toBe('Up to USD 120,000')
+    expect(formatSalary({ salary_min: null, salary_max: 120000 })).toBe('Up to USD 120,000')
   })
 
   it('handles large numbers with thousands separators', () => {
-    expect(formatSalary({ salary_min: 150000, salary_max: 250000 }))
-      .toBe('USD 150,000 - 250,000')
+    expect(formatSalary({ salary_min: 150000, salary_max: 250000 })).toBe('USD 150,000 - 250,000')
   })
 })
 

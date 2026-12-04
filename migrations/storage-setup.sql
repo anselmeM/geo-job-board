@@ -7,8 +7,10 @@
 -- ============================================
 
 -- Create resumes bucket (5MB limit)
+-- Private: resumes are PII. Reads go through short-lived signed URLs
+-- (see resumeService.getSignedUrl), never through public URLs.
 INSERT INTO storage.buckets (id, name, public, file_size_limit)
-VALUES ('resumes', 'resumes', true, 5242880);
+VALUES ('resumes', 'resumes', false, 5242880);
 
 -- Storage policies for resumes
 CREATE POLICY "Candidates can upload own resumes"
@@ -18,12 +20,24 @@ CREATE POLICY "Candidates can upload own resumes"
     AND auth.uid()::text = (storage.foldername(name))[1]
   );
 
-CREATE POLICY "Anyone can view resumes"
+-- Only the owner can read their own resumes.
+DROP POLICY IF EXISTS "Anyone can view resumes" ON storage.objects;
+CREATE POLICY "Owners can view own resumes"
   ON storage.objects FOR SELECT
-  USING (bucket_id = 'resumes');
+  USING (
+    bucket_id = 'resumes'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  );
 
 CREATE POLICY "Candidates delete own resumes"
   ON storage.objects FOR DELETE
+  USING (
+    bucket_id = 'resumes'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+CREATE POLICY "Candidates update own resumes"
+  ON storage.objects FOR UPDATE
   USING (
     bucket_id = 'resumes'
     AND auth.uid()::text = (storage.foldername(name))[1]

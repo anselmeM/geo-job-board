@@ -33,12 +33,12 @@ describe('ResumeUploader', () => {
     resumeService.uploadResume.mockImplementation(() => new Promise(() => {})) // Never resolves
 
     render(<ResumeUploader candidateId="test-candidate" />)
-    
+
     const input = screen.getByLabelText(/Upload Resume/)
     const file = new File(['test'], 'resume.pdf', { type: 'application/pdf' })
-    
+
     await user.upload(input, file)
-    
+
     await waitFor(() => {
       expect(screen.getByText(/Uploading/)).toBeInTheDocument()
     })
@@ -50,10 +50,10 @@ describe('ResumeUploader', () => {
     resumeService.uploadResume.mockResolvedValue({ id: '1', filename: 'resume.pdf' })
 
     render(<ResumeUploader candidateId="test-candidate" onUploadComplete={onUploadComplete} />)
-    
+
     const input = screen.getByLabelText(/Upload Resume/)
     const file = new File(['test'], 'resume.pdf', { type: 'application/pdf' })
-    
+
     await user.upload(input, file)
 
     await waitFor(() => {
@@ -66,10 +66,10 @@ describe('ResumeUploader', () => {
     resumeService.uploadResume.mockRejectedValue(new Error('Upload failed'))
 
     render(<ResumeUploader candidateId="test-candidate" />)
-    
+
     const input = screen.getByLabelText(/Upload Resume/)
     const file = new File(['test'], 'resume.pdf', { type: 'application/pdf' })
-    
+
     await user.upload(input, file)
 
     await waitFor(() => {
@@ -111,9 +111,9 @@ describe('ResumeCard', () => {
     const onSetPrimary = vi.fn()
 
     render(<ResumeCard resume={mockResume} onSetPrimary={onSetPrimary} />)
-    
+
     await user.click(screen.getByText('Set as primary'))
-    
+
     expect(onSetPrimary).toHaveBeenCalledWith('1')
   })
 
@@ -122,11 +122,11 @@ describe('ResumeCard', () => {
     const onDelete = vi.fn()
 
     render(<ResumeCard resume={mockResume} onDelete={onDelete} />)
-    
+
     const buttons = screen.getAllByRole('button')
     const deleteButton = buttons[buttons.length - 1]
     await user.click(deleteButton)
-    
+
     expect(onDelete).toHaveBeenCalledWith('1')
   })
 

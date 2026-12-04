@@ -43,10 +43,7 @@ export function BottomDrawer({ isOpen, children, title }) {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      <div
-        className="flex justify-center py-3 cursor-pointer"
-        onClick={cycleState}
-      >
+      <div className="flex justify-center py-3 cursor-pointer" onClick={cycleState}>
         <div className="w-12 h-1.5 bg-zinc-700 rounded-full" />
       </div>
 

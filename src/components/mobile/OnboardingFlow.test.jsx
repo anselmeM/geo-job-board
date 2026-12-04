@@ -186,7 +186,7 @@ describe('ApplicationPipeline', () => {
 
   it('does not render the timeline section when timeline is empty', () => {
     const { container } = render(
-      <ApplicationPipeline application={{ status: 'submitted', timeline: [] }} />
+      <ApplicationPipeline application={{ status: 'submitted', timeline: [] }} />,
     )
     // The timeline section would be a div with border-t border-zinc-800
     expect(container.querySelector('.border-t.border-zinc-800')).toBeInTheDocument()

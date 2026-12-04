@@ -15,9 +15,7 @@ describe('searchService', () => {
 
   describe('searchJobs', () => {
     it('should return jobs without search query', async () => {
-      const mockJobs = [
-        { id: '1', title: 'Developer', company_name: 'Tech Corp' },
-      ]
+      const mockJobs = [{ id: '1', title: 'Developer', company_name: 'Tech Corp' }]
 
       mockSupabase.from.mockReturnValue({
         select: vi.fn().mockReturnValue({
@@ -56,7 +54,12 @@ describe('searchService', () => {
 
     it('should calculate relevance score when query provided', async () => {
       const mockJobs = [
-        { id: '1', title: 'React Developer', company_name: 'Tech Corp', description: 'Build React apps' },
+        {
+          id: '1',
+          title: 'React Developer',
+          company_name: 'Tech Corp',
+          description: 'Build React apps',
+        },
       ]
 
       mockSupabase.from.mockReturnValue({
@@ -123,9 +126,7 @@ describe('searchService', () => {
 
   describe('getSavedSearches', () => {
     it('should return saved searches for candidate', async () => {
-      const mockSearches = [
-        { id: '1', name: 'Tech Jobs', search_query: { query: 'developer' } },
-      ]
+      const mockSearches = [{ id: '1', name: 'Tech Jobs', search_query: { query: 'developer' } }]
 
       mockSupabase.from.mockReturnValue({
         select: vi.fn().mockReturnValue({
@@ -157,7 +158,9 @@ describe('searchService', () => {
         }),
       })
 
-      const result = await searchService.saveSearch('candidate-1', 'My Search', { query: 'developer' })
+      const result = await searchService.saveSearch('candidate-1', 'My Search', {
+        query: 'developer',
+      })
       expect(result).toEqual(mockSearch)
     })
   })
@@ -181,9 +184,7 @@ describe('searchService', () => {
       mockSupabase.rpc.mockResolvedValue({ data: mockResults, error: null })
 
       const result = await searchService.advancedSearch('developer')
-      expect(result).toEqual([
-        { id: '1', title: 'Advanced Job', rank: 0.85, searchScore: 0.85 },
-      ])
+      expect(result).toEqual([{ id: '1', title: 'Advanced Job', rank: 0.85, searchScore: 0.85 }])
     })
 
     it('should default searchScore to 0 when rank is missing', async () => {

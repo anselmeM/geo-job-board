@@ -22,18 +22,9 @@ export function ToastProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }, [])
 
-  const toast = useCallback(
-    (message) => addToast(message, 'info'),
-    [addToast]
-  )
-  toast.success = useCallback(
-    (message) => addToast(message, 'success'),
-    [addToast]
-  )
-  toast.error = useCallback(
-    (message) => addToast(message, 'error', 6000),
-    [addToast]
-  )
+  const toast = useCallback((message) => addToast(message, 'info'), [addToast])
+  toast.success = useCallback((message) => addToast(message, 'success'), [addToast])
+  toast.error = useCallback((message) => addToast(message, 'error', 6000), [addToast])
 
   return (
     <ToastContext.Provider value={{ toast }}>

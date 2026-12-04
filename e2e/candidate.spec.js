@@ -16,8 +16,10 @@ test.describe('Candidate Flows', () => {
     test('navbar shows candidate-specific links', async ({ page }) => {
       await page.goto('/saved')
 
-      await expect(page.getByRole('link', { name: /find jobs/i })).toBeVisible()
-      await expect(page.getByRole('link', { name: /saved/i })).toBeVisible()
+      // Scope to the navbar: the empty state on /saved also links to "Find Jobs".
+      const navbar = page.getByRole('navigation', { name: /main/i })
+      await expect(navbar.getByRole('link', { name: /find jobs/i })).toBeVisible()
+      await expect(navbar.getByRole('link', { name: /saved/i })).toBeVisible()
     })
 
     test('candidate dashboard does not show employer links', async ({ page }) => {
@@ -39,7 +41,9 @@ test.describe('Candidate Flows', () => {
     test('can navigate from saved page to job search', async ({ page }) => {
       await page.goto('/saved')
 
-      await page.getByRole('link', { name: /find jobs/i }).click()
+      // Scope to the navbar: the empty state on /saved also links to "Find Jobs".
+      const navbar = page.getByRole('navigation', { name: /main/i })
+      await navbar.getByRole('link', { name: /find jobs/i }).click()
       await expect(page).toHaveURL(/\/jobs/)
     })
 

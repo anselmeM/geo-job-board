@@ -9,7 +9,8 @@ export const searchService = {
   async searchJobs(query, filters = {}) {
     let supabaseQuery = supabase
       .from('jobs')
-      .select(`
+      .select(
+        `
         *,
         companies (
           id,
@@ -20,14 +21,15 @@ export const searchService = {
           size,
           industry
         )
-      `)
+      `,
+      )
       .eq('is_active', true)
 
     // If there's a search query, use text search
     if (query && query.trim()) {
       // Use ilike for simple text matching on multiple fields
       supabaseQuery = supabaseQuery.or(
-        `title.ilike.%${query}%,description.ilike.%${query}%,company_name.ilike.%${query}%,location_city.ilike.%${query}%,location_country.ilike.%${query}%`
+        `title.ilike.%${query}%,description.ilike.%${query}%,company_name.ilike.%${query}%,location_city.ilike.%${query}%,location_country.ilike.%${query}%`,
       )
     }
 
@@ -62,15 +64,17 @@ export const searchService = {
     // Calculate relevance score if there's a query
     if (query && query.trim()) {
       const queryLower = query.toLowerCase()
-      return (data || []).map(job => {
-        let score = 0
-        if (job.title?.toLowerCase().includes(queryLower)) score += 3
-        if (job.company_name?.toLowerCase().includes(queryLower)) score += 2
-        if (job.description?.toLowerCase().includes(queryLower)) score += 1
-        if (job.location_city?.toLowerCase().includes(queryLower)) score += 1
-        
-        return { ...job, searchScore: score }
-      }).sort((a, b) => b.searchScore - a.searchScore)
+      return (data || [])
+        .map((job) => {
+          let score = 0
+          if (job.title?.toLowerCase().includes(queryLower)) score += 3
+          if (job.company_name?.toLowerCase().includes(queryLower)) score += 2
+          if (job.description?.toLowerCase().includes(queryLower)) score += 1
+          if (job.location_city?.toLowerCase().includes(queryLower)) score += 1
+
+          return { ...job, searchScore: score }
+        })
+        .sort((a, b) => b.searchScore - a.searchScore)
     }
 
     return data || []
@@ -110,10 +114,10 @@ export const searchService = {
 
     // Combine and deduplicate
     const suggestions = new Set()
-    
-    titleMatches?.forEach(m => suggestions.add(m.title))
-    companyMatches?.forEach(m => suggestions.add(m.company_name))
-    cityMatches?.forEach(m => suggestions.add(m.location_city))
+
+    titleMatches?.forEach((m) => suggestions.add(m.title))
+    companyMatches?.forEach((m) => suggestions.add(m.company_name))
+    cityMatches?.forEach((m) => suggestions.add(m.location_city))
 
     return Array.from(suggestions).slice(0, 10)
   },
@@ -156,10 +160,7 @@ export const searchService = {
    * Delete a saved search
    */
   async deleteSavedSearch(id) {
-    const { error } = await supabase
-      .from('saved_searches')
-      .delete()
-      .eq('id', id)
+    const { error } = await supabase.from('saved_searches').delete().eq('id', id)
 
     if (error) throw error
   },
@@ -169,15 +170,12 @@ export const searchService = {
    */
   async runSavedSearch(savedSearch) {
     const searchQuery = savedSearch.search_query
-    return this.searchJobs(
-      searchQuery.query || '',
-      {
-        jobType: searchQuery.jobType,
-        salaryMin: searchQuery.salaryMin,
-        salaryMax: searchQuery.salaryMax,
-        locationCity: searchQuery.locationCity,
-      }
-    )
+    return this.searchJobs(searchQuery.query || '', {
+      jobType: searchQuery.jobType,
+      salaryMin: searchQuery.salaryMin,
+      salaryMax: searchQuery.salaryMax,
+      locationCity: searchQuery.locationCity,
+    })
   },
 
   /**
@@ -200,7 +198,7 @@ export const searchService = {
       }
 
       // RPC returns ranked results; expose rank as searchScore for UI consistency
-      return (data || []).map(job => ({
+      return (data || []).map((job) => ({
         ...job,
         searchScore: job.rank != null ? Number(job.rank) : 0,
       }))

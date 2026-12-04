@@ -28,7 +28,9 @@ function renderWithProviders(ui) {
     defaultOptions: { queries: { retry: false } },
   })
   return render(
-    createElement(QueryClientProvider, { client: queryClient },
+    createElement(
+      QueryClientProvider,
+      { client: queryClient },
       createElement(MemoryRouter, null, ui),
     ),
   )

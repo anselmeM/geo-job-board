@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test'
-import { setupAuthenticatedPage, MOCK_EMPLOYER_PROFILE, MOCK_COMPANY, MOCK_JOBS } from './fixtures.js'
+import {
+  setupAuthenticatedPage,
+  MOCK_EMPLOYER_PROFILE,
+  MOCK_COMPANY,
+  MOCK_JOBS,
+} from './fixtures.js'
 
 test.describe('Employer Flows', () => {
   test.describe('Employer Dashboard', () => {
@@ -119,7 +124,8 @@ test.describe('Employer Flows', () => {
     test('navigates back to dashboard', async ({ page }) => {
       await page.goto('/jobs/job-001/edit')
 
-      const cancelBtn = page.getByRole('link', { name: /cancel/i })
+      const cancelBtn = page
+        .getByRole('link', { name: /cancel/i })
         .or(page.getByRole('button', { name: /cancel/i }))
       if (await cancelBtn.isVisible()) {
         await cancelBtn.click()

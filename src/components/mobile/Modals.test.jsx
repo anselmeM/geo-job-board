@@ -1,11 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {
-  ResumeUploadModal,
-  InterviewPreFlightModal,
-  SettingsModal,
-} from './Modals'
+import { ResumeUploadModal, InterviewPreFlightModal, SettingsModal } from './Modals'
 
 describe('ResumeUploadModal', () => {
   beforeEach(() => {
@@ -68,28 +64,20 @@ describe('InterviewPreFlightModal', () => {
   })
 
   it('renders nothing when isOpen is false', () => {
-    const { container } = render(
-      <InterviewPreFlightModal isOpen={false} onClose={() => {}} />
-    )
+    const { container } = render(<InterviewPreFlightModal isOpen={false} onClose={() => {}} />)
     expect(container.firstChild).toBeNull()
   })
 
   it('renders the modal header and interview company when open', () => {
     render(
-      <InterviewPreFlightModal
-        isOpen
-        onClose={() => {}}
-        interview={{ company: 'Acme Corp' }}
-      />
+      <InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'Acme Corp' }} />,
     )
     expect(screen.getByText('Interview Starting Soon')).toBeInTheDocument()
     expect(screen.getByText('Acme Corp')).toBeInTheDocument()
   })
 
   it('renders the pre-flight checklist with 4 items', () => {
-    render(
-      <InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />
-    )
+    render(<InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />)
     expect(screen.getByText('Camera working')).toBeInTheDocument()
     expect(screen.getByText('Microphone tested')).toBeInTheDocument()
     expect(screen.getByText('Stable internet')).toBeInTheDocument()
@@ -97,18 +85,14 @@ describe('InterviewPreFlightModal', () => {
   })
 
   it('disables the Join Interview button initially', () => {
-    render(
-      <InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />
-    )
+    render(<InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />)
     const joinButton = screen.getByRole('button', { name: 'Join Interview' })
     expect(joinButton).toBeDisabled()
   })
 
   it('enables Join Interview when all checklist items are checked', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    render(
-      <InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />
-    )
+    render(<InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />)
 
     await user.click(screen.getByText('Camera working'))
     await user.click(screen.getByText('Microphone tested'))
@@ -121,9 +105,7 @@ describe('InterviewPreFlightModal', () => {
 
   it('toggles checklist items on/off', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    render(
-      <InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />
-    )
+    render(<InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />)
 
     const cameraLabel = screen.getByText('Camera working')
     await user.click(cameraLabel)
@@ -133,24 +115,18 @@ describe('InterviewPreFlightModal', () => {
   it('calls onClose when Cancel is clicked', async () => {
     const onClose = vi.fn()
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    render(
-      <InterviewPreFlightModal isOpen onClose={onClose} interview={{ company: 'X' }} />
-    )
+    render(<InterviewPreFlightModal isOpen onClose={onClose} interview={{ company: 'X' }} />)
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   it('shows initial countdown of 60:00', () => {
-    render(
-      <InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />
-    )
+    render(<InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />)
     expect(screen.getByText('60:00')).toBeInTheDocument()
   })
 
   it('counts down the timer each second when open', async () => {
-    render(
-      <InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />
-    )
+    render(<InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />)
     expect(screen.getByText('60:00')).toBeInTheDocument()
 
     await act(async () => {
@@ -166,7 +142,7 @@ describe('InterviewPreFlightModal', () => {
 
   it('does not start the timer when isOpen is false', () => {
     render(
-      <InterviewPreFlightModal isOpen={false} onClose={() => {}} interview={{ company: 'X' }} />
+      <InterviewPreFlightModal isOpen={false} onClose={() => {}} interview={{ company: 'X' }} />,
     )
     vi.advanceTimersByTime(5000)
     // No countdown text rendered since modal is not shown
@@ -174,9 +150,7 @@ describe('InterviewPreFlightModal', () => {
   })
 
   it('formats seconds correctly with zero-padding', async () => {
-    render(
-      <InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />
-    )
+    render(<InterviewPreFlightModal isOpen onClose={() => {}} interview={{ company: 'X' }} />)
     await act(async () => {
       vi.advanceTimersByTime(59000)
     })
@@ -186,9 +160,7 @@ describe('InterviewPreFlightModal', () => {
 
 describe('SettingsModal', () => {
   it('renders nothing when isOpen is false', () => {
-    const { container } = render(
-      <SettingsModal isOpen={false} onClose={() => {}} />
-    )
+    const { container } = render(<SettingsModal isOpen={false} onClose={() => {}} />)
     expect(container.firstChild).toBeNull()
   })
 
@@ -234,7 +206,9 @@ describe('SettingsModal', () => {
   it('toggles the notifications setting on click', async () => {
     const user = userEvent.setup()
     render(<SettingsModal isOpen onClose={() => {}} />)
-    const notificationsButton = screen.getByText('Push notifications').parentElement.querySelector('button')
+    const notificationsButton = screen
+      .getByText('Push notifications')
+      .parentElement.querySelector('button')
     await user.click(notificationsButton)
   })
 
@@ -248,7 +222,7 @@ describe('SettingsModal', () => {
         onClose={onClose}
         settings={{ commute: 30, notifications: true }}
         onUpdate={onUpdate}
-      />
+      />,
     )
     await user.click(screen.getByRole('button', { name: 'Save Preferences' }))
     expect(onUpdate).toHaveBeenCalledTimes(1)

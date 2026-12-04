@@ -161,9 +161,7 @@ export async function mockSupabaseAPI(page, { user = null, profile = null } = {}
     }),
   )
 
-  await page.route('**/auth/v1/logout**', (route) =>
-    route.fulfill({ status: 204, body: '' }),
-  )
+  await page.route('**/auth/v1/logout**', (route) => route.fulfill({ status: 204, body: '' }))
 
   // Supabase REST (PostgREST)
   await page.route('**/rest/v1/**', async (route) => {
@@ -202,7 +200,7 @@ export async function mockSupabaseAPI(page, { user = null, profile = null } = {}
     const isSingle = accept.includes('application/vnd.pgrst.object+json')
 
     if (isSingle) {
-      const single = Array.isArray(data) ? data[0] ?? null : data
+      const single = Array.isArray(data) ? (data[0] ?? null) : data
       route.fulfill({
         status: single ? 200 : 406,
         contentType: 'application/vnd.pgrst.object+json',

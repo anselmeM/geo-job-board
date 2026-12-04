@@ -26,13 +26,13 @@ flowchart TB
             searchService["searchService.js"]
         end
     end
-    
+
     subgraph Backend["BACKEND (Supabase)"]
         DB[(PostgreSQL)]
         Storage[(Storage)]
         Auth[(Auth)]
     end
-    
+
     Frontend --> Backend
 ```
 
@@ -147,7 +147,7 @@ VALUES ('resumes', 'resumes', true);
 CREATE POLICY "Candidates upload own resumes"
   ON storage.objects FOR INSERT
   WITH CHECK (
-    bucket_id = 'resumes' 
+    bucket_id = 'resumes'
     AND auth.uid()::text = (storage.foldername(name))[1]
   );
 ```
@@ -163,7 +163,7 @@ interface CompanyService {
   // Queries
   getCompanyByEmployer(employerId: string): Promise<Company | null>
   getCompanyById(id: string): Promise<Company | null>
-  
+
   // Mutations
   createCompany(data: CreateCompanyInput): Promise<Company>
   updateCompany(id: string, data: UpdateCompanyInput): Promise<Company>
@@ -225,7 +225,7 @@ interface ResumeService {
   // Queries
   getResumes(): Promise<Resume[]>
   getPrimaryResume(): Promise<Resume | null>
-  
+
   // Mutations
   uploadResume(file: File): Promise<Resume>
   deleteResume(id: string): Promise<void>
@@ -249,10 +249,10 @@ interface Resume {
 interface SearchService {
   // Full-text search
   searchJobs(query: string, filters?: JobFilters): Promise<Job[]>
-  
+
   // Autocomplete
   getSuggestions(partial: string): Promise<string[]>
-  
+
   // Saved searches
   getSavedSearches(): Promise<SavedSearch[]>
   saveSearch(name: string, query: JobFilters): Promise<SavedSearch>
@@ -430,10 +430,10 @@ interface ResumeActions {
 
 ```sql
 -- Create index for full-text search
-CREATE INDEX jobs_search_idx ON jobs 
-USING GIN (to_tsvector('english', 
-  COALESCE(title, '') || ' ' || 
-  COALESCE(description, '') || ' ' || 
+CREATE INDEX jobs_search_idx ON jobs
+USING GIN (to_tsvector('english',
+  COALESCE(title, '') || ' ' ||
+  COALESCE(description, '') || ' ' ||
   COALESCE(company_name, '') || ' ' ||
   COALESCE(location_city, '') || ' ' ||
   COALESCE(location_country, '')
@@ -459,7 +459,7 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
   RETURN QUERY
-  SELECT 
+  SELECT
     j.id,
     j.title,
     j.company_name,
@@ -469,9 +469,9 @@ BEGIN
     j.salary_max,
     j.created_at,
     ts_rank(
-      to_tsvector('english', 
-        COALESCE(j.title, '') || ' ' || 
-        COALESCE(j.description, '') || ' ' || 
+      to_tsvector('english',
+        COALESCE(j.title, '') || ' ' ||
+        COALESCE(j.description, '') || ' ' ||
         COALESCE(j.company_name, '')
       ),
       plainto_tsquery('english', search_query)
@@ -479,11 +479,11 @@ BEGIN
   FROM jobs j
   WHERE j.is_active = true
     AND (
-      search_query IS NULL 
+      search_query IS NULL
       OR search_query = ''
-      OR to_tsvector('english', 
-        COALESCE(j.title, '') || ' ' || 
-        COALESCE(j.description, '') || ' ' || 
+      OR to_tsvector('english',
+        COALESCE(j.title, '') || ' ' ||
+        COALESCE(j.description, '') || ' ' ||
         COALESCE(j.company_name, '')
       ) @@ plainto_tsquery('english', search_query)
     )
@@ -496,11 +496,11 @@ $$;
 
 ## Key Dependencies
 
-| Package | Purpose | Version |
-|---------|---------|---------|
-| recharts | Analytics charts | ^2.x |
-| date-fns | Date formatting | ^3.x |
-| react-dropzone | File upload UI | ^14.x |
+| Package        | Purpose          | Version |
+| -------------- | ---------------- | ------- |
+| recharts       | Analytics charts | ^2.x    |
+| date-fns       | Date formatting  | ^3.x    |
+| react-dropzone | File upload UI   | ^14.x   |
 
 ---
 

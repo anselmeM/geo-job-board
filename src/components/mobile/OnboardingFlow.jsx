@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { ArrowLeft, ChevronRight, Mail, Send, Shield, Zap, Check, MessageCircle } from 'lucide-react'
+import {
+  ArrowLeft,
+  ChevronRight,
+  Mail,
+  Send,
+  Shield,
+  Zap,
+  Check,
+  MessageCircle,
+} from 'lucide-react'
 
 const PIPELINE_STAGES = [
   { key: 'submitted', label: 'Submitted' },
@@ -17,7 +26,11 @@ const PIPELINE_ICONS = {
 
 function PipelineIcon({ stage }) {
   const Icon = PIPELINE_ICONS[stage]
-  return typeof Icon === 'function' && Icon.prototype && Icon.prototype.render ? <Icon /> : <Icon className="w-5 h-5" />
+  return typeof Icon === 'function' && Icon.prototype && Icon.prototype.render ? (
+    <Icon />
+  ) : (
+    <Icon className="w-5 h-5" />
+  )
 }
 
 export function ApplicationPipeline({ application }) {
@@ -42,9 +55,11 @@ export function ApplicationPipeline({ application }) {
 
           return (
             <div key={stage.key} className="flex flex-col items-center relative z-10">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                isActive ? 'bg-emerald-500 text-white' : 'bg-zinc-800 text-zinc-500'
-              } ${isCurrent ? 'ring-4 ring-emerald-500/30' : ''}`}>
+              <div
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                  isActive ? 'bg-emerald-500 text-white' : 'bg-zinc-800 text-zinc-500'
+                } ${isCurrent ? 'ring-4 ring-emerald-500/30' : ''}`}
+              >
                 <PipelineIcon stage={stage.key} />
               </div>
               <span className={`text-xs mt-2 ${isActive ? 'text-white' : 'text-zinc-500'}`}>
@@ -170,7 +185,10 @@ export function OnboardingFlow({ isOpen, onComplete }) {
 
         {step === 2 && (
           <div className="w-full max-w-sm">
-            <button onClick={() => setStep(1)} className="absolute top-6 left-6 text-zinc-400 hover:text-white">
+            <button
+              onClick={() => setStep(1)}
+              className="absolute top-6 left-6 text-zinc-400 hover:text-white"
+            >
               <ArrowLeft className="w-6 h-6" />
             </button>
 
@@ -219,8 +237,12 @@ export function OnboardingFlow({ isOpen, onComplete }) {
                   className="w-full flex items-center justify-between p-4 bg-zinc-900 border border-zinc-700 rounded-xl hover:border-zinc-600 transition-colors"
                 >
                   <span className="text-white">{label}</span>
-                  <div className={`w-10 h-6 rounded-full transition-colors ${permissions[key] ? 'bg-emerald-500' : 'bg-zinc-700'}`}>
-                    <div className={`w-4 h-4 bg-white rounded-full mt-1 transition-transform ${permissions[key] ? 'translate-x-5' : 'translate-x-1'}`} />
+                  <div
+                    className={`w-10 h-6 rounded-full transition-colors ${permissions[key] ? 'bg-emerald-500' : 'bg-zinc-700'}`}
+                  >
+                    <div
+                      className={`w-4 h-4 bg-white rounded-full mt-1 transition-transform ${permissions[key] ? 'translate-x-5' : 'translate-x-1'}`}
+                    />
                   </div>
                 </button>
               ))}

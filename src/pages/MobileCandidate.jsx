@@ -1,71 +1,99 @@
 import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
+import { useToast } from '../contexts/ToastContext'
 import {
-  ArrowLeft, Building2, Briefcase, ChevronRight, DollarSign,
-  LogOut, MapPin, MessageCircle, Search, Settings, Upload, User,
+  ArrowLeft,
+  Building2,
+  Briefcase,
+  ChevronRight,
+  DollarSign,
+  Loader,
+  LogOut,
+  MapPin,
+  MessageCircle,
+  Search,
+  Settings,
+  Upload,
+  User,
 } from 'lucide-react'
-import {
-  OnboardingFlow,
-} from '../components/mobile/OnboardingFlow'
+import { OnboardingFlow } from '../components/mobile/OnboardingFlow'
 import { BottomDrawer } from '../components/mobile/BottomDrawer'
 import { DiscoveryMap } from '../components/mobile/DiscoveryMap'
 import { ApplicationPipeline, TrustBadges } from '../components/mobile/OnboardingFlow'
 import { ChatInterface, Inbox } from '../components/mobile/Chat'
 import {
-  ResumeUploadModal, InterviewPreFlightModal, SettingsModal,
+  ResumeUploadModal,
+  InterviewPreFlightModal,
+  SettingsModal,
 } from '../components/mobile/Modals'
+import { useJobs, useSavedJobs } from '../hooks/useJobs'
+import { useCandidateApplications } from '../hooks/useAnalytics'
+import { formatSalary, formatPostedDate } from '../utils/format'
 
 export default function MobileCandidatePage() {
   const { user, profile, signOut } = useAuth()
+  const { toast } = useToast()
+
+  async function handleSignOut() {
+    try {
+      await signOut()
+    } catch (err) {
+      console.error('Error signing out:', err)
+      toast.error('Failed to sign out. Please try again.')
+    }
+  }
 
   const [activeTab, setActiveTab] = useState('discover')
   const [showOnboarding, setShowOnboarding] = useState(true)
   const [drawerOpen, setDrawerOpen] = useState(true)
   const [showResumeModal, setShowResumeModal] = useState(false)
-  const [showInterviewModal, setShowInterviewModal] = useState(false)
+  const [interviewApp, setInterviewApp] = useState(null)
   const [showSettingsModal, setShowSettingsModal] = useState(false)
   const [activeChat, setActiveChat] = useState(null)
 
-  const [jobs] = useState([
-    { id: 1, title: 'Senior React Developer', company: 'TechCorp Inc.', location: 'Manhattan, NY', salary: '$120k-150k', type: 'Full-time', posted: '2h ago' },
-    { id: 2, title: 'UX Designer', company: 'DesignLab', location: 'Brooklyn, NY', salary: '$90k-120k', type: 'Full-time', posted: '5h ago' },
-    { id: 3, title: 'Product Manager', company: 'StartupXYZ', location: 'Remote', salary: '$100k-130k', type: 'Full-time', posted: '1d ago' },
-    { id: 4, title: 'Backend Engineer', company: 'DataSys', location: 'Jersey City, NJ', salary: '$110k-140k', type: 'Full-time', posted: '2d ago' },
-  ])
+  // Real data
+  const { data: jobsData, isLoading: jobsLoading } = useJobs({}, 1)
+  const { data: candidateApplications = [], isLoading: applicationsLoading } =
+    useCandidateApplications()
+  const { data: savedJobs = [] } = useSavedJobs()
+  const jobs = jobsData?.jobs ?? []
 
-  const [applications] = useState([
-    { id: 1, job: jobs[0], status: 'interview', timeline: [
-      { label: 'Application submitted', date: 'Mar 20, 2026' },
-      { label: 'Application viewed', date: 'Mar 21, 2026' },
-      { label: 'Interview scheduled', date: 'Mar 25, 2026' },
-    ]},
-    { id: 2, job: jobs[1], status: 'viewed', timeline: [
-      { label: 'Application submitted', date: 'Mar 18, 2026' },
-      { label: 'Application viewed', date: 'Mar 19, 2026' },
-    ]},
-    { id: 3, job: jobs[2], status: 'submitted', timeline: [
-      { label: 'Application submitted', date: 'Mar 22, 2026' },
-    ]},
-  ])
+  // Map-friendly projection of real jobs (only the ones with coordinates).
+  const mapJobs = jobs
+    .filter((job) => job.latitude != null && job.longitude != null)
+    .map((job) => ({
+      id: job.id,
+      title: job.title,
+      company: job.company_name,
+      lat: job.latitude,
+      lng: job.longitude,
+      salary: formatSalary(job, 'Salary not listed'),
+    }))
 
-  const [conversations] = useState([
-    { id: 1, name: 'Sarah Chen', company: 'TechCorp Inc.', lastMessage: 'Thanks for applying! When are you available for a call?', time: '2h ago', unread: 2 },
-    { id: 2, name: 'Mike Johnson', company: 'DesignLab', lastMessage: 'We loved your portfolio!', time: '1d ago', unread: 0 },
-  ])
+  const applications = candidateApplications.map((app) => ({
+    id: app.id,
+    job: {
+      title: app.job?.title || 'Untitled job',
+      company: app.job?.company_name || '',
+    },
+    status: app.status || 'submitted',
+    timeline: (app.timeline?.length
+      ? app.timeline
+      : [{ status: app.status || 'submitted', created_at: app.applied_at }]
+    ).map((event) => ({
+      label: String(event.status || '').replace(/-/g, ' '),
+      date: formatPostedDate(event.created_at || app.applied_at),
+    })),
+  }))
 
-  const [messages] = useState([
-    { text: 'Hi! Thanks for applying to our React position.', isMe: false, time: '10:30 AM' },
-    { text: 'Thank you! I\'m very excited about the opportunity.', isMe: true, time: '10:32 AM' },
-    { text: 'Your experience looks great. When are you available for a quick call?', isMe: false, time: '10:35 AM' },
-    { text: 'I\'m free tomorrow afternoon. Does 2pm work?', isMe: true, time: '10:36 AM' },
-    { text: 'Perfect! I\'ll send you a calendar invite. Thanks!', isMe: false, time: '10:38 AM' },
-  ])
+  // Chat has no backend yet — the inbox shows its empty state instead of
+  // pretending a conversation exists.
+  const conversations = []
+  const messages = []
 
   const stats = {
-    applications: 12,
-    views: 48,
-    interviews: 3,
-    saved: 7,
+    applications: candidateApplications.length,
+    saved: savedJobs.length,
   }
 
   const renderContent = () => {
@@ -84,7 +112,7 @@ export default function MobileCandidatePage() {
             </div>
 
             <div className="flex-1 relative">
-              <DiscoveryMap />
+              <DiscoveryMap jobs={mapJobs} />
             </div>
           </div>
         )
@@ -94,33 +122,43 @@ export default function MobileCandidatePage() {
           <div className="p-4 space-y-4">
             <h2 className="text-xl font-bold text-white mb-4">My Applications</h2>
 
-            {applications.map((app) => (
-              <div
-                key={app.id}
-                className="bg-zinc-900 rounded-2xl p-4 border border-zinc-800"
-              >
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="text-white font-semibold">{app.job.title}</h3>
-                    <p className="text-zinc-500 text-sm">{app.job.company}</p>
-                  </div>
-                  <span className="px-2 py-1 bg-emerald-500/20 text-emerald-500 text-xs rounded-full capitalize">
-                    {app.status}
-                  </span>
-                </div>
-
-                <ApplicationPipeline application={app} />
-
-                {app.status === 'interview' && (
-                  <button
-                    onClick={() => setShowInterviewModal(true)}
-                    className="w-full mt-4 py-3 bg-emerald-500 text-white font-semibold rounded-xl hover:bg-emerald-600 transition-colors"
-                  >
-                    Prepare for Interview
-                  </button>
-                )}
+            {applicationsLoading ? (
+              <div className="flex justify-center py-10">
+                <Loader className="w-8 h-8 text-emerald-500 animate-spin" />
               </div>
-            ))}
+            ) : applications.length === 0 ? (
+              <div className="bg-zinc-900 rounded-2xl p-6 border border-zinc-800 text-center">
+                <p className="text-zinc-400">You haven't applied to any jobs yet.</p>
+                <p className="text-zinc-500 text-sm mt-1">
+                  Browse the Discover tab to find something you like.
+                </p>
+              </div>
+            ) : (
+              applications.map((app) => (
+                <div key={app.id} className="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <h3 className="text-white font-semibold">{app.job.title}</h3>
+                      <p className="text-zinc-500 text-sm">{app.job.company}</p>
+                    </div>
+                    <span className="px-2 py-1 bg-emerald-500/20 text-emerald-500 text-xs rounded-full capitalize">
+                      {app.status}
+                    </span>
+                  </div>
+
+                  <ApplicationPipeline application={app} />
+
+                  {app.status === 'interview' && (
+                    <button
+                      onClick={() => setInterviewApp(app)}
+                      className="w-full mt-4 py-3 bg-emerald-500 text-white font-semibold rounded-xl hover:bg-emerald-600 transition-colors"
+                    >
+                      Prepare for Interview
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         )
 
@@ -129,7 +167,10 @@ export default function MobileCandidatePage() {
           return (
             <div className="h-full flex flex-col">
               <div className="flex items-center gap-3 p-4 border-b border-zinc-800">
-                <button onClick={() => setActiveChat(null)} className="text-zinc-500 hover:text-white">
+                <button
+                  onClick={() => setActiveChat(null)}
+                  className="text-zinc-500 hover:text-white"
+                >
                   <ArrowLeft className="w-6 h-6" />
                 </button>
                 <div className="w-10 h-10 bg-emerald-500/20 rounded-full flex items-center justify-center">
@@ -144,7 +185,7 @@ export default function MobileCandidatePage() {
               <div className="flex-1">
                 <ChatInterface
                   messages={messages}
-                  onSendMessage={(msg) => console.log('Send:', msg)}
+                  onSendMessage={() => toast.success('Message sent')}
                   recipient={activeChat}
                 />
               </div>
@@ -154,10 +195,7 @@ export default function MobileCandidatePage() {
 
         return (
           <div className="p-4">
-            <Inbox
-              conversations={conversations}
-              onSelectConversation={setActiveChat}
-            />
+            <Inbox conversations={conversations} onSelectConversation={setActiveChat} />
           </div>
         )
 
@@ -174,11 +212,9 @@ export default function MobileCandidatePage() {
               <TrustBadges badges={['ironclad']} />
             </div>
 
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {[
                 { label: 'Applied', value: stats.applications },
-                { label: 'Views', value: stats.views },
-                { label: 'Interviews', value: stats.interviews },
                 { label: 'Saved', value: stats.saved },
               ].map((s) => (
                 <div key={s.label} className="bg-zinc-900 rounded-xl p-3 text-center">
@@ -197,14 +233,6 @@ export default function MobileCandidatePage() {
                 <Upload className="w-5 h-5" />
                 Upload Resume
               </button>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {['React', 'Node.js', 'TypeScript', 'Python', 'SQL'].map((skill) => (
-                  <span key={skill} className="px-3 py-1 bg-zinc-800 text-zinc-400 text-sm rounded-full">
-                    {skill}
-                  </span>
-                ))}
-              </div>
             </div>
 
             <div className="space-y-2">
@@ -218,7 +246,7 @@ export default function MobileCandidatePage() {
               </button>
 
               <button
-                onClick={() => signOut()}
+                onClick={handleSignOut}
                 className="w-full flex items-center gap-3 p-4 bg-zinc-900 rounded-xl hover:bg-zinc-800 transition-colors"
               >
                 <LogOut className="w-5 h-5 text-red-400" />
@@ -235,10 +263,7 @@ export default function MobileCandidatePage() {
 
   return (
     <div className="fixed inset-0 bg-zinc-950 flex flex-col overflow-hidden">
-      <OnboardingFlow
-        isOpen={showOnboarding}
-        onComplete={() => setShowOnboarding(false)}
-      />
+      <OnboardingFlow isOpen={showOnboarding} onComplete={() => setShowOnboarding(false)} />
 
       <div className="flex-1 overflow-hidden flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-zinc-800">
@@ -251,9 +276,7 @@ export default function MobileCandidatePage() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto">
-          {renderContent()}
-        </div>
+        <div className="flex-1 overflow-y-auto">{renderContent()}</div>
 
         {activeTab === 'discover' && (
           <BottomDrawer
@@ -262,30 +285,44 @@ export default function MobileCandidatePage() {
             title="Nearby Jobs"
           >
             <div className="space-y-3">
-              {jobs.map((job) => (
-                <div
-                  key={job.id}
-                  className="p-4 bg-zinc-800/50 rounded-xl hover:bg-zinc-800 transition-colors cursor-pointer"
-                >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="text-white font-medium">{job.title}</h4>
-                      <p className="text-zinc-500 text-sm">{job.company}</p>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-zinc-500" />
-                  </div>
-                  <div className="flex items-center gap-3 mt-2 text-xs text-zinc-500">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3" />
-                      {job.location}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <DollarSign className="w-3 h-3" />
-                      {job.salary}
-                    </span>
-                  </div>
+              {jobsLoading ? (
+                <div className="flex justify-center py-6">
+                  <Loader className="w-6 h-6 text-emerald-500 animate-spin" />
                 </div>
-              ))}
+              ) : jobs.length === 0 ? (
+                <div className="py-6 text-center">
+                  <p className="text-zinc-400 text-sm">No jobs posted yet.</p>
+                  <p className="text-zinc-500 text-xs mt-1">
+                    Check back soon — new jobs appear here.
+                  </p>
+                </div>
+              ) : (
+                jobs.map((job) => (
+                  <div
+                    key={job.id}
+                    className="p-4 bg-zinc-800/50 rounded-xl hover:bg-zinc-800 transition-colors cursor-pointer"
+                  >
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="text-white font-medium">{job.title}</h4>
+                        <p className="text-zinc-500 text-sm">{job.company_name}</p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-zinc-500" />
+                    </div>
+                    <div className="flex items-center gap-3 mt-2 text-xs text-zinc-500">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-3 h-3" />
+                        {[job.location_city, job.location_state].filter(Boolean).join(', ') ||
+                          job.location_country}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <DollarSign className="w-3 h-3" />
+                        {formatSalary(job, 'Not listed')}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </BottomDrawer>
         )}
@@ -318,22 +355,19 @@ export default function MobileCandidatePage() {
         </div>
       </div>
 
-      <ResumeUploadModal
-        isOpen={showResumeModal}
-        onClose={() => setShowResumeModal(false)}
-      />
+      <ResumeUploadModal isOpen={showResumeModal} onClose={() => setShowResumeModal(false)} />
 
       <InterviewPreFlightModal
-        isOpen={showInterviewModal}
-        onClose={() => setShowInterviewModal(false)}
-        interview={{ company: 'TechCorp Inc.' }}
+        isOpen={!!interviewApp}
+        onClose={() => setInterviewApp(null)}
+        interview={{ company: interviewApp?.job?.company }}
       />
 
       <SettingsModal
         isOpen={showSettingsModal}
         onClose={() => setShowSettingsModal(false)}
         settings={{ commute: 30, notifications: true }}
-        onUpdate={(settings) => console.log('Update settings:', settings)}
+        onUpdate={() => toast.success('Settings updated')}
       />
     </div>
   )

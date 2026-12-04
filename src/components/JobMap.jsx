@@ -4,19 +4,24 @@ import L from 'leaflet'
 import 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
+import {
+  LEAFLET_MARKER_ICON,
+  LEAFLET_MARKER_ICON_2X,
+  LEAFLET_MARKER_SHADOW,
+} from '../lib/externalUrls'
 
 // Fix default marker icon
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+  iconRetinaUrl: LEAFLET_MARKER_ICON_2X,
+  iconUrl: LEAFLET_MARKER_ICON,
+  shadowUrl: LEAFLET_MARKER_SHADOW,
 })
 
 // Custom marker for jobs
 const jobIcon = new L.Icon({
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+  iconUrl: LEAFLET_MARKER_ICON,
+  shadowUrl: LEAFLET_MARKER_SHADOW,
   iconSize: [25, 41],
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
@@ -27,10 +32,10 @@ const jobIcon = new L.Icon({
 function MarkerClusterGroup({ jobs }) {
   const map = useMap()
   const clusterGroupRef = useRef(null)
-  
+
   useEffect(() => {
     if (!map) return
-    
+
     // Create or reuse cluster group
     if (!clusterGroupRef.current) {
       clusterGroupRef.current = L.markerClusterGroup({
@@ -39,27 +44,27 @@ function MarkerClusterGroup({ jobs }) {
         showCoverageOnHover: false,
         zoomToBoundsOnClick: true,
         maxClusterRadius: 50,
-        iconCreateFunction: function(cluster) {
+        iconCreateFunction: function (cluster) {
           const count = cluster.getChildCount()
           let size = 'small'
           if (count > 10) size = 'medium'
           if (count > 25) size = 'large'
-          
+
           return L.divIcon({
             html: `<div class="cluster-icon cluster-${size}"><span>${count}</span></div>`,
             className: 'marker-cluster-custom',
-            iconSize: L.point(40, 40)
+            iconSize: L.point(40, 40),
           })
-        }
+        },
       })
       map.addLayer(clusterGroupRef.current)
     }
-    
+
     // Clear existing markers
     clusterGroupRef.current.clearLayers()
-    
+
     // Add markers for each job
-    jobs.forEach(job => {
+    jobs.forEach((job) => {
       const marker = L.marker([Number(job.latitude), Number(job.longitude)], { icon: jobIcon })
 
       const popupNode = document.createElement('div')
@@ -90,7 +95,7 @@ function MarkerClusterGroup({ jobs }) {
       marker.bindPopup(popupNode)
       clusterGroupRef.current.addLayer(marker)
     })
-    
+
     // Cleanup on unmount
     return () => {
       if (clusterGroupRef.current && map) {
@@ -99,45 +104,45 @@ function MarkerClusterGroup({ jobs }) {
       }
     }
   }, [map, jobs])
-  
+
   return null
 }
 
 // Component to fit bounds
 function FitBounds({ jobs }) {
   const map = useMap()
-  
+
   useEffect(() => {
-    const validJobs = jobs.filter(j => j.latitude != null && j.longitude != null)
+    const validJobs = jobs.filter((j) => j.latitude != null && j.longitude != null)
     if (validJobs.length === 0) return
 
-    const bounds = L.latLngBounds(
-      validJobs.map(j => [Number(j.latitude), Number(j.longitude)])
-    )
+    const bounds = L.latLngBounds(validJobs.map((j) => [Number(j.latitude), Number(j.longitude)]))
     map.fitBounds(bounds, { padding: [50, 50] })
   }, [jobs, map])
-  
+
   return null
 }
 
 export default function JobMap({ jobs = [] }) {
-  const jobsWithCoords = jobs.filter(j => j.latitude != null && j.longitude != null)
-  
+  const jobsWithCoords = jobs.filter((j) => j.latitude != null && j.longitude != null)
+
   // Default center (US)
   const defaultCenter = [39.8283, -98.5795]
   const defaultZoom = 4
-  
+
   if (jobsWithCoords.length === 0) {
     return (
       <div className="bg-secondary-100 rounded-xl h-96 flex items-center justify-center">
         <div className="text-center p-6">
           <p className="text-secondary-500">No jobs with location data</p>
-          <p className="text-sm text-secondary-400 mt-1">Jobs with addresses will appear on the map</p>
+          <p className="text-sm text-secondary-400 mt-1">
+            Jobs with addresses will appear on the map
+          </p>
         </div>
       </div>
     )
   }
-  
+
   return (
     <div className="rounded-xl overflow-hidden border border-secondary-200 h-96">
       <MapContainer
@@ -153,7 +158,6 @@ export default function JobMap({ jobs = [] }) {
         <FitBounds jobs={jobsWithCoords} />
         <MarkerClusterGroup jobs={jobsWithCoords} />
       </MapContainer>
-      
     </div>
   )
 }

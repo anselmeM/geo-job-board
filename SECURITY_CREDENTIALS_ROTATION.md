@@ -7,7 +7,7 @@ The previous audit revealed that the Supabase anon key was exposed in the `.env`
 ### Steps to Rotate the Key
 
 1. **Go to Supabase Dashboard**
-   - Navigate to: https://app.supabase.com/project/rrglnwwzhslzyvnfllpu/settings/api
+   - Navigate to: https://app.supabase.com/project/<project-ref>/settings/api
 
 2. **Generate New Anon Key**
    - Go to the "API" settings page
@@ -15,9 +15,10 @@ The previous audit revealed that the Supabase anon key was exposed in the `.env`
    - Click "Regenerate" next to the anon key (or copy the "anon" public key)
 
 3. **Update Your Local `.env` File**
+
    ```bash
    # Update with new key (do not commit this file!)
-   VITE_SUPABASE_URL=https://rrglnwwzhslzyvnfllpu.supabase.co
+   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
    VITE_SUPABASE_ANON_KEY=your_new_anon_key_here
    ```
 

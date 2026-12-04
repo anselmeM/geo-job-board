@@ -19,7 +19,7 @@ describe('BottomDrawer', () => {
     render(
       <BottomDrawer isOpen title="Nearby Jobs">
         <p>Drawer content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     expect(screen.getByText('Nearby Jobs')).toBeInTheDocument()
   })
@@ -28,7 +28,7 @@ describe('BottomDrawer', () => {
     render(
       <BottomDrawer isOpen title="Jobs">
         <p>Drawer content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     expect(screen.getByText('Drawer content')).toBeInTheDocument()
   })
@@ -37,7 +37,7 @@ describe('BottomDrawer', () => {
     render(
       <BottomDrawer isOpen title="Jobs">
         <p>Content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     expect(screen.getByText('min')).toBeInTheDocument()
   })
@@ -47,7 +47,7 @@ describe('BottomDrawer', () => {
     render(
       <BottomDrawer isOpen title="Jobs">
         <p>Content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     const handle = screen.getByText('min').parentElement.previousElementSibling
 
@@ -65,7 +65,7 @@ describe('BottomDrawer', () => {
     render(
       <BottomDrawer isOpen title="Jobs">
         <p>Content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     const drawer = screen.getByText('min').closest('.fixed')
 
@@ -80,7 +80,7 @@ describe('BottomDrawer', () => {
     render(
       <BottomDrawer isOpen title="Jobs">
         <p>Content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     const drawer = screen.getByText('min').closest('.fixed')
 
@@ -101,7 +101,7 @@ describe('BottomDrawer', () => {
     render(
       <BottomDrawer isOpen title="Jobs">
         <p>Content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     const drawer = screen.getByText('min').closest('.fixed')
 
@@ -116,7 +116,7 @@ describe('BottomDrawer', () => {
     const { container } = render(
       <BottomDrawer isOpen={false} title="Jobs">
         <p>Content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     const drawer = container.querySelector('.fixed.bottom-0')
     expect(drawer.className).toContain('translate-y-full')
@@ -126,7 +126,7 @@ describe('BottomDrawer', () => {
     const { container } = render(
       <BottomDrawer isOpen title="Jobs">
         <p>Content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     const drawer = container.querySelector('.fixed.bottom-0')
     expect(drawer.className).toContain('translate-y-0')
@@ -136,7 +136,7 @@ describe('BottomDrawer', () => {
     render(
       <BottomDrawer isOpen title="Jobs">
         <p>Content</p>
-      </BottomDrawer>
+      </BottomDrawer>,
     )
     const label = screen.getByText('min')
     expect(label.className).toContain('uppercase')

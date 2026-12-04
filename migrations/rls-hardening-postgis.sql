@@ -1,10 +1,15 @@
 -- Geo Job Board - RLS Hardening + PostGIS Distance Filtering
 -- Run this SQL in Supabase SQL Editor AFTER phase1-setup.sql
 --
--- Fixes:
---   1. Enables RLS on resumes and saved_searches tables (were missing!)
+-- Contains:
+--   1. Re-asserts candidate-only RLS on resumes and saved_searches
+--      (phase1-setup.sql already enables RLS there with its
+--      "Owners manage ..." policies; the per-operation policies below are
+--      equivalent and DROP/CREATE-idempotent, so ordering with phase1 is
+--      not load-bearing)
 --   2. Adds employer "view own jobs" policy (including inactive)
 --   3. Creates PostGIS-based nearby_jobs() RPC for server-side distance filtering
+--      (implemented in nearby_jobs_rpc.sql — run that file after this one)
 --   4. Adds spatial index for efficient geo queries
 
 BEGIN;
@@ -16,7 +21,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS postgis;
 
 -- ============================================
--- RLS FIX: RESUMES TABLE (was missing!)
+-- RLS: RESUMES TABLE (candidate-only)
 -- ============================================
 
 ALTER TABLE public.resumes ENABLE ROW LEVEL SECURITY;
@@ -38,7 +43,7 @@ CREATE POLICY "Candidates can delete own resumes" ON public.resumes
   FOR DELETE USING (auth.uid() = candidate_id);
 
 -- ============================================
--- RLS FIX: SAVED_SEARCHES TABLE (was missing!)
+-- RLS: SAVED_SEARCHES TABLE (candidate-only)
 -- ============================================
 
 ALTER TABLE public.saved_searches ENABLE ROW LEVEL SECURITY;

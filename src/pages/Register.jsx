@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Briefcase, Eye, EyeOff, UserPlus, Users } from 'lucide-react'
 
-
 export default function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -12,7 +11,7 @@ export default function Register() {
   const [role, setRole] = useState('candidate')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  
+
   const { signUp } = useAuth()
   const navigate = useNavigate()
 
@@ -44,9 +43,7 @@ export default function Register() {
     <div className="min-h-screen flex items-center justify-center bg-secondary-50 py-12 px-4">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h2 className="text-3xl font-bold text-secondary-900">
-            Create an account
-          </h2>
+          <h2 className="text-3xl font-bold text-secondary-900">Create an account</h2>
           <p className="mt-2 text-secondary-600">
             Already have an account?{' '}
             <Link to="/login" className="font-medium text-primary-600 hover:text-primary-500">
@@ -65,32 +62,38 @@ export default function Register() {
           <div className="space-y-4">
             {/* Role Selection */}
             <div>
-              <label className="block text-sm font-medium text-secondary-700 mb-3">
+              <p id="role-label" className="block text-sm font-medium text-secondary-700 mb-3">
                 I am a...
-              </label>
-              <div className="grid grid-cols-2 gap-3">
+              </p>
+              <div role="group" aria-labelledby="role-label" className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setRole('candidate')}
+                  aria-pressed={role === 'candidate'}
                   className={`flex flex-col items-center gap-2 p-4 border-2 rounded-lg transition-all ${
                     role === 'candidate'
                       ? 'border-primary-500 bg-primary-50 text-primary-700'
                       : 'border-secondary-200 hover:border-secondary-300'
                   }`}
                 >
-                  <Users className={`h-6 w-6 ${role === 'candidate' ? 'text-primary-500' : 'text-secondary-400'}`} />
+                  <Users
+                    className={`h-6 w-6 ${role === 'candidate' ? 'text-primary-500' : 'text-secondary-400'}`}
+                  />
                   <span className="font-medium">Job Seeker</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setRole('employer')}
+                  aria-pressed={role === 'employer'}
                   className={`flex flex-col items-center gap-2 p-4 border-2 rounded-lg transition-all ${
                     role === 'employer'
                       ? 'border-primary-500 bg-primary-50 text-primary-700'
                       : 'border-secondary-200 hover:border-secondary-300'
                   }`}
                 >
-                  <Briefcase className={`h-6 w-6 ${role === 'employer' ? 'text-primary-500' : 'text-secondary-400'}`} />
+                  <Briefcase
+                    className={`h-6 w-6 ${role === 'employer' ? 'text-primary-500' : 'text-secondary-400'}`}
+                  />
                   <span className="font-medium">Employer</span>
                 </button>
               </div>
@@ -145,7 +148,10 @@ export default function Register() {
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-secondary-700">
+              <label
+                htmlFor="confirmPassword"
+                className="block text-sm font-medium text-secondary-700"
+              >
                 Confirm Password
               </label>
               <input

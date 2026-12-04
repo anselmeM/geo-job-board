@@ -8,10 +8,7 @@ export default defineConfig([
   globalIgnores(['dist', 'coverage']),
   {
     files: ['**/*.{js,jsx}'],
-    extends: [
-      js.configs.recommended,
-      reactRefresh.configs.vite,
-    ],
+    extends: [js.configs.recommended, reactRefresh.configs.vite],
     languageOptions: {
       ecmaVersion: 2020,
       globals: { ...globals.browser, ...globals.node, ...globals.mocha },
@@ -33,20 +30,22 @@ export default defineConfig([
       'react/jsx-no-undef': 'error',
       'react/no-unescaped-entities': 'off',
       'react/prop-types': 'off',
-      'no-unused-vars': ['warn', {
-        vars: 'all',
-        args: 'after-used',
-        ignoreRestSiblings: true,
-        // Components used in JSX are conventionally PascalCase.
-        // The base eslint no-unused-vars doesn't understand JSX,
-        // so we whitelist PascalCase identifiers to avoid false positives
-        // on real component imports. Real unused vars (lowercase + 'err')
-        // are still caught.
-        varsIgnorePattern: '^(_|[A-Z])',
-        argsIgnorePattern: '^_',
-        caughtErrorsIgnorePattern: '^_',
-      }],
+      'no-unused-vars': [
+        'warn',
+        {
+          vars: 'all',
+          args: 'after-used',
+          ignoreRestSiblings: true,
+          // Components used in JSX are conventionally PascalCase.
+          // The base eslint no-unused-vars doesn't understand JSX,
+          // so we whitelist PascalCase identifiers to avoid false positives
+          // on real component imports. Real unused vars (lowercase + 'err')
+          // are still caught.
+          varsIgnorePattern: '^(_|[A-Z])',
+          argsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
     },
   },
 ])
-

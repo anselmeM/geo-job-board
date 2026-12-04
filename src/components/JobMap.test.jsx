@@ -66,10 +66,7 @@ describe('JobMap', () => {
     render(<JobMap jobs={jobs} />)
     // Only one marker should be created (the one with coords)
     expect(mockMarker).toHaveBeenCalledTimes(1)
-    expect(mockMarker).toHaveBeenCalledWith(
-      [40.7, -74],
-      expect.any(Object)
-    )
+    expect(mockMarker).toHaveBeenCalledWith([40.7, -74], expect.any(Object))
   })
 
   it('uses textContent (not innerHTML) for user-controlled popup fields to prevent XSS', () => {
@@ -99,9 +96,7 @@ describe('JobMap', () => {
   })
 
   it('formats the popup link with the job id', () => {
-    const jobs = [
-      { id: 'abc-123', title: 'X', company_name: 'Y', latitude: 1, longitude: 2 },
-    ]
+    const jobs = [{ id: 'abc-123', title: 'X', company_name: 'Y', latitude: 1, longitude: 2 }]
     render(<JobMap jobs={jobs} />)
     const popupNode = mockMarkerBindPopup.mock.calls[0][0]
     const link = popupNode.querySelector('a')

@@ -79,6 +79,27 @@ CREATE POLICY "Employers see timeline for their jobs" ON public.application_time
     )
   );
 
+-- The status-change trigger (create_application_timeline_event) is SECURITY INVOKER,
+-- so the INSERT below runs with the caller's rights. Without an INSERT policy an
+-- employer updating an application status would be denied by RLS.
+DROP POLICY IF EXISTS "Candidates insert own timeline events" ON public.application_timeline;
+CREATE POLICY "Candidates insert own timeline events" ON public.application_timeline
+  FOR INSERT WITH CHECK (
+    application_id IN (
+      SELECT id FROM public.applications WHERE candidate_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Employers insert timeline for their jobs" ON public.application_timeline;
+CREATE POLICY "Employers insert timeline for their jobs" ON public.application_timeline
+  FOR INSERT WITH CHECK (
+    application_id IN (
+      SELECT a.id FROM public.applications a
+      JOIN public.jobs j ON a.job_id = j.id
+      WHERE j.employer_id = auth.uid()
+    )
+  );
+
 -- Insert trigger function for auto-creating timeline events
 CREATE OR REPLACE FUNCTION create_application_timeline_event()
 RETURNS TRIGGER AS $$

@@ -15,13 +15,13 @@ const queryClient = new QueryClient({
 })
 
 // Global error handler
-window.onerror = function(msg, url, line, col, error) {
+window.onerror = function (msg, url, line, col, error) {
   console.error('Global error:', msg, 'at', line, col)
   console.error('Stack:', error?.stack)
   return false
 }
 
-window.addEventListener('unhandledrejection', function(event) {
+window.addEventListener('unhandledrejection', function (event) {
   console.error('Unhandled promise rejection:', event.reason)
 })
 

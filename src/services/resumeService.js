@@ -11,10 +11,7 @@ export const resumeService = {
    * the candidate_id filter here as defense-in-depth.
    */
   async getResumes(candidateId) {
-    let query = supabase
-      .from('resumes')
-      .select('*')
-      .order('created_at', { ascending: false })
+    let query = supabase.from('resumes').select('*').order('created_at', { ascending: false })
 
     // Defense-in-depth: filter by candidate_id if provided
     // RLS will enforce auth.uid() = candidate_id regardless
@@ -32,10 +29,7 @@ export const resumeService = {
    * Get the primary resume for the current candidate
    */
   async getPrimaryResume(candidateId) {
-    let query = supabase
-      .from('resumes')
-      .select('*')
-      .eq('is_primary', true)
+    let query = supabase.from('resumes').select('*').eq('is_primary', true)
 
     if (candidateId) {
       query = query.eq('candidate_id', candidateId)
@@ -55,9 +49,12 @@ export const resumeService = {
    */
   async uploadResume(file, candidateId) {
     // Validate file type
-    const allowedTypes = ['application/pdf', 'application/msword', 
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
-    
+    const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ]
+
     if (!allowedTypes.includes(file.type)) {
       throw new Error('Invalid file type. Please upload a PDF or DOCX file.')
     }
@@ -73,21 +70,16 @@ export const resumeService = {
     const filePath = fileName
 
     // Upload to storage
-    const { error: uploadError } = await supabase.storage
-      .from(BUCKET_NAME)
-      .upload(filePath, file, {
-        upsert: false,
-        contentType: file.type,
-      })
+    const { error: uploadError } = await supabase.storage.from(BUCKET_NAME).upload(filePath, file, {
+      upsert: false,
+      contentType: file.type,
+    })
 
     if (uploadError) throw uploadError
 
-    // Get public URL
-    const { data: urlData } = supabase.storage
-      .from(BUCKET_NAME)
-      .getPublicUrl(filePath)
-
-    const storagePath = urlData.publicUrl
+    // Store the object path (not a public URL): the bucket is private, so
+    // reads go through short-lived signed URLs via getSignedUrl().
+    const storagePath = filePath
 
     // Create resume record
     const { data: resume, error: dbError } = await supabase
@@ -107,6 +99,40 @@ export const resumeService = {
   },
 
   /**
+   * Resolve a stored storage_path value to an object path within the bucket.
+   * Older rows stored a full public URL; newer rows store the bare object path.
+   */
+  _objectPath(storagePath) {
+    if (!storagePath) return null
+    if (!/^https?:\/\//i.test(storagePath)) return storagePath
+    const parts = storagePath.split('/').filter(Boolean)
+    // Drop everything up to and including the bucket name segment.
+    const bucketIdx = parts.indexOf(BUCKET_NAME)
+    if (bucketIdx >= 0 && bucketIdx < parts.length - 1) {
+      return parts.slice(bucketIdx + 1).join('/')
+    }
+    // Fallback: object paths are always "<uid>/<file>", so take the last two.
+    return parts.slice(-2).join('/')
+  },
+
+  /**
+   * Create a short-lived signed URL for a resume (bucket is private).
+   * @param {string} storagePath - stored storage_path value (path or legacy URL)
+   * @param {number} expiresIn - seconds, default 1 hour
+   */
+  async getSignedUrl(storagePath, expiresIn = 3600) {
+    const objectPath = this._objectPath(storagePath)
+    if (!objectPath) return null
+
+    const { data, error } = await supabase.storage
+      .from(BUCKET_NAME)
+      .createSignedUrl(objectPath, expiresIn)
+
+    if (error) throw error
+    return data.signedUrl
+  },
+
+  /**
    * Delete a resume
    */
   async deleteResume(id) {
@@ -119,21 +145,14 @@ export const resumeService = {
 
     if (fetchError) throw fetchError
 
-    // Delete from storage (extract path from URL)
-    if (resume.storage_path) {
-      const pathParts = resume.storage_path.split('/')
-      const storagePath = pathParts.slice(-2).join('/') // Get last two parts
-
-      await supabase.storage
-        .from(BUCKET_NAME)
-        .remove([storagePath])
+    // Delete from storage
+    const objectPath = this._objectPath(resume.storage_path)
+    if (objectPath) {
+      await supabase.storage.from(BUCKET_NAME).remove([objectPath])
     }
 
     // Delete from database
-    const { error: deleteError } = await supabase
-      .from('resumes')
-      .delete()
-      .eq('id', id)
+    const { error: deleteError } = await supabase.from('resumes').delete().eq('id', id)
 
     if (deleteError) throw deleteError
   },
@@ -143,10 +162,7 @@ export const resumeService = {
    */
   async setPrimaryResume(id, candidateId) {
     // First, unset all other resumes as primary
-    await supabase
-      .from('resumes')
-      .update({ is_primary: false })
-      .eq('candidate_id', candidateId)
+    await supabase.from('resumes').update({ is_primary: false }).eq('candidate_id', candidateId)
 
     // Set the selected resume as primary
     const { data, error } = await supabase
@@ -182,7 +198,7 @@ export const resumeService = {
    */
   async getResumesForApplication(candidateId) {
     const resumes = await this.getResumes(candidateId)
-    
+
     // If no resumes, return empty
     if (resumes.length === 0) {
       return []

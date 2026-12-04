@@ -1,22 +1,21 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { supabase } from '../lib/supabase'
+import { authService } from '../services/authService'
 import { Eye, EyeOff, Loader, Lock } from 'lucide-react'
-
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { user } = useAuth()
-  
+
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
-  
+
   const token = searchParams.get('token')
 
   useEffect(() => {
@@ -29,12 +28,12 @@ export default function ResetPassword() {
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
-    
+
     if (password !== confirmPassword) {
       setError('Passwords do not match')
       return
     }
-    
+
     if (password.length < 6) {
       setError('Password must be at least 6 characters')
       return
@@ -43,20 +42,14 @@ export default function ResetPassword() {
     setLoading(true)
 
     try {
-      // If we have a token in URL, use it to update password
-      if (token) {
-        // For Supabase, we'd need to use the updateUser with the access token
-        // But since we're using the redirect URL approach, the session should be set
-        const { error } = await supabase.auth.updateUser({ password })
-        if (error) throw error
-      } else if (user) {
-        // User is already logged in, update password directly
-        const { error } = await supabase.auth.updateUser({ password })
-        if (error) throw error
+      // With a recovery token in the URL the session is already set by the
+      // redirect flow; either way Supabase updates the current user's password.
+      if (token || user) {
+        await authService.updatePassword(password)
       } else {
         throw new Error('Unable to reset password')
       }
-      
+
       setSuccess(true)
       setTimeout(() => {
         navigate('/login')
@@ -75,9 +68,7 @@ export default function ResetPassword() {
           <div className="bg-green-100 rounded-full p-3 w-fit mx-auto">
             <Lock className="h-8 w-8 text-green-600" />
           </div>
-          <h2 className="text-2xl font-bold text-secondary-900">
-            Password reset successful
-          </h2>
+          <h2 className="text-2xl font-bold text-secondary-900">Password reset successful</h2>
           <p className="text-secondary-600">
             Your password has been updated. Redirecting to login...
           </p>
@@ -90,12 +81,8 @@ export default function ResetPassword() {
     <div className="min-h-screen flex items-center justify-center bg-secondary-50 py-12 px-4">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h2 className="text-3xl font-bold text-secondary-900">
-            Reset your password
-          </h2>
-          <p className="mt-2 text-secondary-600">
-            Enter your new password below
-          </p>
+          <h2 className="text-3xl font-bold text-secondary-900">Reset your password</h2>
+          <p className="mt-2 text-secondary-600">Enter your new password below</p>
         </div>
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
@@ -127,6 +114,7 @@ export default function ResetPassword() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center"
                 >
                   {showPassword ? (
@@ -139,7 +127,10 @@ export default function ResetPassword() {
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-secondary-700">
+              <label
+                htmlFor="confirmPassword"
+                className="block text-sm font-medium text-secondary-700"
+              >
                 Confirm New Password
               </label>
               <div className="relative mt-1">

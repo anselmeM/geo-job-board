@@ -38,7 +38,7 @@ export function ResumeUploadModal({ isOpen, onClose }) {
       <div className="w-full bg-zinc-900 rounded-t-3xl p-6 animate-slide-up">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-white font-semibold">Upload Resume</h3>
-          <button onClick={onClose} className="text-zinc-500 hover:text-white">
+          <button onClick={onClose} aria-label="Close" className="text-zinc-500 hover:text-white">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -82,7 +82,9 @@ export function ResumeUploadModal({ isOpen, onClose }) {
               <Check className="w-8 h-8 text-white" />
             </div>
             <p className="text-white font-medium mb-1">Resume uploaded!</p>
-            <p className="text-zinc-500 text-sm mb-4">Skills extracted: React, Node.js, TypeScript</p>
+            <p className="text-zinc-500 text-sm mb-4">
+              Skills extracted: React, Node.js, TypeScript
+            </p>
             <button
               onClick={onClose}
               className="w-full py-3 bg-emerald-500 text-white font-semibold rounded-xl hover:bg-emerald-600"
@@ -120,9 +122,9 @@ export function InterviewPreFlightModal({ isOpen, onClose, interview }) {
   }
 
   const toggleCheck = (id) => {
-    setChecklist((prev) => prev.map((item) =>
-      item.id === id ? { ...item, checked: !item.checked } : item
-    ))
+    setChecklist((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item)),
+    )
   }
 
   if (!isOpen) return null
@@ -150,9 +152,11 @@ export function InterviewPreFlightModal({ isOpen, onClose, interview }) {
                 onClick={() => toggleCheck(item.id)}
                 className="w-full flex items-center gap-3 p-3 bg-zinc-800/50 rounded-xl hover:bg-zinc-800 transition-colors"
               >
-                <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                  item.checked ? 'bg-emerald-500' : 'border-2 border-zinc-600'
-                }`}>
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                    item.checked ? 'bg-emerald-500' : 'border-2 border-zinc-600'
+                  }`}
+                >
                   {item.checked && <Check className="w-4 h-4 text-white" />}
                 </div>
                 <span className="text-white">{item.label}</span>
@@ -196,7 +200,7 @@ export function SettingsModal({ isOpen, onClose, settings, onUpdate }) {
       <div className="w-full bg-zinc-900 rounded-t-3xl p-6 animate-slide-up max-h-[85%] overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-white font-semibold">Preferences</h3>
-          <button onClick={onClose} className="text-zinc-500 hover:text-white">
+          <button onClick={onClose} aria-label="Close" className="text-zinc-500 hover:text-white">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -222,13 +226,18 @@ export function SettingsModal({ isOpen, onClose, settings, onUpdate }) {
             { key: 'emailAlerts', label: 'Email alerts' },
             { key: 'location', label: 'Location services' },
           ].map(({ key, label }) => (
-            <div key={key} className="flex items-center justify-between p-4 bg-zinc-800/50 rounded-xl">
+            <div
+              key={key}
+              className="flex items-center justify-between p-4 bg-zinc-800/50 rounded-xl"
+            >
               <span className="text-white">{label}</span>
               <button
                 onClick={() => setLocalSettings((s) => ({ ...s, [key]: !s[key] }))}
                 className={`w-12 h-6 rounded-full transition-colors ${localSettings[key] ? 'bg-emerald-500' : 'bg-zinc-700'}`}
               >
-                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${localSettings[key] ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                <div
+                  className={`w-5 h-5 bg-white rounded-full transition-transform ${localSettings[key] ? 'translate-x-6' : 'translate-x-0.5'}`}
+                />
               </button>
             </div>
           ))}

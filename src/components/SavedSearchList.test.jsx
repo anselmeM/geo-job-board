@@ -21,29 +21,47 @@ const searches = [
 
 describe('SavedSearchList', () => {
   it('returns null when searches is undefined', () => {
-    const { container } = render(<MemoryRouter><SavedSearchList /></MemoryRouter>)
+    const { container } = render(
+      <MemoryRouter>
+        <SavedSearchList />
+      </MemoryRouter>,
+    )
     expect(container.firstChild).toBeNull()
   })
 
   it('returns null when searches is an empty array', () => {
-    const { container } = render(<MemoryRouter><SavedSearchList searches={[]} /></MemoryRouter>)
+    const { container } = render(
+      <MemoryRouter>
+        <SavedSearchList searches={[]} />
+      </MemoryRouter>,
+    )
     expect(container.firstChild).toBeNull()
   })
 
   it('renders the Saved Searches heading', () => {
-    render(<MemoryRouter><SavedSearchList searches={searches} /></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <SavedSearchList searches={searches} />
+      </MemoryRouter>,
+    )
     expect(screen.getByText('Saved Searches')).toBeInTheDocument()
   })
 
   it('renders each search name', () => {
-    render(<MemoryRouter><SavedSearchList searches={searches} /></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <SavedSearchList searches={searches} />
+      </MemoryRouter>,
+    )
     expect(screen.getByText('Remote React Jobs')).toBeInTheDocument()
     expect(screen.getByText('Designer NYC')).toBeInTheDocument()
   })
 
   it('renders the date for each search', () => {
     const { container } = render(
-      <MemoryRouter><SavedSearchList searches={searches} /></MemoryRouter>
+      <MemoryRouter>
+        <SavedSearchList searches={searches} />
+      </MemoryRouter>,
     )
     // Two clock icons should be rendered (one per search)
     const clockIcons = container.querySelectorAll('svg')
@@ -51,7 +69,11 @@ describe('SavedSearchList', () => {
   })
 
   it('renders Run and Delete buttons for each search via their title attributes', () => {
-    render(<MemoryRouter><SavedSearchList searches={searches} /></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <SavedSearchList searches={searches} />
+      </MemoryRouter>,
+    )
     expect(screen.getAllByTitle('Run search').length).toBe(2)
     expect(screen.getAllByTitle('Delete search').length).toBe(2)
   })
@@ -59,7 +81,11 @@ describe('SavedSearchList', () => {
   it('calls onRun with the full search object when the Run button is clicked', async () => {
     const user = userEvent.setup()
     const onRun = vi.fn()
-    render(<MemoryRouter><SavedSearchList searches={searches} onRun={onRun} /></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <SavedSearchList searches={searches} onRun={onRun} />
+      </MemoryRouter>,
+    )
 
     const runButtons = screen.getAllByTitle('Run search')
     await user.click(runButtons[0])
@@ -69,7 +95,11 @@ describe('SavedSearchList', () => {
   it('calls onDelete with the search id when the Delete button is clicked', async () => {
     const user = userEvent.setup()
     const onDelete = vi.fn()
-    render(<MemoryRouter><SavedSearchList searches={searches} onDelete={onDelete} /></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <SavedSearchList searches={searches} onDelete={onDelete} />
+      </MemoryRouter>,
+    )
 
     const deleteButtons = screen.getAllByTitle('Delete search')
     await user.click(deleteButtons[1])
@@ -80,7 +110,7 @@ describe('SavedSearchList', () => {
     render(
       <MemoryRouter>
         <SavedSearchList searches={[searches[0]]} />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     expect(screen.getByText('Remote React Jobs')).toBeInTheDocument()
   })

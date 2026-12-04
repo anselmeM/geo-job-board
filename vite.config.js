@@ -11,12 +11,20 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return
-          if (id.includes('node_modules/react-leaflet') || id.includes('node_modules/leaflet') || id.includes('node_modules/@react-leaflet')) {
+          if (
+            id.includes('node_modules/react-leaflet') ||
+            id.includes('node_modules/leaflet') ||
+            id.includes('node_modules/@react-leaflet')
+          ) {
             return 'vendor-leaflet'
           }
           if (id.includes('node_modules/@supabase')) return 'vendor-supabase'
           if (id.includes('node_modules/lucide-react')) return 'vendor-icons'
-          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler') || id.includes('node_modules/react-dom')) {
+          if (
+            id.includes('node_modules/react') ||
+            id.includes('node_modules/scheduler') ||
+            id.includes('node_modules/react-dom')
+          ) {
             return 'vendor-react'
           }
           return 'vendor'
@@ -40,6 +48,14 @@ export default defineConfig({
         'src/utils/**/*.js',
       ],
       exclude: ['src/main.jsx', 'src/App.jsx', 'src/test', '**/*.test.{js,jsx}'],
+      // Regression gates — baseline after the test-coverage push: 80.4% stmts,
+      // 75.2% branches, 81.1% funcs, 83.9% lines. Fail the run if coverage drops.
+      thresholds: {
+        statements: 78,
+        branches: 73,
+        functions: 78,
+        lines: 81,
+      },
     },
   },
 })

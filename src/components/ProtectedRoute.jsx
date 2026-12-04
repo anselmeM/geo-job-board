@@ -1,7 +1,11 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 
-export default function ProtectedRoute({ children, requireEmployer = false, requireCandidate = false }) {
+export default function ProtectedRoute({
+  children,
+  requireEmployer = false,
+  requireCandidate = false,
+}) {
   const { user, profile, loading } = useAuth()
 
   if (loading) {

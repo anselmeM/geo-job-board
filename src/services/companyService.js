@@ -24,11 +24,7 @@ export const companyService = {
    * Get company by ID
    */
   async getCompanyById(id) {
-    const { data, error } = await supabase
-      .from('companies')
-      .select('*')
-      .eq('id', id)
-      .single()
+    const { data, error } = await supabase.from('companies').select('*').eq('id', id).single()
 
     if (error && error.code !== 'PGRST116') {
       throw error
@@ -87,10 +83,7 @@ export const companyService = {
    * Delete company profile
    */
   async deleteCompany(id) {
-    const { error } = await supabase
-      .from('companies')
-      .delete()
-      .eq('id', id)
+    const { error } = await supabase.from('companies').delete().eq('id', id)
 
     if (error) throw error
   },
@@ -104,19 +97,15 @@ export const companyService = {
     const filePath = `logos/${fileName}`
 
     // Upload to storage
-    const { error: uploadError } = await supabase.storage
-      .from('companies')
-      .upload(filePath, file, {
-        upsert: true,
-        contentType: file.type,
-      })
+    const { error: uploadError } = await supabase.storage.from('companies').upload(filePath, file, {
+      upsert: true,
+      contentType: file.type,
+    })
 
     if (uploadError) throw uploadError
 
     // Get public URL
-    const { data: urlData } = supabase.storage
-      .from('companies')
-      .getPublicUrl(filePath)
+    const { data: urlData } = supabase.storage.from('companies').getPublicUrl(filePath)
 
     return urlData.publicUrl
   },
@@ -126,7 +115,7 @@ export const companyService = {
    */
   async getCompanyWithStats(employerId) {
     const company = await this.getCompanyByEmployer(employerId)
-    
+
     if (!company) return null
 
     // Get job count

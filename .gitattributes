@@ -1,0 +1,11 @@
+# Normalize line endings: repo history is LF, Prettier defaults to lf,
+# and CI (Linux) checks out LF. Overrides core.autocrlf on Windows so
+# `prettier --check` behaves the same everywhere.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary

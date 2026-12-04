@@ -76,14 +76,14 @@ export default function CompanyProfile() {
 
   const handleChange = (e) => {
     const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
   const handleIndustryToggle = (industry) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       industry: prev.industry.includes(industry)
-        ? prev.industry.filter(i => i !== industry)
+        ? prev.industry.filter((i) => i !== industry)
         : [...prev.industry, industry],
     }))
   }
@@ -192,7 +192,7 @@ export default function CompanyProfile() {
         {/* Basic Info Section */}
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h2>
-          
+
           <div className="space-y-4">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
@@ -246,7 +246,7 @@ export default function CompanyProfile() {
         {/* Company Details Section */}
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Company Details</h2>
-          
+
           <div className="space-y-4">
             <div>
               <label htmlFor="size" className="block text-sm font-medium text-gray-700 mb-1">
@@ -261,7 +261,7 @@ export default function CompanyProfile() {
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
               >
                 <option value="">Select company size</option>
-                {COMPANY_SIZES.map(size => (
+                {COMPANY_SIZES.map((size) => (
                   <option key={size.value} value={size.value}>
                     {size.label}
                   </option>
@@ -275,7 +275,7 @@ export default function CompanyProfile() {
                 Industries
               </label>
               <div className="flex flex-wrap gap-2">
-                {INDUSTRIES.map(industry => (
+                {INDUSTRIES.map((industry) => (
                   <button
                     key={industry}
                     type="button"

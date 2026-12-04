@@ -8,7 +8,7 @@
       http-equiv="Content-Security-Policy"
       content="
         default-src 'self';
-        script-src 'self' 'unsafe-inline' 'unsafe-eval';
+        script-src 'self';
         style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com;
         img-src 'self' data: https://*.tile.openstreetmap.org https://cdnjs.cloudflare.com https://*.googleusercontent.com blob:;
         font-src 'self' https://fonts.gstatic.com;
@@ -19,13 +19,39 @@
         form-action 'self';
       "
     />
-    <title>geo-job-board</title>
+    <title>GeoJobs — Geographic Job Board</title>
+    <!-- Static SEO defaults (non-JS crawlers); usePageMeta overrides per page at runtime -->
+    <meta
+      name="description"
+      content="Find your next job with GeoJobs — the geographic job board with interactive map search."
+    />
+    <meta property="og:site_name" content="GeoJobs" />
+    <meta property="og:title" content="GeoJobs — Geographic Job Board" />
+    <meta
+      property="og:description"
+      content="Find your next job with GeoJobs — the geographic job board with interactive map search."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="GeoJobs — Geographic Job Board" />
+    <meta
+      name="twitter:description"
+      content="Find your next job with GeoJobs — the geographic job board with interactive map search."
+    />
     <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
     <!-- Google Fonts - Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

@@ -3,14 +3,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Eye, EyeOff, LogIn } from 'lucide-react'
 
-
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  
+
   const { signIn } = useAuth()
   const navigate = useNavigate()
 
@@ -33,9 +32,7 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-secondary-50 py-12 px-4">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h2 className="text-3xl font-bold text-secondary-900">
-            Sign in to your account
-          </h2>
+          <h2 className="text-3xl font-bold text-secondary-900">Sign in to your account</h2>
           <p className="mt-2 text-secondary-600">
             Or{' '}
             <Link to="/register" className="font-medium text-primary-600 hover:text-primary-500">
@@ -101,7 +98,10 @@ export default function Login() {
 
             <div className="flex items-center justify-between">
               <div className="text-sm">
-                <Link to="/forgot-password" className="font-medium text-primary-600 hover:text-primary-500">
+                <Link
+                  to="/forgot-password"
+                  className="font-medium text-primary-600 hover:text-primary-500"
+                >
                   Forgot password?
                 </Link>
               </div>

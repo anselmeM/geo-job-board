@@ -20,7 +20,11 @@ export default function usePageMeta(title, meta = {}) {
       el.setAttribute('content', content)
     }
 
-    setMeta('description', meta.description || 'Find your next job with GeoJobs — the geographic job board with interactive map search.')
+    setMeta(
+      'description',
+      meta.description ||
+        'Find your next job with GeoJobs — the geographic job board with interactive map search.',
+    )
     setMeta('og:title', title || 'GeoJobs', 'property')
     setMeta('og:description', meta.description || 'Find your next job with GeoJobs', 'property')
     setMeta('og:type', meta.type || 'website', 'property')

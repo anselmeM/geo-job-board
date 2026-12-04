@@ -27,7 +27,10 @@ test.describe('Landing Page', () => {
   test('Get Started link navigates to /register', async ({ page }) => {
     await page.goto('/')
 
-    await page.getByRole('link', { name: /get started/i }).first().click()
+    await page
+      .getByRole('link', { name: /get started/i })
+      .first()
+      .click()
     await expect(page).toHaveURL(/\/register/)
   })
 

@@ -11,6 +11,16 @@ export const jobKeys = {
   employer: (employerId) => [...jobKeys.all, 'employer', employerId],
 }
 
+export const savedJobKeys = {
+  all: ['savedJobs'],
+  list: (userId) => [...savedJobKeys.all, userId],
+}
+
+export const appliedJobKeys = {
+  all: ['appliedJobs'],
+  list: (userId) => [...appliedJobKeys.all, userId],
+}
+
 export function useJobs(filters = {}, page = 1) {
   return useQuery({
     queryKey: jobKeys.list({ ...filters, page }),
@@ -73,7 +83,7 @@ export function useDeleteJob() {
 export function useSavedJobs() {
   const { user } = useAuth()
   return useQuery({
-    queryKey: ['savedJobs', user?.id],
+    queryKey: savedJobKeys.list(user?.id),
     queryFn: () => jobService.getSavedJobs(user.id),
     enabled: !!user,
   })
@@ -82,7 +92,7 @@ export function useSavedJobs() {
 export function useAppliedJobs() {
   const { user } = useAuth()
   return useQuery({
-    queryKey: ['appliedJobs', user?.id],
+    queryKey: appliedJobKeys.list(user?.id),
     queryFn: () => jobService.getAppliedJobs(user.id),
     enabled: !!user,
   })
@@ -101,7 +111,8 @@ export function useToggleFavorite() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['savedJobs'] })
+      queryClient.invalidateQueries({ queryKey: savedJobKeys.all })
+      queryClient.invalidateQueries({ queryKey: ['favorite'] })
     },
   })
 }
@@ -113,7 +124,7 @@ export function useUpdateApplicationStatus() {
     mutationFn: ({ applicationId, status }) =>
       jobService.updateApplicationStatus(applicationId, status),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['appliedJobs'] })
+      queryClient.invalidateQueries({ queryKey: appliedJobKeys.all })
       queryClient.invalidateQueries({ queryKey: ['employerApplications'] })
     },
   })
@@ -127,7 +138,7 @@ export function useSubmitApplication() {
     mutationFn: (applicationData) =>
       jobService.submitApplication({ ...applicationData, candidate_id: user.id }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['appliedJobs'] })
+      queryClient.invalidateQueries({ queryKey: appliedJobKeys.all })
     },
   })
 }

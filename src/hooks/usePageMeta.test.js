@@ -6,7 +6,7 @@ describe('usePageMeta', () => {
   afterEach(() => {
     document.title = ''
     // Clean up meta tags
-    document.querySelectorAll('meta[data-test]').forEach(el => el.remove())
+    document.querySelectorAll('meta[data-test]').forEach((el) => el.remove())
   })
 
   it('sets document.title with app name suffix', () => {

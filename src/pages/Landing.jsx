@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router-dom'
 import { ArrowRight, Briefcase, Globe, MapPin, Search } from 'lucide-react'
 
@@ -16,8 +15,8 @@ export default function Landing() {
                   <span className="block text-primary-600 xl:inline">location</span>
                 </h1>
                 <p className="mt-3 text-base text-secondary-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
-                  Discover opportunities near you or explore new cities. 
-                  Our geographic job board helps you find the perfect job in the perfect place.
+                  Discover opportunities near you or explore new cities. Our geographic job board
+                  helps you find the perfect job in the perfect place.
                 </p>
                 <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
                   <div className="rounded-md shadow">
@@ -55,9 +54,7 @@ export default function Landing() {
       <div className="py-12 bg-secondary-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h2 className="text-3xl font-extrabold text-secondary-900">
-              How GeoJobs Works
-            </h2>
+            <h2 className="text-3xl font-extrabold text-secondary-900">How GeoJobs Works</h2>
           </div>
 
           <div className="mt-10">
@@ -67,7 +64,9 @@ export default function Landing() {
                 <div className="bg-primary-100 rounded-lg p-3 w-fit">
                   <Search className="h-6 w-6 text-primary-600" />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold text-secondary-900">Search by Location</h3>
+                <h3 className="mt-4 text-lg font-semibold text-secondary-900">
+                  Search by Location
+                </h3>
                 <p className="mt-2 text-secondary-500">
                   Find jobs within your preferred radius or explore opportunities in new cities.
                 </p>
@@ -80,7 +79,8 @@ export default function Landing() {
                 </div>
                 <h3 className="mt-4 text-lg font-semibold text-secondary-900">Interactive Map</h3>
                 <p className="mt-2 text-secondary-500">
-                  Visualize job opportunities on an interactive map. Click markers to see job details.
+                  Visualize job opportunities on an interactive map. Click markers to see job
+                  details.
                 </p>
               </div>
 

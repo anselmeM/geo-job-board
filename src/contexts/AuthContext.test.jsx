@@ -135,7 +135,7 @@ describe('AuthContext', () => {
       await expect(
         act(async () => {
           await result.current.signIn('a@b.com', 'wrong')
-        })
+        }),
       ).rejects.toThrow('bad creds')
     })
   })
@@ -187,7 +187,7 @@ describe('AuthContext', () => {
         'a@b.com',
         expect.objectContaining({
           redirectTo: expect.stringContaining('/reset-password'),
-        })
+        }),
       )
     })
   })

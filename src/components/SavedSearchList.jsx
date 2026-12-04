@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Search, Trash2, Play, Clock } from 'lucide-react'
+import { formatPostedDate } from '../utils/format'
 
 export default function SavedSearchList({ searches, onDelete, onRun }) {
   if (!searches || searches.length === 0) {
@@ -12,21 +13,21 @@ export default function SavedSearchList({ searches, onDelete, onRun }) {
         <Search className="w-4 h-4" />
         Saved Searches
       </h3>
-      
+
       <div className="space-y-2">
-        {searches.map(search => (
-          <div 
-            key={search.id} 
+        {searches.map((search) => (
+          <div
+            key={search.id}
             className="flex items-center justify-between p-3 bg-gray-50 rounded-lg group"
           >
             <div className="flex-1 min-w-0">
               <p className="font-medium text-gray-900 truncate">{search.name}</p>
               <p className="text-sm text-gray-500 flex items-center gap-1">
                 <Clock className="w-3 h-3" />
-                {new Date(search.created_at).toLocaleDateString()}
+                {formatPostedDate(search.created_at)}
               </p>
             </div>
-            
+
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
               <button
                 onClick={() => onRun?.(search)}
