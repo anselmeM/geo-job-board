@@ -57,15 +57,6 @@
     "vite": "^8.0.1",
     "vitest": "^5.1.2"
   },
-  "lint-staged": {
-    "*.{js,jsx}": [
-      "eslint --fix --max-warnings=0",
-      "prettier --write"
-    ],
-    "*.{json,md,css,yml}": [
-      "prettier --write"
-    ]
-  },
   "engines": {
     "node": ">=18"
   }
