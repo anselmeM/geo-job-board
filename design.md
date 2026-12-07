@@ -1,5 +1,82 @@
 # Geo Job Board - Phase 1 Technical Design
 
+## UI Design System — Editorial Atlas
+
+The product uses one visual language across desktop and mobile, with a
+map-first, editorial feel.
+
+### Direction
+
+- **Editorial atlas:** warm paper and ink, hairline rules, generous white
+  space, and one vermilion accent. Avoids the generic rounded-card + shadow
+  dashboard look.
+- **Desktop:** light-first with a full dark mode.
+- **Mobile (`/mobile`):** dark-first to suit the map and on-the-go use, but
+  shares the type system, accent, spacing, and component shapes.
+
+### Typography
+
+| Role    | Family           | Usage                                     |
+| ------- | ---------------- | ----------------------------------------- |
+| Display | Instrument Serif | `h1`, landing headlines, section headings |
+| UI/body | Instrument Sans  | Body copy, controls, navigation           |
+| Labels  | JetBrains Mono   | Kickers, metadata, coordinates, statuses  |
+
+Fonts load from Google Fonts in `index.html`. Any new origin must be added to
+the CSP in `index.html`, `public/_headers`, and `vercel.json`.
+
+### Color tokens
+
+Tokens live in `src/index.css` under `@theme` and drive Tailwind utilities.
+
+- **Primary (vermilion):** CTAs, links, active states, map pins.
+  Use `primary-600` for white text; `primary-700` for text on paper.
+- **Secondary (warm neutrals):** `secondary-50` paper, `secondary-900/950`
+  ink, `secondary-200/300` hairlines, `secondary-500/600` muted copy.
+- **Accent (ochre):** hybrid/pending statuses and secondary highlights.
+  `accent-600` is the accessible text shade on light surfaces.
+
+Dark mode remaps the legacy utility classes in `index.css` (`.dark .bg-white`,
+`.dark .text-secondary-*`, inputs, borders). Add a mapping when introducing a
+new token-based utility that must work in both themes.
+
+### Shape and spacing
+
+- Cards use `rounded-2xl` with a `border-secondary-200` hairline; shadows are
+  reserved for overlays and hover states.
+- Primary actions and filters are pill-shaped (`rounded-full`).
+- Inputs use `rounded-xl`, white/ink surfaces, and the accent focus ring.
+- Section rhythm: mono kicker, serif heading, comfortable body copy, then
+  content. Avoid stacking more than one heading treatment per block.
+
+### Component patterns
+
+- **Page header:** mono uppercase kicker, serif heading, short lead.
+- **Job card:** serif-free title, mono job-type badge, meta row, hover accent.
+- **Status pills:** mono uppercase, tinted background plus inset ring.
+- **Empty states:** dashed border, centered copy, one text link.
+- **Toasts:** ink for info/success, vermilion for errors.
+- **Skeletons:** keep the `animate-pulse` class (tests rely on it).
+
+### Maps
+
+- Desktop `JobMap` uses OpenStreetMap tiles and cluster markers.
+- Mobile `DiscoveryMap` uses keyless OSM tiles with the `.dark-map-tiles`
+  CSS filter, plus CSS-drawn pins (`.mobile-map-pin`); no external marker
+  images or tile API keys.
+- Leaflet is contained in its own stacking context (`isolation: isolate`) so
+  app chrome and the mobile drawer stay above map panes.
+
+### Accessibility
+
+- Target WCAG 2.2 AA contrast (4.5:1 for body text). Verify new token pairs.
+- Keep visible focus rings (global `:focus-visible` rule).
+- Motion respects `prefers-reduced-motion`.
+- Tests cover axe on the landing page, navbar, job search, and job form.
+  Chat/onboarding tests use stable test ids rather than color classes.
+
+---
+
 ## Architecture Overview
 
 ```mermaid

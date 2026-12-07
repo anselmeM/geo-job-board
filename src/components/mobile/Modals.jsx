@@ -41,7 +41,7 @@ export function ResumeUploadModal({ isOpen, onClose }) {
           <button
             onClick={onClose}
             aria-label="Close"
-            className="text-secondary-500 hover:text-secondary-50"
+            className="text-secondary-400 hover:text-secondary-50"
           >
             <X className="w-6 h-6" />
           </button>
@@ -49,9 +49,9 @@ export function ResumeUploadModal({ isOpen, onClose }) {
 
         {state === 'idle' && (
           <label className="border-2 border-dashed border-secondary-700 rounded-2xl p-8 flex flex-col items-center cursor-pointer hover:border-primary-500 transition-colors">
-            <Upload className="w-12 h-12 text-secondary-500 mb-4" />
+            <Upload className="w-12 h-12 text-secondary-400 mb-4" />
             <p className="text-secondary-50 font-medium mb-1">Tap to upload</p>
-            <p className="text-secondary-500 text-sm">PDF or DOCX up to 5MB</p>
+            <p className="text-secondary-400 text-sm">PDF or DOCX up to 5MB</p>
             <input type="file" onChange={handleFileSelect} className="hidden" accept=".pdf,.docx" />
           </label>
         )}
@@ -68,7 +68,7 @@ export function ResumeUploadModal({ isOpen, onClose }) {
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="text-secondary-500 text-sm mt-2 font-mono">{progress}% complete</p>
+            <p className="text-secondary-400 text-sm mt-2 font-mono">{progress}% complete</p>
           </div>
         )}
 
@@ -76,7 +76,7 @@ export function ResumeUploadModal({ isOpen, onClose }) {
           <div className="py-8 flex flex-col items-center">
             <Loader className="w-12 h-12 text-primary-500 animate-spin mb-4" />
             <p className="text-secondary-50 font-medium mb-1">Parsing resume...</p>
-            <p className="text-secondary-500 text-sm">Extracting skills and experience</p>
+            <p className="text-secondary-400 text-sm">Extracting skills and experience</p>
           </div>
         )}
 
@@ -86,7 +86,7 @@ export function ResumeUploadModal({ isOpen, onClose }) {
               <Check className="w-8 h-8 text-white" />
             </div>
             <p className="text-secondary-50 font-medium mb-1">Resume uploaded!</p>
-            <p className="text-secondary-500 text-sm mb-4">
+            <p className="text-secondary-400 text-sm mb-4">
               Skills extracted: React, Node.js, TypeScript
             </p>
             <button
@@ -143,7 +143,7 @@ export function InterviewPreFlightModal({ isOpen, onClose, interview }) {
         </div>
 
         <div className="p-6 text-center border-b border-secondary-800">
-          <p className="text-secondary-500 font-mono text-[11px] uppercase tracking-wider mb-2">
+          <p className="text-secondary-400 font-mono text-[11px] uppercase tracking-wider mb-2">
             Time until interview
           </p>
           <p className="font-display text-5xl text-secondary-50 tracking-wider">
@@ -211,7 +211,7 @@ export function SettingsModal({ isOpen, onClose, settings, onUpdate }) {
           <button
             onClick={onClose}
             aria-label="Close"
-            className="text-secondary-500 hover:text-secondary-50"
+            className="text-secondary-400 hover:text-secondary-50"
           >
             <X className="w-6 h-6" />
           </button>

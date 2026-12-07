@@ -19,7 +19,7 @@ export function ChatInterface({ messages, onSendMessage, recipient }) {
         </div>
         <div>
           <p className="text-secondary-50 font-medium">{recipient?.name || 'Employer'}</p>
-          <p className="text-secondary-500 text-xs font-mono">{recipient?.company || 'Company'}</p>
+          <p className="text-secondary-400 text-xs font-mono">{recipient?.company || 'Company'}</p>
         </div>
       </div>
 
@@ -37,7 +37,7 @@ export function ChatInterface({ messages, onSendMessage, recipient }) {
               <p className="text-sm">{msg.text}</p>
               <p
                 className={`font-mono text-[10px] mt-1 ${
-                  msg.isMe ? 'text-primary-100' : 'text-secondary-500'
+                  msg.isMe ? 'text-primary-100' : 'text-secondary-400'
                 }`}
               >
                 {msg.time}
@@ -49,7 +49,7 @@ export function ChatInterface({ messages, onSendMessage, recipient }) {
 
       <div className="p-4 border-t border-secondary-800">
         <div className="flex items-center gap-2">
-          <button className="text-secondary-500 hover:text-secondary-50" aria-label="Attach a file">
+          <button className="text-secondary-400 hover:text-secondary-50" aria-label="Attach a file">
             <Paperclip className="w-5 h-5" />
           </button>
           <input
@@ -61,7 +61,7 @@ export function ChatInterface({ messages, onSendMessage, recipient }) {
             aria-label="Message"
             className="flex-1 bg-secondary-800 border-none rounded-full px-4 py-2 text-secondary-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
-          <button className="text-secondary-500 hover:text-secondary-50" aria-label="Add an emoji">
+          <button className="text-secondary-400 hover:text-secondary-50" aria-label="Add an emoji">
             <Smile className="w-5 h-5" />
           </button>
           <button
@@ -85,7 +85,7 @@ export function Inbox({ conversations, onSelectConversation }) {
       {!conversations?.length && (
         <div className="py-10 text-center">
           <p className="text-secondary-400 text-sm">No messages yet.</p>
-          <p className="text-secondary-500 text-xs mt-1">
+          <p className="text-secondary-400 text-xs mt-1">
             Employers you apply to can reach you here.
           </p>
         </div>
@@ -102,7 +102,7 @@ export function Inbox({ conversations, onSelectConversation }) {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between">
               <p className="text-secondary-50 font-medium truncate">{conv.name}</p>
-              <span className="text-secondary-500 text-xs font-mono">{conv.time}</span>
+              <span className="text-secondary-400 text-xs font-mono">{conv.time}</span>
             </div>
             <p className="text-secondary-400 text-sm truncate">{conv.lastMessage}</p>
           </div>

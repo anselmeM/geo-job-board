@@ -49,7 +49,7 @@ export function BottomDrawer({ isOpen, children, title, bottomOffset = 0 }) {
 
       <div className="flex items-center justify-between px-4 pb-2">
         <h3 className="font-display text-xl text-secondary-50">{title}</h3>
-        <span className="text-secondary-500 font-mono text-[11px] uppercase">{state}</span>
+        <span className="text-secondary-400 font-mono text-[11px] uppercase">{state}</span>
       </div>
 
       <div className="px-4 overflow-y-auto" style={{ height: 'calc(100% - 60px)' }}>

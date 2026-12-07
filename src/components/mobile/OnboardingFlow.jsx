@@ -39,7 +39,7 @@ export function ApplicationPipeline({ application }) {
 
   return (
     <div className="bg-secondary-900 rounded-2xl p-4 border border-secondary-800">
-      <h3 className="font-mono text-[11px] uppercase tracking-wider text-secondary-500 mb-4">
+      <h3 className="font-mono text-[11px] uppercase tracking-wider text-secondary-400 mb-4">
         Application Status
       </h3>
 
@@ -60,13 +60,13 @@ export function ApplicationPipeline({ application }) {
               <div
                 data-testid={isCurrent ? 'pipeline-current-ring' : undefined}
                 className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                  isActive ? 'bg-primary-600 text-white' : 'bg-secondary-800 text-secondary-500'
+                  isActive ? 'bg-primary-600 text-white' : 'bg-secondary-800 text-secondary-400'
                 } ${isCurrent ? 'ring-4 ring-primary-500/30' : ''}`}
               >
                 <PipelineIcon stage={stage.key} />
               </div>
               <span
-                className={`text-xs mt-2 ${isActive ? 'text-secondary-50' : 'text-secondary-500'}`}
+                className={`text-xs mt-2 ${isActive ? 'text-secondary-50' : 'text-secondary-400'}`}
               >
                 {stage.label}
               </span>
@@ -82,7 +82,7 @@ export function ApplicationPipeline({ application }) {
               <div className="w-2 h-2 bg-primary-500 rounded-full mt-1.5" />
               <div>
                 <p className="text-secondary-50 text-sm">{event.label}</p>
-                <p className="text-secondary-500 text-xs font-mono">{event.date}</p>
+                <p className="text-secondary-400 text-xs font-mono">{event.date}</p>
               </div>
             </div>
           ))}
@@ -93,8 +93,8 @@ export function ApplicationPipeline({ application }) {
 }
 
 const BADGES = [
-  { id: 'ironclad', label: 'Ironclad', icon: Shield, color: 'bg-primary-600' },
-  { id: 'flash', label: 'Flash', icon: Zap, color: 'bg-accent-500' },
+  { id: 'ironclad', label: 'Ironclad', icon: Shield, color: 'bg-primary-600', text: 'text-white' },
+  { id: 'flash', label: 'Flash', icon: Zap, color: 'bg-accent-500', text: 'text-secondary-950' },
 ]
 
 export function TrustBadges({ badges }) {
@@ -109,7 +109,7 @@ export function TrustBadges({ badges }) {
             key={badge.id}
             data-testid={isActive ? 'trust-badge-active' : 'trust-badge-inactive'}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${
-              isActive ? `${badge.color} text-white` : 'bg-secondary-800 text-secondary-500'
+              isActive ? `${badge.color} ${badge.text}` : 'bg-secondary-800 text-secondary-400'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />
@@ -279,7 +279,7 @@ export function OnboardingFlow({ isOpen, onComplete }) {
 
               <button
                 onClick={onComplete}
-                className="w-full py-3 text-secondary-500 text-sm hover:text-secondary-300"
+                className="w-full py-3 text-secondary-400 text-sm hover:text-secondary-300"
               >
                 Skip for now
               </button>

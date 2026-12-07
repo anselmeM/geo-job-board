@@ -103,11 +103,11 @@ export default function MobileCandidatePage() {
           <div className="h-full flex flex-col">
             <div className="p-4 bg-secondary-950">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-400" />
                 <input
                   type="text"
                   placeholder="Search jobs, companies..."
-                  className="w-full pl-10 pr-4 py-3 bg-secondary-900 border border-secondary-800 rounded-xl text-secondary-50 placeholder-secondary-500 focus:border-primary-500 focus:outline-none"
+                  className="w-full pl-10 pr-4 py-3 bg-secondary-900 border border-secondary-800 rounded-xl text-secondary-50 placeholder-secondary-400 focus:border-primary-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -130,7 +130,7 @@ export default function MobileCandidatePage() {
             ) : applications.length === 0 ? (
               <div className="bg-secondary-900 rounded-2xl p-6 border border-secondary-800 text-center">
                 <p className="text-secondary-400">You haven't applied to any jobs yet.</p>
-                <p className="text-secondary-500 text-sm mt-1">
+                <p className="text-secondary-400 text-sm mt-1">
                   Browse the Discover tab to find something you like.
                 </p>
               </div>
@@ -143,7 +143,7 @@ export default function MobileCandidatePage() {
                   <div className="flex justify-between items-start mb-3 gap-3">
                     <div>
                       <h3 className="text-secondary-50 font-semibold">{app.job.title}</h3>
-                      <p className="text-secondary-500 text-sm">{app.job.company}</p>
+                      <p className="text-secondary-400 text-sm">{app.job.company}</p>
                     </div>
                     <span className="px-2 py-0.5 bg-primary-500/15 text-primary-300 text-[11px] font-mono uppercase rounded-full ring-1 ring-inset ring-primary-500/30 capitalize">
                       {app.status}
@@ -173,7 +173,7 @@ export default function MobileCandidatePage() {
               <div className="flex items-center gap-3 p-4 border-b border-secondary-800">
                 <button
                   onClick={() => setActiveChat(null)}
-                  className="text-secondary-500 hover:text-secondary-50"
+                  className="text-secondary-400 hover:text-secondary-50"
                   aria-label="Back to messages"
                 >
                   <ArrowLeft className="w-6 h-6" />
@@ -183,7 +183,7 @@ export default function MobileCandidatePage() {
                 </div>
                 <div>
                   <p className="text-secondary-50 font-medium">{activeChat.name}</p>
-                  <p className="text-secondary-500 text-xs font-mono">{activeChat.company}</p>
+                  <p className="text-secondary-400 text-xs font-mono">{activeChat.company}</p>
                 </div>
               </div>
 
@@ -214,7 +214,7 @@ export default function MobileCandidatePage() {
               <h2 className="font-display text-3xl text-secondary-50">
                 {profile?.full_name || 'Candidate'}
               </h2>
-              <p className="text-secondary-500 font-mono text-xs mt-1">{user?.email}</p>
+              <p className="text-secondary-400 font-mono text-xs mt-1">{user?.email}</p>
 
               <div className="mt-4 flex justify-center">
                 <TrustBadges badges={['ironclad']} />
@@ -231,7 +231,7 @@ export default function MobileCandidatePage() {
                   className="bg-secondary-900 rounded-xl p-3 text-center border border-secondary-800"
                 >
                   <p className="font-display text-2xl text-primary-400">{s.value}</p>
-                  <p className="text-secondary-500 text-xs font-mono uppercase tracking-wide">
+                  <p className="text-secondary-400 text-xs font-mono uppercase tracking-wide">
                     {s.label}
                   </p>
                 </div>
@@ -256,7 +256,7 @@ export default function MobileCandidatePage() {
               >
                 <Settings className="w-5 h-5 text-secondary-400" />
                 <span className="text-secondary-50">Preferences</span>
-                <ChevronRight className="w-5 h-5 text-secondary-500 ml-auto" />
+                <ChevronRight className="w-5 h-5 text-secondary-400 ml-auto" />
               </button>
 
               <button
@@ -308,7 +308,7 @@ export default function MobileCandidatePage() {
               ) : jobs.length === 0 ? (
                 <div className="py-6 text-center">
                   <p className="text-secondary-400 text-sm">No jobs posted yet.</p>
-                  <p className="text-secondary-500 text-xs mt-1">
+                  <p className="text-secondary-400 text-xs mt-1">
                     Check back soon — new jobs appear here.
                   </p>
                 </div>
@@ -321,11 +321,11 @@ export default function MobileCandidatePage() {
                     <div className="flex justify-between items-start">
                       <div>
                         <h4 className="text-secondary-50 font-medium">{job.title}</h4>
-                        <p className="text-secondary-500 text-sm">{job.company_name}</p>
+                        <p className="text-secondary-400 text-sm">{job.company_name}</p>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-secondary-500" />
+                      <ChevronRight className="w-5 h-5 text-secondary-400" />
                     </div>
-                    <div className="flex items-center gap-3 mt-2 text-xs text-secondary-500 font-mono">
+                    <div className="flex items-center gap-3 mt-2 text-xs text-secondary-400 font-mono">
                       <span className="flex items-center gap-1">
                         <MapPin className="w-3 h-3" />
                         {[job.location_city, job.location_state].filter(Boolean).join(', ') ||
@@ -360,7 +360,7 @@ export default function MobileCandidatePage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-colors ${
-                  isActive ? 'text-primary-400' : 'text-secondary-500'
+                  isActive ? 'text-primary-400' : 'text-secondary-400'
                 }`}
               >
                 <Icon className="w-6 h-6" />
