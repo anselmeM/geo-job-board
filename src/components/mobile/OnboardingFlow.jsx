@@ -38,13 +38,15 @@ export function ApplicationPipeline({ application }) {
   const currentIndex = PIPELINE_STAGES.findIndex((s) => s.key === currentStage)
 
   return (
-    <div className="bg-zinc-900 rounded-2xl p-4">
-      <h3 className="text-white font-semibold mb-4">Application Status</h3>
+    <div className="bg-secondary-900 rounded-2xl p-4 border border-secondary-800">
+      <h3 className="font-mono text-[11px] uppercase tracking-wider text-secondary-500 mb-4">
+        Application Status
+      </h3>
 
       <div className="flex items-center justify-between relative">
-        <div className="absolute top-5 left-0 right-0 h-0.5 bg-zinc-800" />
+        <div className="absolute top-5 left-0 right-0 h-0.5 bg-secondary-800" />
         <div
-          className="absolute top-5 left-0 h-0.5 bg-emerald-500 transition-all duration-500"
+          className="absolute top-5 left-0 h-0.5 bg-primary-500 transition-all duration-500"
           style={{ width: `${(currentIndex / (PIPELINE_STAGES.length - 1)) * 100}%` }}
         />
 
@@ -56,13 +58,16 @@ export function ApplicationPipeline({ application }) {
           return (
             <div key={stage.key} className="flex flex-col items-center relative z-10">
               <div
+                data-testid={isCurrent ? 'pipeline-current-ring' : undefined}
                 className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                  isActive ? 'bg-emerald-500 text-white' : 'bg-zinc-800 text-zinc-500'
-                } ${isCurrent ? 'ring-4 ring-emerald-500/30' : ''}`}
+                  isActive ? 'bg-primary-600 text-white' : 'bg-secondary-800 text-secondary-500'
+                } ${isCurrent ? 'ring-4 ring-primary-500/30' : ''}`}
               >
                 <PipelineIcon stage={stage.key} />
               </div>
-              <span className={`text-xs mt-2 ${isActive ? 'text-white' : 'text-zinc-500'}`}>
+              <span
+                className={`text-xs mt-2 ${isActive ? 'text-secondary-50' : 'text-secondary-500'}`}
+              >
                 {stage.label}
               </span>
             </div>
@@ -71,13 +76,13 @@ export function ApplicationPipeline({ application }) {
       </div>
 
       {application?.timeline && (
-        <div className="mt-6 pt-4 border-t border-zinc-800">
+        <div data-testid="pipeline-timeline" className="mt-6 pt-4 border-t border-secondary-800">
           {application.timeline.map((event, i) => (
             <div key={i} className="flex items-start gap-3 mb-3">
-              <div className="w-2 h-2 bg-emerald-500 rounded-full mt-1.5" />
+              <div className="w-2 h-2 bg-primary-500 rounded-full mt-1.5" />
               <div>
-                <p className="text-white text-sm">{event.label}</p>
-                <p className="text-zinc-500 text-xs">{event.date}</p>
+                <p className="text-secondary-50 text-sm">{event.label}</p>
+                <p className="text-secondary-500 text-xs font-mono">{event.date}</p>
               </div>
             </div>
           ))}
@@ -88,8 +93,8 @@ export function ApplicationPipeline({ application }) {
 }
 
 const BADGES = [
-  { id: 'ironclad', label: 'Ironclad', icon: Shield, color: 'bg-blue-500' },
-  { id: 'flash', label: 'Flash', icon: Zap, color: 'bg-yellow-500' },
+  { id: 'ironclad', label: 'Ironclad', icon: Shield, color: 'bg-primary-600' },
+  { id: 'flash', label: 'Flash', icon: Zap, color: 'bg-accent-500' },
 ]
 
 export function TrustBadges({ badges }) {
@@ -102,8 +107,9 @@ export function TrustBadges({ badges }) {
         return (
           <div
             key={badge.id}
+            data-testid={isActive ? 'trust-badge-active' : 'trust-badge-inactive'}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${
-              isActive ? `${badge.color} text-white` : 'bg-zinc-800 text-zinc-500'
+              isActive ? `${badge.color} text-white` : 'bg-secondary-800 text-secondary-500'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />
@@ -143,13 +149,13 @@ export function OnboardingFlow({ isOpen, onComplete }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950/95 backdrop-blur-sm flex flex-col">
+    <div className="fixed inset-0 z-50 bg-secondary-950/95 backdrop-blur-sm flex flex-col">
       <div className="flex items-center justify-center gap-2 p-6">
         {[1, 2, 3].map((s) => (
           <div
             key={s}
             className={`h-1.5 rounded-full transition-all duration-300 ${
-              s <= step ? 'w-8 bg-emerald-500' : 'w-4 bg-zinc-700'
+              s <= step ? 'w-8 bg-primary-500' : 'w-4 bg-secondary-700'
             }`}
           />
         ))}
@@ -158,11 +164,15 @@ export function OnboardingFlow({ isOpen, onComplete }) {
       <div className="flex-1 flex flex-col items-center justify-center px-6">
         {step === 1 && (
           <div className="w-full max-w-sm">
-            <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Mail className="w-8 h-8 text-emerald-500" />
+            <div className="w-16 h-16 bg-primary-500/15 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Mail className="w-8 h-8 text-primary-400" />
             </div>
-            <h2 className="text-2xl font-bold text-white text-center mb-2">Enter your phone</h2>
-            <p className="text-zinc-400 text-center mb-8">We will send you a verification code</p>
+            <h2 className="font-display text-3xl text-secondary-50 text-center mb-2">
+              Enter your phone
+            </h2>
+            <p className="text-secondary-400 text-center mb-8">
+              We will send you a verification code
+            </p>
 
             <form onSubmit={handlePhoneSubmit} className="space-y-4">
               <input
@@ -170,12 +180,12 @@ export function OnboardingFlow({ isOpen, onComplete }) {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+1 (555) 000-0000"
-                className="w-full px-4 py-4 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-lg focus:border-emerald-500 focus:outline-none"
+                className="w-full px-4 py-4 bg-secondary-900 border border-secondary-700 rounded-xl text-secondary-50 text-lg focus:border-primary-500 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={phone.length < 10}
-                className="w-full py-4 bg-emerald-500 text-white font-semibold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-emerald-600 transition-colors"
+                className="w-full py-4 bg-primary-600 text-white font-semibold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary-500 transition-colors"
               >
                 Send Code
               </button>
@@ -187,16 +197,21 @@ export function OnboardingFlow({ isOpen, onComplete }) {
           <div className="w-full max-w-sm">
             <button
               onClick={() => setStep(1)}
-              className="absolute top-6 left-6 text-zinc-400 hover:text-white"
+              className="absolute top-6 left-6 text-secondary-400 hover:text-secondary-50"
+              aria-label="Back"
             >
               <ArrowLeft className="w-6 h-6" />
             </button>
 
-            <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Shield className="w-8 h-8 text-emerald-500" />
+            <div className="w-16 h-16 bg-primary-500/15 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Shield className="w-8 h-8 text-primary-400" />
             </div>
-            <h2 className="text-2xl font-bold text-white text-center mb-2">Verify your number</h2>
-            <p className="text-zinc-400 text-center mb-8">Enter the 6-digit code sent to {phone}</p>
+            <h2 className="font-display text-3xl text-secondary-50 text-center mb-2">
+              Verify your number
+            </h2>
+            <p className="text-secondary-400 text-center mb-8">
+              Enter the 6-digit code sent to {phone}
+            </p>
 
             <form onSubmit={handleOtpSubmit} className="space-y-4">
               <input
@@ -204,13 +219,13 @@ export function OnboardingFlow({ isOpen, onComplete }) {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="000000"
-                className="w-full px-4 py-4 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-lg text-center tracking-[0.5em] focus:border-emerald-500 focus:outline-none"
+                className="w-full px-4 py-4 bg-secondary-900 border border-secondary-700 rounded-xl text-secondary-50 text-lg text-center tracking-[0.5em] focus:border-primary-500 focus:outline-none"
                 maxLength={6}
               />
               <button
                 type="submit"
                 disabled={otp.length !== 6}
-                className="w-full py-4 bg-emerald-500 text-white font-semibold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-emerald-600 transition-colors"
+                className="w-full py-4 bg-primary-600 text-white font-semibold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary-500 transition-colors"
               >
                 Verify
               </button>
@@ -220,11 +235,15 @@ export function OnboardingFlow({ isOpen, onComplete }) {
 
         {step === 3 && (
           <div className="w-full max-w-sm">
-            <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Zap className="w-8 h-8 text-emerald-500" />
+            <div className="w-16 h-16 bg-primary-500/15 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Zap className="w-8 h-8 text-primary-400" />
             </div>
-            <h2 className="text-2xl font-bold text-white text-center mb-2">Enable notifications</h2>
-            <p className="text-zinc-400 text-center mb-8">Stay updated on new jobs and messages</p>
+            <h2 className="font-display text-3xl text-secondary-50 text-center mb-2">
+              Enable notifications
+            </h2>
+            <p className="text-secondary-400 text-center mb-8">
+              Stay updated on new jobs and messages
+            </p>
 
             <div className="space-y-3">
               {[
@@ -234,14 +253,18 @@ export function OnboardingFlow({ isOpen, onComplete }) {
                 <button
                   key={key}
                   onClick={() => handlePermissionToggle(key)}
-                  className="w-full flex items-center justify-between p-4 bg-zinc-900 border border-zinc-700 rounded-xl hover:border-zinc-600 transition-colors"
+                  className="w-full flex items-center justify-between p-4 bg-secondary-900 border border-secondary-700 rounded-xl hover:border-secondary-600 transition-colors"
                 >
-                  <span className="text-white">{label}</span>
+                  <span className="text-secondary-50">{label}</span>
                   <div
-                    className={`w-10 h-6 rounded-full transition-colors ${permissions[key] ? 'bg-emerald-500' : 'bg-zinc-700'}`}
+                    className={`w-10 h-6 rounded-full transition-colors ${
+                      permissions[key] ? 'bg-primary-600' : 'bg-secondary-700'
+                    }`}
                   >
                     <div
-                      className={`w-4 h-4 bg-white rounded-full mt-1 transition-transform ${permissions[key] ? 'translate-x-5' : 'translate-x-1'}`}
+                      className={`w-4 h-4 bg-white rounded-full mt-1 transition-transform ${
+                        permissions[key] ? 'translate-x-5' : 'translate-x-1'
+                      }`}
                     />
                   </div>
                 </button>
@@ -249,14 +272,14 @@ export function OnboardingFlow({ isOpen, onComplete }) {
 
               <button
                 onClick={onComplete}
-                className="w-full py-4 bg-emerald-500 text-white font-semibold rounded-xl hover:bg-emerald-600 transition-colors"
+                className="w-full py-4 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-500 transition-colors"
               >
                 Get Started
               </button>
 
               <button
                 onClick={onComplete}
-                className="w-full py-3 text-zinc-500 text-sm hover:text-zinc-300"
+                className="w-full py-3 text-secondary-500 text-sm hover:text-secondary-300"
               >
                 Skip for now
               </button>

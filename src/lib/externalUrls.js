@@ -17,10 +17,11 @@ export const NOMINATIM_SEARCH_URL = 'https://nominatim.openstreetmap.org/search'
 // so we add 100ms of slack to the 1000ms policy interval.
 export const NOMINATIM_MIN_INTERVAL_MS = 1100
 
-// CARTO dark basemap tiles used by the mobile discovery map.
-export const CARTO_DARK_TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-export const CARTO_DARK_TILE_ATTRIBUTION =
-  '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
+// OpenStreetMap tiles used by the mobile discovery map. The tiles are
+// darkened in CSS (`.dark-map-tiles`) so no third-party key is required.
+export const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+export const OSM_TILE_ATTRIBUTION =
+  '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 // Map view used when no job has coordinates to center on (downtown NYC).
 export const MAP_FALLBACK_CENTER = [40.7128, -74.006]

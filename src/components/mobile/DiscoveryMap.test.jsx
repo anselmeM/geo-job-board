@@ -100,7 +100,7 @@ describe('DiscoveryMap', () => {
     })
   })
 
-  it('uses dark basemap tiles for the mobile theme', async () => {
+  it('uses keyless OpenStreetMap tiles for the mobile map', async () => {
     vi.doMock('react-leaflet', () => ({
       MapContainer: ({ children }) => <div data-testid="map">{children}</div>,
       TileLayer: ({ url }) => <div data-testid="tile-url">{url}</div>,
@@ -114,7 +114,7 @@ describe('DiscoveryMap', () => {
     })
     await waitFor(() => {
       const tileUrl = screen.getByTestId('tile-url')
-      expect(tileUrl.textContent).toContain('cartocdn.com/dark_all')
+      expect(tileUrl.textContent).toContain('tile.openstreetmap.org')
     })
   })
 })

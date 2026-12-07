@@ -39,10 +39,10 @@ describe('ChatInterface', () => {
     expect(otherMessage).toBeInTheDocument()
   })
 
-  it('applies emerald styling to own messages and zinc to others', () => {
+  it('applies distinct styling to own and other messages', () => {
     const { container } = render(<ChatInterface messages={messages} />)
-    expect(container.querySelector('.bg-emerald-500')).toBeInTheDocument()
-    expect(container.querySelector('.bg-zinc-800')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="chat-own"]')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="chat-other"]')).toBeInTheDocument()
   })
 
   it('shows the time for each message', () => {
@@ -60,7 +60,7 @@ describe('ChatInterface', () => {
     const input = screen.getByPlaceholderText('Type a message...')
     await user.type(input, 'Hello world')
 
-    const sendButton = input.parentElement.querySelector('button.bg-emerald-500')
+    const sendButton = input.parentElement.querySelector('[data-testid="chat-send"]')
     await user.click(sendButton)
 
     expect(onSendMessage).toHaveBeenCalledWith('Hello world')
@@ -73,7 +73,7 @@ describe('ChatInterface', () => {
     const input = screen.getByPlaceholderText('Type a message...')
     await user.type(input, 'Hello world')
 
-    const sendButton = input.parentElement.querySelector('button.bg-emerald-500')
+    const sendButton = input.parentElement.querySelector('[data-testid="chat-send"]')
     await user.click(sendButton)
 
     expect(input.value).toBe('')
@@ -96,7 +96,7 @@ describe('ChatInterface', () => {
     render(<ChatInterface messages={[]} onSendMessage={onSendMessage} />)
 
     const input = screen.getByPlaceholderText('Type a message...')
-    const sendButton = input.parentElement.querySelector('button.bg-emerald-500')
+    const sendButton = input.parentElement.querySelector('[data-testid="chat-send"]')
     await user.click(sendButton)
 
     expect(onSendMessage).not.toHaveBeenCalled()
@@ -110,7 +110,7 @@ describe('ChatInterface', () => {
     const input = screen.getByPlaceholderText('Type a message...')
     await user.type(input, '   ')
 
-    const sendButton = input.parentElement.querySelector('button.bg-emerald-500')
+    const sendButton = input.parentElement.querySelector('[data-testid="chat-send"]')
     await user.click(sendButton)
 
     expect(onSendMessage).not.toHaveBeenCalled()

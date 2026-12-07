@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export function BottomDrawer({ isOpen, children, title }) {
+export function BottomDrawer({ isOpen, children, title, bottomOffset = 0 }) {
   const [state, setState] = useState('min')
   const [startY, setStartY] = useState(0)
   const [currentY, setCurrentY] = useState(0)
@@ -35,21 +35,21 @@ export function BottomDrawer({ isOpen, children, title }) {
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 bg-zinc-900 rounded-t-3xl transition-transform duration-300 ease-out z-40 ${
-        isOpen ? 'translate-y-0' : 'translate-y-full'
+      className={`fixed bottom-0 left-0 right-0 bg-secondary-900 rounded-t-3xl border-t border-secondary-800 transition-transform duration-300 ease-out z-40 ${
+        isOpen ? 'translate-y-0' : bottomOffset ? 'translate-y-[200%]' : 'translate-y-full'
       }`}
-      style={{ height: getHeight() }}
+      style={{ height: getHeight(), ...(bottomOffset ? { bottom: bottomOffset } : {}) }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
       <div className="flex justify-center py-3 cursor-pointer" onClick={cycleState}>
-        <div className="w-12 h-1.5 bg-zinc-700 rounded-full" />
+        <div className="w-12 h-1.5 bg-secondary-700 rounded-full" />
       </div>
 
       <div className="flex items-center justify-between px-4 pb-2">
-        <h3 className="text-white font-semibold">{title}</h3>
-        <span className="text-zinc-500 text-xs uppercase">{state}</span>
+        <h3 className="font-display text-xl text-secondary-50">{title}</h3>
+        <span className="text-secondary-500 font-mono text-[11px] uppercase">{state}</span>
       </div>
 
       <div className="px-4 overflow-y-auto" style={{ height: 'calc(100% - 60px)' }}>

@@ -159,7 +159,7 @@ describe('ApplicationPipeline', () => {
 
   it('defaults to "submitted" when no application is provided', () => {
     const { container } = render(<ApplicationPipeline />)
-    expect(container.querySelector('.ring-emerald-500\\/30')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="pipeline-current-ring"]')).toBeInTheDocument()
   })
 
   it('marks all stages up to current as active', () => {
@@ -189,7 +189,7 @@ describe('ApplicationPipeline', () => {
       <ApplicationPipeline application={{ status: 'submitted', timeline: [] }} />,
     )
     // The timeline section would be a div with border-t border-zinc-800
-    expect(container.querySelector('.border-t.border-zinc-800')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="pipeline-timeline"]')).toBeInTheDocument()
     // but should have no event items
   })
 })
@@ -203,12 +203,12 @@ describe('TrustBadges', () => {
 
   it('shows active styling for badges in the list', () => {
     const { container } = render(<TrustBadges badges={['ironclad']} />)
-    expect(container.querySelector('.bg-blue-500')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="trust-badge-active"]')).toBeInTheDocument()
   })
 
   it('shows inactive styling for badges not in the list', () => {
     const { container } = render(<TrustBadges badges={[]} />)
-    const inactive = container.querySelectorAll('.bg-zinc-800.text-zinc-500')
+    const inactive = container.querySelectorAll('[data-testid="trust-badge-inactive"]')
     expect(inactive.length).toBeGreaterThan(0)
   })
 

@@ -101,12 +101,13 @@ export default function MobileCandidatePage() {
       case 'discover':
         return (
           <div className="h-full flex flex-col">
-            <div className="p-4 bg-zinc-950">
+            <div className="p-4 bg-secondary-950">
               <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-500" />
                 <input
                   type="text"
                   placeholder="Search jobs, companies..."
-                  className="w-full pl-10 pr-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                  className="w-full pl-10 pr-4 py-3 bg-secondary-900 border border-secondary-800 rounded-xl text-secondary-50 placeholder-secondary-500 focus:border-primary-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -120,28 +121,31 @@ export default function MobileCandidatePage() {
       case 'applications':
         return (
           <div className="p-4 space-y-4">
-            <h2 className="text-xl font-bold text-white mb-4">My Applications</h2>
+            <h2 className="font-display text-2xl text-secondary-50 mb-4">My Applications</h2>
 
             {applicationsLoading ? (
               <div className="flex justify-center py-10">
-                <Loader className="w-8 h-8 text-emerald-500 animate-spin" />
+                <Loader className="w-8 h-8 text-primary-500 animate-spin" />
               </div>
             ) : applications.length === 0 ? (
-              <div className="bg-zinc-900 rounded-2xl p-6 border border-zinc-800 text-center">
-                <p className="text-zinc-400">You haven't applied to any jobs yet.</p>
-                <p className="text-zinc-500 text-sm mt-1">
+              <div className="bg-secondary-900 rounded-2xl p-6 border border-secondary-800 text-center">
+                <p className="text-secondary-400">You haven't applied to any jobs yet.</p>
+                <p className="text-secondary-500 text-sm mt-1">
                   Browse the Discover tab to find something you like.
                 </p>
               </div>
             ) : (
               applications.map((app) => (
-                <div key={app.id} className="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
-                  <div className="flex justify-between items-start mb-3">
+                <div
+                  key={app.id}
+                  className="bg-secondary-900 rounded-2xl p-4 border border-secondary-800"
+                >
+                  <div className="flex justify-between items-start mb-3 gap-3">
                     <div>
-                      <h3 className="text-white font-semibold">{app.job.title}</h3>
-                      <p className="text-zinc-500 text-sm">{app.job.company}</p>
+                      <h3 className="text-secondary-50 font-semibold">{app.job.title}</h3>
+                      <p className="text-secondary-500 text-sm">{app.job.company}</p>
                     </div>
-                    <span className="px-2 py-1 bg-emerald-500/20 text-emerald-500 text-xs rounded-full capitalize">
+                    <span className="px-2 py-0.5 bg-primary-500/15 text-primary-300 text-[11px] font-mono uppercase rounded-full ring-1 ring-inset ring-primary-500/30 capitalize">
                       {app.status}
                     </span>
                   </div>
@@ -151,7 +155,7 @@ export default function MobileCandidatePage() {
                   {app.status === 'interview' && (
                     <button
                       onClick={() => setInterviewApp(app)}
-                      className="w-full mt-4 py-3 bg-emerald-500 text-white font-semibold rounded-xl hover:bg-emerald-600 transition-colors"
+                      className="w-full mt-4 py-3 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-500 transition-colors"
                     >
                       Prepare for Interview
                     </button>
@@ -166,19 +170,20 @@ export default function MobileCandidatePage() {
         if (activeChat) {
           return (
             <div className="h-full flex flex-col">
-              <div className="flex items-center gap-3 p-4 border-b border-zinc-800">
+              <div className="flex items-center gap-3 p-4 border-b border-secondary-800">
                 <button
                   onClick={() => setActiveChat(null)}
-                  className="text-zinc-500 hover:text-white"
+                  className="text-secondary-500 hover:text-secondary-50"
+                  aria-label="Back to messages"
                 >
                   <ArrowLeft className="w-6 h-6" />
                 </button>
-                <div className="w-10 h-10 bg-emerald-500/20 rounded-full flex items-center justify-center">
-                  <Building2 className="w-5 h-5 text-emerald-500" />
+                <div className="w-10 h-10 bg-primary-500/15 rounded-full flex items-center justify-center">
+                  <Building2 className="w-5 h-5 text-primary-400" />
                 </div>
                 <div>
-                  <p className="text-white font-medium">{activeChat.name}</p>
-                  <p className="text-zinc-500 text-xs">{activeChat.company}</p>
+                  <p className="text-secondary-50 font-medium">{activeChat.name}</p>
+                  <p className="text-secondary-500 text-xs font-mono">{activeChat.company}</p>
                 </div>
               </div>
 
@@ -203,13 +208,17 @@ export default function MobileCandidatePage() {
         return (
           <div className="p-4 space-y-6">
             <div className="text-center">
-              <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-20 h-20 bg-primary-600 rounded-full flex items-center justify-center mx-auto mb-4">
                 <User className="w-10 h-10 text-white" />
               </div>
-              <h2 className="text-xl font-bold text-white">{profile?.full_name || 'Candidate'}</h2>
-              <p className="text-zinc-500">{user?.email}</p>
+              <h2 className="font-display text-3xl text-secondary-50">
+                {profile?.full_name || 'Candidate'}
+              </h2>
+              <p className="text-secondary-500 font-mono text-xs mt-1">{user?.email}</p>
 
-              <TrustBadges badges={['ironclad']} />
+              <div className="mt-4 flex justify-center">
+                <TrustBadges badges={['ironclad']} />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -217,18 +226,23 @@ export default function MobileCandidatePage() {
                 { label: 'Applied', value: stats.applications },
                 { label: 'Saved', value: stats.saved },
               ].map((s) => (
-                <div key={s.label} className="bg-zinc-900 rounded-xl p-3 text-center">
-                  <p className="text-xl font-bold text-emerald-500">{s.value}</p>
-                  <p className="text-zinc-500 text-xs">{s.label}</p>
+                <div
+                  key={s.label}
+                  className="bg-secondary-900 rounded-xl p-3 text-center border border-secondary-800"
+                >
+                  <p className="font-display text-2xl text-primary-400">{s.value}</p>
+                  <p className="text-secondary-500 text-xs font-mono uppercase tracking-wide">
+                    {s.label}
+                  </p>
                 </div>
               ))}
             </div>
 
-            <div className="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
-              <h3 className="text-white font-semibold mb-3">Resume</h3>
+            <div className="bg-secondary-900 rounded-2xl p-4 border border-secondary-800">
+              <h3 className="text-secondary-50 font-semibold mb-3">Resume</h3>
               <button
                 onClick={() => setShowResumeModal(true)}
-                className="w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-zinc-700 rounded-xl text-zinc-400 hover:border-emerald-500 hover:text-emerald-500 transition-colors"
+                className="w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-secondary-700 rounded-xl text-secondary-400 hover:border-primary-500 hover:text-primary-400 transition-colors"
               >
                 <Upload className="w-5 h-5" />
                 Upload Resume
@@ -238,19 +252,19 @@ export default function MobileCandidatePage() {
             <div className="space-y-2">
               <button
                 onClick={() => setShowSettingsModal(true)}
-                className="w-full flex items-center gap-3 p-4 bg-zinc-900 rounded-xl hover:bg-zinc-800 transition-colors"
+                className="w-full flex items-center gap-3 p-4 bg-secondary-900 rounded-xl hover:bg-secondary-800 transition-colors border border-secondary-800"
               >
-                <Settings className="w-5 h-5 text-zinc-400" />
-                <span className="text-white">Preferences</span>
-                <ChevronRight className="w-5 h-5 text-zinc-500 ml-auto" />
+                <Settings className="w-5 h-5 text-secondary-400" />
+                <span className="text-secondary-50">Preferences</span>
+                <ChevronRight className="w-5 h-5 text-secondary-500 ml-auto" />
               </button>
 
               <button
                 onClick={handleSignOut}
-                className="w-full flex items-center gap-3 p-4 bg-zinc-900 rounded-xl hover:bg-zinc-800 transition-colors"
+                className="w-full flex items-center gap-3 p-4 bg-secondary-900 rounded-xl hover:bg-secondary-800 transition-colors border border-secondary-800"
               >
-                <LogOut className="w-5 h-5 text-red-400" />
-                <span className="text-red-400">Sign Out</span>
+                <LogOut className="w-5 h-5 text-primary-400" />
+                <span className="text-primary-400">Sign Out</span>
               </button>
             </div>
           </div>
@@ -262,17 +276,18 @@ export default function MobileCandidatePage() {
   }
 
   return (
-    <div className="fixed inset-0 bg-zinc-950 flex flex-col overflow-hidden">
+    <div className="fixed inset-0 bg-secondary-950 flex flex-col overflow-hidden">
       <OnboardingFlow isOpen={showOnboarding} onComplete={() => setShowOnboarding(false)} />
 
       <div className="flex-1 overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-zinc-800">
-          <h1 className="text-2xl text-white">GeoJobs</h1>
+        <div className="flex items-center justify-between p-4 border-b border-secondary-800">
+          <h1 className="font-display text-2xl text-secondary-50">GeoJobs</h1>
           <button
             onClick={() => setShowSettingsModal(true)}
-            className="w-10 h-10 bg-zinc-900 rounded-full flex items-center justify-center"
+            className="w-10 h-10 bg-secondary-900 rounded-full flex items-center justify-center border border-secondary-800"
+            aria-label="Open preferences"
           >
-            <Settings className="w-5 h-5 text-zinc-400" />
+            <Settings className="w-5 h-5 text-secondary-400" />
           </button>
         </div>
 
@@ -283,16 +298,17 @@ export default function MobileCandidatePage() {
             isOpen={drawerOpen}
             onClose={() => setDrawerOpen(false)}
             title="Nearby Jobs"
+            bottomOffset={77}
           >
             <div className="space-y-3">
               {jobsLoading ? (
                 <div className="flex justify-center py-6">
-                  <Loader className="w-6 h-6 text-emerald-500 animate-spin" />
+                  <Loader className="w-6 h-6 text-primary-500 animate-spin" />
                 </div>
               ) : jobs.length === 0 ? (
                 <div className="py-6 text-center">
-                  <p className="text-zinc-400 text-sm">No jobs posted yet.</p>
-                  <p className="text-zinc-500 text-xs mt-1">
+                  <p className="text-secondary-400 text-sm">No jobs posted yet.</p>
+                  <p className="text-secondary-500 text-xs mt-1">
                     Check back soon — new jobs appear here.
                   </p>
                 </div>
@@ -300,16 +316,16 @@ export default function MobileCandidatePage() {
                 jobs.map((job) => (
                   <div
                     key={job.id}
-                    className="p-4 bg-zinc-800/50 rounded-xl hover:bg-zinc-800 transition-colors cursor-pointer"
+                    className="p-4 bg-secondary-800/50 rounded-xl hover:bg-secondary-800 transition-colors cursor-pointer"
                   >
                     <div className="flex justify-between items-start">
                       <div>
-                        <h4 className="text-white font-medium">{job.title}</h4>
-                        <p className="text-zinc-500 text-sm">{job.company_name}</p>
+                        <h4 className="text-secondary-50 font-medium">{job.title}</h4>
+                        <p className="text-secondary-500 text-sm">{job.company_name}</p>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-zinc-500" />
+                      <ChevronRight className="w-5 h-5 text-secondary-500" />
                     </div>
-                    <div className="flex items-center gap-3 mt-2 text-xs text-zinc-500">
+                    <div className="flex items-center gap-3 mt-2 text-xs text-secondary-500 font-mono">
                       <span className="flex items-center gap-1">
                         <MapPin className="w-3 h-3" />
                         {[job.location_city, job.location_state].filter(Boolean).join(', ') ||
@@ -328,7 +344,7 @@ export default function MobileCandidatePage() {
         )}
       </div>
 
-      <div className="border-t border-zinc-800 bg-zinc-950">
+      <div className="border-t border-secondary-800 bg-secondary-950">
         <div className="flex items-center justify-around p-2">
           {[
             { id: 'discover', icon: MapPin, label: 'Discover' },
@@ -344,7 +360,7 @@ export default function MobileCandidatePage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-colors ${
-                  isActive ? 'text-emerald-500' : 'text-zinc-500'
+                  isActive ? 'text-primary-400' : 'text-secondary-500'
                 }`}
               >
                 <Icon className="w-6 h-6" />
