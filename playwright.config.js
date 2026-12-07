@@ -24,7 +24,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: [['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: 'http://localhost:4173',
     trace: 'on-first-retry',
   },
   projects: [
@@ -34,9 +34,11 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 3000 --strictPort',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
+    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    url: 'http://localhost:4173',
+    // Always start our own server. Reusing whatever listens on the port can
+    // silently run the suite against an unrelated app.
+    reuseExistingServer: false,
     timeout: 30_000,
     // E2E tests intercept every Supabase request (see e2e/fixtures.js), so they
     // only need syntactically valid values here — createClient() throws on an
