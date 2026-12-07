@@ -56,7 +56,7 @@ export default function Profile() {
           </div>
         )}
 
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100">
+        <div className="bg-white rounded-2xl border border-secondary-200 p-6">
           <div className="space-y-4">
             <div>
               <label
@@ -71,7 +71,7 @@ export default function Profile() {
                 type="text"
                 value={formData.full_name}
                 onChange={(e) => setFormData((prev) => ({ ...prev, full_name: e.target.value }))}
-                className="w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                 placeholder="John Doe"
               />
             </div>
@@ -107,7 +107,7 @@ export default function Profile() {
                 type="url"
                 value={formData.resume_url}
                 onChange={(e) => setFormData((prev) => ({ ...prev, resume_url: e.target.value }))}
-                className="w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                 placeholder="https://yourportfolio.com"
               />
             </div>
@@ -124,7 +124,7 @@ export default function Profile() {
                 type="text"
                 value={formData.skills}
                 onChange={(e) => setFormData((prev) => ({ ...prev, skills: e.target.value }))}
-                className="w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                 placeholder="React, Node.js, Python, SQL"
               />
             </div>
@@ -134,7 +134,7 @@ export default function Profile() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full flex justify-center items-center gap-2 py-3 px-6 border border-transparent rounded-lg shadow-sm text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="w-full flex justify-center items-center gap-2 py-3 px-6 border border-transparent rounded-full shadow-sm text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {loading ? <Loader className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
           Save Profile

@@ -149,8 +149,8 @@ export default function CompanyProfile() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl text-gray-900">Company Profile</h1>
-        <p className="text-gray-600 mt-1">
+        <h1 className="text-3xl text-secondary-900">Company Profile</h1>
+        <p className="text-secondary-600 mt-1">
           Manage your company information that's shown on job postings
         </p>
       </div>
@@ -163,14 +163,14 @@ export default function CompanyProfile() {
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Logo Section */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Company Logo</h2>
+        <div className="bg-white rounded-2xl border border-secondary-200 p-6">
+          <h2 className="font-display text-2xl text-secondary-900 mb-4">Company Logo</h2>
           <div className="flex items-center gap-6">
-            <div className="w-24 h-24 rounded-lg bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
+            <div className="w-24 h-24 rounded-lg bg-secondary-100 border-2 border-dashed border-secondary-300 flex items-center justify-center overflow-hidden">
               {logoPreview ? (
                 <img src={logoPreview} alt="Company logo" className="w-full h-full object-cover" />
               ) : (
-                <Building2 className="w-8 h-8 text-gray-400" />
+                <Building2 className="w-8 h-8 text-secondary-400" />
               )}
             </div>
             <div>
@@ -184,18 +184,18 @@ export default function CompanyProfile() {
                   className="hidden"
                 />
               </label>
-              <p className="text-sm text-gray-500 mt-2">Recommended: 200x200px, max 2MB</p>
+              <p className="text-sm text-secondary-500 mt-2">Recommended: 200x200px, max 2MB</p>
             </div>
           </div>
         </div>
 
         {/* Basic Info Section */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h2>
+        <div className="bg-white rounded-2xl border border-secondary-200 p-6">
+          <h2 className="font-display text-2xl text-secondary-900 mb-4">Basic Information</h2>
 
           <div className="space-y-4">
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="name" className="block text-sm font-medium text-secondary-700 mb-1">
                 Company Name *
               </label>
               <input
@@ -205,13 +205,16 @@ export default function CompanyProfile() {
                 required
                 value={formData.name}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-2 border border-secondary-300 rounded-xl bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 placeholder="Enter company name"
               />
             </div>
 
             <div>
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="description"
+                className="block text-sm font-medium text-secondary-700 mb-1"
+              >
                 Description
               </label>
               <textarea
@@ -220,13 +223,16 @@ export default function CompanyProfile() {
                 rows={4}
                 value={formData.description}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-2 border border-secondary-300 rounded-xl bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 placeholder="Tell candidates about your company..."
               />
             </div>
 
             <div>
-              <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="website"
+                className="block text-sm font-medium text-secondary-700 mb-1"
+              >
                 <Globe className="inline w-4 h-4 mr-1" />
                 Website
               </label>
@@ -236,7 +242,7 @@ export default function CompanyProfile() {
                 name="website"
                 value={formData.website}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-2 border border-secondary-300 rounded-xl bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 placeholder="https://example.com"
               />
             </div>
@@ -244,12 +250,12 @@ export default function CompanyProfile() {
         </div>
 
         {/* Company Details Section */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Company Details</h2>
+        <div className="bg-white rounded-2xl border border-secondary-200 p-6">
+          <h2 className="font-display text-2xl text-secondary-900 mb-4">Company Details</h2>
 
           <div className="space-y-4">
             <div>
-              <label htmlFor="size" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="size" className="block text-sm font-medium text-secondary-700 mb-1">
                 <Users className="inline w-4 h-4 mr-1" />
                 Company Size
               </label>
@@ -258,7 +264,7 @@ export default function CompanyProfile() {
                 name="size"
                 value={formData.size}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-2 border border-secondary-300 rounded-xl bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
               >
                 <option value="">Select company size</option>
                 {COMPANY_SIZES.map((size) => (
@@ -270,7 +276,7 @@ export default function CompanyProfile() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-secondary-700 mb-2">
                 <Briefcase className="inline w-4 h-4 mr-1" />
                 Industries
               </label>
@@ -283,7 +289,7 @@ export default function CompanyProfile() {
                     className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                       formData.industry.includes(industry)
                         ? 'bg-primary-100 text-primary-700 border border-primary-300'
-                        : 'bg-gray-100 text-gray-700 border border-gray-200 hover:border-gray-300'
+                        : 'bg-secondary-100 text-secondary-700 border border-secondary-200 hover:border-secondary-300'
                     }`}
                   >
                     {industry}
@@ -299,7 +305,7 @@ export default function CompanyProfile() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 text-white font-medium rounded-full hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {saving ? (
               <>

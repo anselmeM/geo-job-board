@@ -59,8 +59,8 @@ export default function JobForm({
   return (
     <>
       {/* Basic Info */}
-      <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100">
-        <h2 className="text-lg font-semibold text-secondary-900 mb-4">Basic Information</h2>
+      <div className="bg-white rounded-2xl border border-secondary-200 p-6">
+        <h2 className="font-display text-2xl text-secondary-900 mb-4">Basic Information</h2>
 
         <div className="space-y-4">
           <div>
@@ -73,7 +73,7 @@ export default function JobForm({
               required
               value={formData.title}
               onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-              className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
               placeholder={showPlaceholders ? 'e.g., Senior Software Engineer' : undefined}
             />
           </div>
@@ -115,7 +115,7 @@ export default function JobForm({
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, company_name: e.target.value }))
                   }
-                  className="block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                  className="block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                   placeholder={showPlaceholders ? 'e.g., Acme Inc.' : undefined}
                 />
                 {showCompanyHint && (
@@ -143,7 +143,7 @@ export default function JobForm({
               rows={5}
               value={formData.description}
               onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-              className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
               placeholder={
                 showPlaceholders
                   ? 'Describe the job responsibilities, requirements, and benefits...'
@@ -170,8 +170,8 @@ export default function JobForm({
       </div>
 
       {/* Location */}
-      <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100">
-        <h2 className="text-lg font-semibold text-secondary-900 mb-4 flex items-center gap-2">
+      <div className="bg-white rounded-2xl border border-secondary-200 p-6">
+        <h2 className="font-display text-2xl text-secondary-900 mb-4 flex items-center gap-2">
           <MapPin className="h-5 w-5 text-primary-600" />
           Location
         </h2>
@@ -189,7 +189,7 @@ export default function JobForm({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, location_address: e.target.value }))
                 }
-                className="flex-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="flex-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                 placeholder={showPlaceholders ? '123 Main St' : undefined}
               />
               <button
@@ -215,7 +215,7 @@ export default function JobForm({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, location_city: e.target.value }))
                 }
-                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
               />
             </div>
             <div>
@@ -229,7 +229,7 @@ export default function JobForm({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, location_state: e.target.value }))
                 }
-                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
               />
             </div>
           </div>
@@ -247,7 +247,7 @@ export default function JobForm({
                 type="text"
                 value={formData.latitude}
                 onChange={(e) => setFormData((prev) => ({ ...prev, latitude: e.target.value }))}
-                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                 placeholder={showPlaceholders ? '40.7128' : undefined}
               />
             </div>
@@ -263,7 +263,7 @@ export default function JobForm({
                 type="text"
                 value={formData.longitude}
                 onChange={(e) => setFormData((prev) => ({ ...prev, longitude: e.target.value }))}
-                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                 placeholder={showPlaceholders ? '-74.0060' : undefined}
               />
             </div>
@@ -278,7 +278,7 @@ export default function JobForm({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, location_country: e.target.value }))
                 }
-                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
               />
             </div>
           </div>
@@ -286,8 +286,8 @@ export default function JobForm({
       </div>
 
       {/* Job Details */}
-      <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100">
-        <h2 className="text-lg font-semibold text-secondary-900 mb-4">Job Details</h2>
+      <div className="bg-white rounded-2xl border border-secondary-200 p-6">
+        <h2 className="font-display text-2xl text-secondary-900 mb-4">Job Details</h2>
 
         <div className="space-y-4">
           <div>
@@ -305,7 +305,7 @@ export default function JobForm({
                   type="button"
                   onClick={() => setFormData((prev) => ({ ...prev, job_type: type }))}
                   aria-pressed={formData.job_type === type}
-                  className={`p-3 border-2 rounded-lg text-center capitalize transition-all ${
+                  className={`p-3 border-2 rounded-xl text-center capitalize transition-all ${
                     formData.job_type === type
                       ? 'border-primary-500 bg-primary-50 text-primary-700'
                       : 'border-secondary-200 hover:border-secondary-300'
@@ -330,7 +330,7 @@ export default function JobForm({
                 type="number"
                 value={formData.salary_min}
                 onChange={(e) => setFormData((prev) => ({ ...prev, salary_min: e.target.value }))}
-                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                 placeholder={showPlaceholders ? '50000' : undefined}
               />
             </div>
@@ -346,7 +346,7 @@ export default function JobForm({
                 type="number"
                 value={formData.salary_max}
                 onChange={(e) => setFormData((prev) => ({ ...prev, salary_max: e.target.value }))}
-                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                 placeholder={showPlaceholders ? '80000' : undefined}
               />
             </div>
@@ -363,7 +363,7 @@ export default function JobForm({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, salary_currency: e.target.value }))
                 }
-                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
               >
                 <option value="USD">USD</option>
                 <option value="EUR">EUR</option>
@@ -384,7 +384,7 @@ export default function JobForm({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, application_deadline: e.target.value }))
               }
-              className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              className="mt-1 block w-full px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
             />
           </div>
         </div>
