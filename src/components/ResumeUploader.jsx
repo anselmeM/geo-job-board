@@ -32,7 +32,7 @@ export default function ResumeUploader({ candidateId, onUploadComplete }) {
   }
 
   return (
-    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary-400 transition-colors">
+    <div className="border-2 border-dashed border-secondary-300 rounded-2xl p-6 text-center transition-colors hover:border-primary-400">
       <input
         ref={fileInputRef}
         type="file"
@@ -47,33 +47,35 @@ export default function ResumeUploader({ candidateId, onUploadComplete }) {
           {uploading ? (
             <>
               <Loader className="w-10 h-10 text-primary-600 animate-spin mb-3" />
-              <p className="text-gray-600">Uploading...</p>
+              <p className="text-secondary-600">Uploading...</p>
             </>
           ) : (
             <>
-              <Upload className="w-10 h-10 text-gray-400 mb-3" />
-              <p className="text-gray-600 font-medium">Upload Resume</p>
-              <p className="text-sm text-gray-500 mt-1">PDF, DOC, DOCX up to 5MB</p>
+              <Upload className="w-10 h-10 text-secondary-400 mb-3" />
+              <p className="text-secondary-900 font-medium">Upload Resume</p>
+              <p className="text-sm text-secondary-500 mt-1">PDF, DOC, DOCX up to 5MB</p>
             </>
           )}
         </div>
       </label>
 
-      {error && <p className="text-red-600 text-sm mt-3">{error}</p>}
+      {error && <p className="text-primary-700 text-sm mt-3">{error}</p>}
     </div>
   )
 }
 
 export function ResumeCard({ resume, onDelete, onSetPrimary, showPrimary = true }) {
   return (
-    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+    <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-secondary-50 rounded-xl">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center">
           <FileText className="w-5 h-5 text-primary-600" />
         </div>
         <div>
-          <p className="font-medium text-gray-900">{resume.filename}</p>
-          <p className="text-sm text-gray-500">Uploaded {formatPostedDate(resume.created_at)}</p>
+          <p className="font-medium text-secondary-900">{resume.filename}</p>
+          <p className="text-sm text-secondary-500">
+            Uploaded {formatPostedDate(resume.created_at)}
+          </p>
         </div>
       </div>
 
@@ -81,7 +83,7 @@ export function ResumeCard({ resume, onDelete, onSetPrimary, showPrimary = true 
         {showPrimary && (
           <>
             {resume.is_primary ? (
-              <span className="flex items-center gap-1 text-sm text-green-600">
+              <span className="flex items-center gap-1 font-mono text-[11px] uppercase tracking-wide text-emerald-700">
                 <Check className="w-4 h-4" />
                 Primary
               </span>
@@ -89,7 +91,7 @@ export function ResumeCard({ resume, onDelete, onSetPrimary, showPrimary = true 
               <button
                 type="button"
                 onClick={() => onSetPrimary?.(resume.id)}
-                className="flex items-center gap-1 text-sm text-gray-500 hover:text-primary-600"
+                className="flex items-center gap-1 text-sm text-secondary-500 hover:text-primary-700"
               >
                 <Star className="w-4 h-4" />
                 Set as primary
@@ -102,7 +104,7 @@ export function ResumeCard({ resume, onDelete, onSetPrimary, showPrimary = true 
           type="button"
           onClick={() => onDelete?.(resume.id)}
           aria-label={`Delete ${resume.filename}`}
-          className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
+          className="p-2 text-secondary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50"
         >
           <Trash2 className="w-4 h-4" />
         </button>

@@ -8,6 +8,13 @@ import { useSavedJobs, useAppliedJobs } from '../hooks/useJobs'
 import { useQueryClient } from '@tanstack/react-query'
 import { useToast } from '../contexts/ToastContext'
 
+const STATUS_STYLES = {
+  pending: 'bg-accent-500/10 text-accent-600 ring-accent-500/30',
+  viewed: 'bg-secondary-100 text-secondary-700 ring-secondary-300',
+  accepted: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  rejected: 'bg-primary-50 text-primary-700 ring-primary-200',
+}
+
 export default function CandidateDashboard() {
   const { user } = useAuth()
   const { data: resumes = [], isLoading: resumesLoading } = useResumes()
@@ -49,18 +56,21 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <h1 className="text-3xl text-secondary-900 mb-6">My Dashboard</h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary-700">Candidate</p>
+      <h1 className="mt-2 text-3xl sm:text-4xl text-secondary-900 mb-8">My Dashboard</h1>
 
-      <div className="grid gap-8">
+      <div className="grid gap-10">
         {/* Resumes Section */}
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <FileText className="h-5 w-5 text-primary-600" />
-            <h2 className="text-lg font-semibold text-secondary-900">My Resumes</h2>
+            <FileText className="h-4 w-4 text-primary-600" />
+            <h2 className="font-mono text-xs uppercase tracking-wider text-secondary-600">
+              My Resumes
+            </h2>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100">
+          <div className="bg-white rounded-2xl border border-secondary-200 p-6">
             {resumesLoading ? (
               <div className="flex items-center justify-center py-4">
                 <Loader className="h-6 w-6 animate-spin text-primary-600" />
@@ -86,21 +96,24 @@ export default function CandidateDashboard() {
             />
           </div>
         </section>
+
         {/* Saved Jobs Section */}
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <Heart className="h-5 w-5 text-red-500" />
-            <h2 className="text-lg font-semibold text-secondary-900">Saved Jobs</h2>
+            <Heart className="h-4 w-4 text-primary-600" />
+            <h2 className="font-mono text-xs uppercase tracking-wider text-secondary-600">
+              Saved Jobs
+            </h2>
           </div>
 
           {savedJobs.length === 0 ? (
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100 text-center">
-              <p className="text-secondary-500">
+            <div className="bg-white rounded-2xl border border-dashed border-secondary-300 p-6 text-center">
+              <p className="text-secondary-600">
                 No saved jobs yet. Browse jobs and click the heart to save them.
               </p>
               <Link
                 to="/jobs"
-                className="text-primary-600 hover:text-primary-700 font-medium mt-2 inline-block"
+                className="text-primary-700 hover:text-primary-600 font-medium mt-2 inline-block"
               >
                 Browse Jobs →
               </Link>
@@ -111,11 +124,11 @@ export default function CandidateDashboard() {
                 <Link
                   key={job.id}
                   to={`/jobs/${job.id}`}
-                  className="bg-white rounded-xl shadow-sm p-5 border border-secondary-100 hover:shadow-md transition-shadow"
+                  className="bg-white rounded-2xl border border-secondary-200 p-5 transition-colors hover:border-secondary-400"
                 >
                   <h3 className="font-semibold text-secondary-900">{job.title}</h3>
                   <p className="text-secondary-600 text-sm">{job.company_name}</p>
-                  <div className="flex flex-wrap gap-2 mt-2 text-sm text-secondary-500">
+                  <div className="flex flex-wrap gap-2 mt-3 text-sm text-secondary-500">
                     {job.location_city && (
                       <span className="flex items-center gap-1">
                         <MapPin className="h-3 w-3" />
@@ -138,18 +151,20 @@ export default function CandidateDashboard() {
         {/* Applied Jobs Section */}
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <Send className="h-5 w-5 text-primary-600" />
-            <h2 className="text-lg font-semibold text-secondary-900">My Applications</h2>
+            <Send className="h-4 w-4 text-primary-600" />
+            <h2 className="font-mono text-xs uppercase tracking-wider text-secondary-600">
+              My Applications
+            </h2>
           </div>
 
           {appliedJobs.length === 0 ? (
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-secondary-100 text-center">
-              <p className="text-secondary-500">
+            <div className="bg-white rounded-2xl border border-dashed border-secondary-300 p-6 text-center">
+              <p className="text-secondary-600">
                 No applications yet. Apply to jobs you're interested in!
               </p>
               <Link
                 to="/jobs"
-                className="text-primary-600 hover:text-primary-700 font-medium mt-2 inline-block"
+                className="text-primary-700 hover:text-primary-600 font-medium mt-2 inline-block"
               >
                 Find Jobs →
               </Link>
@@ -160,13 +175,13 @@ export default function CandidateDashboard() {
                 <Link
                   key={job.id}
                   to={`/jobs/${job.id}`}
-                  className="bg-white rounded-xl shadow-sm p-5 border border-secondary-100 hover:shadow-md transition-shadow block"
+                  className="bg-white rounded-2xl border border-secondary-200 p-5 transition-colors hover:border-secondary-400 block"
                 >
-                  <div className="flex justify-between items-start">
+                  <div className="flex justify-between items-start gap-4">
                     <div>
                       <h3 className="font-semibold text-secondary-900">{job.title}</h3>
                       <p className="text-secondary-600 text-sm">{job.company_name}</p>
-                      <div className="flex flex-wrap gap-2 mt-2 text-sm text-secondary-500">
+                      <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-sm text-secondary-500">
                         {job.location_city && (
                           <span className="flex items-center gap-1">
                             <MapPin className="h-3 w-3" />
@@ -180,14 +195,8 @@ export default function CandidateDashboard() {
                       </div>
                     </div>
                     <span
-                      className={`px-2 py-1 text-xs rounded-full ${
-                        job.application_status === 'pending'
-                          ? 'bg-amber-100 text-amber-700'
-                          : job.application_status === 'viewed'
-                            ? 'bg-blue-100 text-blue-700'
-                            : job.application_status === 'accepted'
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-red-100 text-red-700'
+                      className={`px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide rounded-full ring-1 ring-inset ${
+                        STATUS_STYLES[job.application_status] || STATUS_STYLES.pending
                       }`}
                     >
                       {job.application_status}

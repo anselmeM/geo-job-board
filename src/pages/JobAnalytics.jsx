@@ -16,6 +16,26 @@ import { formatPostedDate } from '../utils/format'
 // Window shown in the views timeline (used by both the query and the label).
 const VIEWS_TIMELINE_DAYS = 14
 
+const METRIC_CARD = 'bg-white rounded-2xl border border-secondary-200 p-6'
+
+function MetricCard({ icon: Icon, label, value }) {
+  return (
+    <div className={METRIC_CARD}>
+      <div className="flex items-center gap-3">
+        <div className="p-2 bg-primary-50 rounded-lg">
+          <Icon className="w-5 h-5 text-primary-600" />
+        </div>
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-secondary-500">
+            {label}
+          </p>
+          <p className="font-display text-3xl text-secondary-900">{value}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function JobAnalytics() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -34,12 +54,12 @@ export default function JobAnalytics() {
   if (error) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+        <div className="bg-primary-50 border border-primary-200 rounded-2xl p-4 text-primary-800">
           {error?.message || 'Failed to load analytics'}
         </div>
         <button
           onClick={() => navigate('/employer/jobs')}
-          className="mt-4 flex items-center gap-2 text-primary-600 hover:text-primary-700"
+          className="mt-4 flex items-center gap-2 text-primary-700 hover:text-primary-600"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Jobs
@@ -51,10 +71,10 @@ export default function JobAnalytics() {
   if (!analytics) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <p className="text-gray-500">Job not found</p>
+        <p className="text-secondary-500">Job not found</p>
         <button
           onClick={() => navigate('/employer/jobs')}
-          className="mt-4 flex items-center gap-2 text-primary-600 hover:text-primary-700"
+          className="mt-4 flex items-center gap-2 text-primary-700 hover:text-primary-600"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Jobs
@@ -66,19 +86,20 @@ export default function JobAnalytics() {
   const { job, totalViews, applicationCount, conversionRate, statusBreakdown } = analytics
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-4xl mx-auto px-4 py-10">
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-10">
         <button
           onClick={() => navigate('/employer/jobs')}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
+          className="flex items-center gap-2 text-secondary-600 hover:text-secondary-900 mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Jobs
         </button>
 
-        <h1 className="text-3xl text-gray-900">{job.title}</h1>
-        <div className="flex items-center gap-2 text-gray-600 mt-1">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary-700">Analytics</p>
+        <h1 className="mt-2 text-3xl sm:text-4xl text-secondary-900">{job.title}</h1>
+        <div className="flex items-center gap-2 text-secondary-600 mt-2">
           <span>{job.company_name}</span>
           {job.location_city && (
             <>
@@ -93,67 +114,24 @@ export default function JobAnalytics() {
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Eye className="w-5 h-5 text-blue-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Total Views</p>
-              <p className="text-2xl font-bold text-gray-900">{totalViews}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <Users className="w-5 h-5 text-green-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Applications</p>
-              <p className="text-2xl font-bold text-gray-900">{applicationCount}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <TrendingUp className="w-5 h-5 text-purple-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Conversion Rate</p>
-              <p className="text-2xl font-bold text-gray-900">{conversionRate}%</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <BarChart3 className="w-5 h-5 text-orange-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Active</p>
-              <p className="text-2xl font-bold text-gray-900">{job.is_active ? 'Yes' : 'No'}</p>
-            </div>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <MetricCard icon={Eye} label="Total Views" value={totalViews} />
+        <MetricCard icon={Users} label="Applications" value={applicationCount} />
+        <MetricCard icon={TrendingUp} label="Conversion Rate" value={`${conversionRate}%`} />
+        <MetricCard icon={BarChart3} label="Active" value={job.is_active ? 'Yes' : 'No'} />
       </div>
 
       {/* Views Over Time */}
       {timeline.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 p-6 mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">
-              <Calendar className="inline w-5 h-5 mr-2" />
+        <div className={METRIC_CARD + ' mb-8'}>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="font-display text-2xl text-secondary-900">
+              <Calendar className="inline w-5 h-5 mr-2 text-primary-600" />
               Views Over Time ({VIEWS_TIMELINE_DAYS} days)
             </h2>
           </div>
-          <SimpleLineChart data={timeline} dataKey="views" color="#3B82F6" />
-          <div className="flex justify-between mt-2 text-xs text-gray-500">
+          <SimpleLineChart data={timeline} dataKey="views" color="var(--color-primary-500)" />
+          <div className="flex justify-between mt-3 font-mono text-[11px] text-secondary-500">
             <span>{timeline[0]?.date}</span>
             <span>{timeline[timeline.length - 1]?.date}</span>
           </div>
@@ -161,45 +139,57 @@ export default function JobAnalytics() {
       )}
 
       {/* Application Status Breakdown */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 mb-8">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Application Status</h2>
+      <div className={METRIC_CARD + ' mb-8'}>
+        <h2 className="font-display text-2xl text-secondary-900 mb-4">Application Status</h2>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="text-center p-4 bg-yellow-50 rounded-lg">
-            <p className="text-2xl font-bold text-yellow-700">{statusBreakdown.pending}</p>
-            <p className="text-sm text-yellow-600">Pending</p>
+          <div className="text-center p-4 bg-accent-500/10 rounded-xl">
+            <p className="font-display text-3xl text-accent-600">{statusBreakdown.pending}</p>
+            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-600">
+              Pending
+            </p>
           </div>
 
-          <div className="text-center p-4 bg-blue-50 rounded-lg">
-            <p className="text-2xl font-bold text-blue-700">{statusBreakdown.viewed}</p>
-            <p className="text-sm text-blue-600">Viewed</p>
+          <div className="text-center p-4 bg-secondary-100 rounded-xl">
+            <p className="font-display text-3xl text-secondary-800">{statusBreakdown.viewed}</p>
+            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-600">
+              Viewed
+            </p>
           </div>
 
-          <div className="text-center p-4 bg-green-50 rounded-lg">
-            <p className="text-2xl font-bold text-green-700">{statusBreakdown.accepted}</p>
-            <p className="text-sm text-green-600">Accepted</p>
+          <div className="text-center p-4 bg-emerald-50 rounded-xl">
+            <p className="font-display text-3xl text-emerald-700">{statusBreakdown.accepted}</p>
+            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-600">
+              Accepted
+            </p>
           </div>
 
-          <div className="text-center p-4 bg-red-50 rounded-lg">
-            <p className="text-2xl font-bold text-red-700">{statusBreakdown.rejected}</p>
-            <p className="text-sm text-red-600">Rejected</p>
+          <div className="text-center p-4 bg-primary-50 rounded-xl">
+            <p className="font-display text-3xl text-primary-700">{statusBreakdown.rejected}</p>
+            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-600">
+              Rejected
+            </p>
           </div>
         </div>
       </div>
 
       {/* Job Details */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Job Details</h2>
+      <div className={METRIC_CARD}>
+        <h2 className="font-display text-2xl text-secondary-900 mb-4">Job Details</h2>
 
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
-            <p className="text-gray-500">Job Type</p>
-            <p className="font-medium text-gray-900 capitalize">{job.job_type}</p>
+            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-500">
+              Job Type
+            </p>
+            <p className="font-medium text-secondary-900 capitalize">{job.job_type}</p>
           </div>
 
           <div>
-            <p className="text-gray-500">Salary Range</p>
-            <p className="font-medium text-gray-900">
+            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-500">
+              Salary Range
+            </p>
+            <p className="font-medium text-secondary-900">
               {job.salary_min && job.salary_max
                 ? `$${job.salary_min.toLocaleString()} - $${job.salary_max.toLocaleString()} ${job.salary_currency}`
                 : 'Not specified'}
@@ -207,13 +197,17 @@ export default function JobAnalytics() {
           </div>
 
           <div>
-            <p className="text-gray-500">Posted</p>
-            <p className="font-medium text-gray-900">{formatPostedDate(job.created_at)}</p>
+            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-500">
+              Posted
+            </p>
+            <p className="font-medium text-secondary-900">{formatPostedDate(job.created_at)}</p>
           </div>
 
           <div>
-            <p className="text-gray-500">Deadline</p>
-            <p className="font-medium text-gray-900">
+            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-500">
+              Deadline
+            </p>
+            <p className="font-medium text-secondary-900">
               {job.application_deadline ? formatPostedDate(job.application_deadline) : 'None'}
             </p>
           </div>

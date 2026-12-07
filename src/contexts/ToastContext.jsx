@@ -35,12 +35,12 @@ export function ToastProvider({ children }) {
             key={t.id}
             data-toast
             onClick={() => removeToast(t.id)}
-            className={`pointer-events-auto px-4 py-3 rounded-lg shadow-lg text-sm font-medium cursor-pointer transition-all animate-slide-up ${
+            className={`pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-sm font-medium cursor-pointer transition-all animate-slide-up ${
               t.type === 'error'
-                ? 'bg-red-600 text-white'
+                ? 'bg-primary-600 text-white border-primary-700'
                 : t.type === 'success'
-                  ? 'bg-green-600 text-white'
-                  : 'bg-secondary-800 text-white'
+                  ? 'bg-secondary-900 text-secondary-50 border-secondary-700'
+                  : 'bg-secondary-800 text-secondary-50 border-secondary-600'
             }`}
           >
             {t.message}

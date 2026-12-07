@@ -18,12 +18,12 @@ export default class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-secondary-50 p-4">
-          <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-secondary-100 p-8 text-center">
-            <div className="bg-red-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-              <span className="text-3xl">!</span>
+          <div className="max-w-md w-full bg-white rounded-2xl border border-secondary-200 p-8 text-center">
+            <div className="bg-primary-50 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+              <span className="font-display text-3xl text-primary-700">!</span>
             </div>
-            <h1 className="text-2xl text-secondary-900 mb-2">Something went wrong</h1>
-            <p className="text-secondary-500 mb-4">
+            <h1 className="text-3xl text-secondary-900 mb-2">Something went wrong</h1>
+            <p className="text-secondary-600 mb-4">
               {this.state.error?.message || 'An unexpected error occurred'}
             </p>
             <button
@@ -31,7 +31,7 @@ export default class ErrorBoundary extends Component {
                 this.setState({ hasError: false, error: null })
                 window.location.href = '/'
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
             >
               Go Home
             </button>
