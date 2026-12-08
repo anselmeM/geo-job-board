@@ -70,7 +70,7 @@ export default function EmployerDashboard() {
           <div className="bg-secondary-100 rounded-full p-4 w-fit mx-auto mb-4">
             <Plus className="h-8 w-8 text-secondary-400" />
           </div>
-          <h3 className="text-lg font-medium text-secondary-900">No jobs posted yet</h3>
+          <h2 className="text-lg font-medium text-secondary-900">No jobs posted yet</h2>
           <p className="text-secondary-600 mt-1 mb-4">Start by posting your first job listing</p>
           <button
             onClick={() => navigate('/jobs/new')}
@@ -90,7 +90,7 @@ export default function EmployerDashboard() {
               <div className="flex justify-between items-start gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="text-lg font-semibold text-secondary-900">{job.title}</h3>
+                    <h2 className="text-lg font-semibold text-secondary-900">{job.title}</h2>
                     <span
                       className={`px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide rounded-full ring-1 ring-inset ${
                         job.is_active

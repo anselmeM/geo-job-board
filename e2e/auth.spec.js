@@ -12,7 +12,7 @@ test.describe('Authentication', () => {
 
       await expect(page.getByRole('heading', { name: /sign in/i })).toBeVisible()
       await expect(page.getByLabel(/email/i)).toBeVisible()
-      await expect(page.getByLabel(/password/i)).toBeVisible()
+      await expect(page.getByLabel(/^password$/i)).toBeVisible()
       await expect(page.getByRole('button', { name: /sign in|log in/i })).toBeVisible()
     })
 
@@ -27,14 +27,14 @@ test.describe('Authentication', () => {
     test('password field is type=password by default', async ({ page }) => {
       await page.goto('/login')
 
-      const passwordInput = page.getByLabel(/password/i)
+      const passwordInput = page.getByLabel(/^password$/i)
       await expect(passwordInput).toHaveAttribute('type', 'password')
     })
 
     test('show/hide password toggle works', async ({ page }) => {
       await page.goto('/login')
 
-      const passwordInput = page.getByLabel(/password/i)
+      const passwordInput = page.getByLabel(/^password$/i)
       const toggleBtn = passwordInput.locator('..').locator('button')
 
       await expect(passwordInput).toHaveAttribute('type', 'password')
@@ -71,7 +71,7 @@ test.describe('Authentication', () => {
 
       await page.goto('/login')
       await page.getByLabel(/email/i).fill('test@test.com')
-      await page.getByLabel(/password/i).fill('password123')
+      await page.getByLabel(/^password$/i).fill('password123')
       await page.getByRole('button', { name: /sign in|log in/i }).click()
 
       await expect(page).toHaveURL(/\/dashboard/, { timeout: 10_000 })

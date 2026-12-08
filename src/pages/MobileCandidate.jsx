@@ -320,7 +320,7 @@ export default function MobileCandidatePage() {
                   >
                     <div className="flex justify-between items-start">
                       <div>
-                        <h4 className="text-secondary-50 font-medium">{job.title}</h4>
+                        <h3 className="text-secondary-50 font-medium">{job.title}</h3>
                         <p className="text-secondary-400 text-sm">{job.company_name}</p>
                       </div>
                       <ChevronRight className="w-5 h-5 text-secondary-400" />

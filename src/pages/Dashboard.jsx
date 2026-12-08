@@ -14,10 +14,10 @@ function ActionCard({ index, icon: Icon, title, body, onClick }) {
         </div>
         <span className="font-mono text-[11px] text-secondary-400">{index}</span>
       </div>
-      <h3 className="mt-4 flex items-center gap-2 text-lg font-semibold text-secondary-900 group-hover:text-primary-700 transition-colors">
+      <h2 className="mt-4 flex items-center gap-2 text-lg font-semibold text-secondary-900 group-hover:text-primary-700 transition-colors">
         {title}
         <ArrowUpRight className="h-4 w-4 text-secondary-400 group-hover:text-primary-600 transition-colors" />
-      </h3>
+      </h2>
       <p className="mt-2 text-secondary-600">{body}</p>
     </button>
   )
@@ -85,7 +85,7 @@ export default function Dashboard() {
 
         {!isEmployer && !isCandidate && (
           <div className="bg-white rounded-2xl border border-secondary-200 p-6 sm:col-span-2 lg:col-span-3">
-            <h3 className="text-lg font-semibold text-secondary-900">Complete Your Profile</h3>
+            <h2 className="text-lg font-semibold text-secondary-900">Complete Your Profile</h2>
             <p className="mt-2 text-secondary-600">
               Your account is set up. Start exploring jobs or post a position.
             </p>

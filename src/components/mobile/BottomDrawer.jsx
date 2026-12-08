@@ -48,7 +48,7 @@ export function BottomDrawer({ isOpen, children, title, bottomOffset = 0 }) {
       </div>
 
       <div className="flex items-center justify-between px-4 pb-2">
-        <h3 className="font-display text-xl text-secondary-50">{title}</h3>
+        <h2 className="font-display text-xl text-secondary-50">{title}</h2>
         <span className="text-secondary-400 font-mono text-[11px] uppercase">{state}</span>
       </div>
 
