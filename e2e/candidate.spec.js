@@ -13,6 +13,13 @@ test.describe('Candidate Flows', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     })
 
+    test('switching to My applications tab shows its empty state', async ({ page }) => {
+      await page.goto('/saved')
+
+      await page.getByRole('button', { name: /my applications/i }).click()
+      await expect(page.getByText(/no applications yet/i)).toBeVisible()
+    })
+
     test('navbar shows candidate-specific links', async ({ page }) => {
       await page.goto('/saved')
 
