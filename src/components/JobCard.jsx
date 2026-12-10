@@ -67,11 +67,11 @@ const JobCard = memo(function JobCard({ job, selected = false, onSelect }) {
     </>
   )
 
-  const className = `group block w-full rounded-xl border p-4 text-left transition-all ${
-    selected
-      ? 'border-primary-600 bg-primary-50 ring-1 ring-primary-600'
-      : 'border-secondary-200 bg-white hover:border-secondary-300 hover:shadow-sm'
-  }`
+  const className = onSelect
+    ? `group block w-full border-b border-secondary-200 px-4 py-4 text-left transition-colors last:border-b-0 ${
+        selected ? 'bg-primary-100' : 'hover:bg-secondary-100'
+      }`
+    : 'group block w-full rounded-xl border border-secondary-200 bg-white p-4 text-left transition-all hover:border-secondary-300 hover:shadow-sm'
 
   // Selection mode (job search master-detail): a toggle button that previews
   // the job in the side panel instead of navigating. Default mode (saved

@@ -110,7 +110,7 @@ export default function JobSearch() {
   function handleSelectJob(job) {
     setSelectedJobId(job.id)
     if (showMap) setShowMap(false)
-    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1023px)').matches) {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches) {
       panelRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
     }
   }
@@ -215,10 +215,10 @@ export default function JobSearch() {
       </header>
 
       {/* Search Header */}
-      <div className="bg-white rounded-xl border border-secondary-200 p-3 sm:p-4 mb-6">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="mb-3 rounded-2xl border border-secondary-200 bg-secondary-100 p-1.5 sm:rounded-full">
+        <div className="flex flex-col sm:flex-row sm:items-center">
           {/* Keyword Search */}
-          <div className="flex-1 relative min-w-0">
+          <div className="relative min-w-0 flex-1 border-b border-secondary-300 sm:border-b-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-secondary-400" />
             <input
               type="text"
@@ -226,12 +226,14 @@ export default function JobSearch() {
               aria-label="Search jobs by title or description"
               value={filters.search}
               onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-              className="w-full pl-10 pr-4 py-2.5 border border-secondary-200 rounded-lg focus:ring-primary-500 focus:border-primary-500"
+              className="w-full border-0 bg-transparent py-2.5 pl-10 pr-4 focus:outline-none focus:ring-0"
             />
           </div>
 
+          <span aria-hidden="true" className="hidden h-6 w-px shrink-0 bg-secondary-300 sm:block" />
+
           {/* Location Search */}
-          <div className="relative flex-1 min-w-0">
+          <div className="relative min-w-0 flex-1">
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-secondary-400" />
             <input
               type="text"
@@ -242,14 +244,14 @@ export default function JobSearch() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleLocationSearch()
               }}
-              className="w-full pl-10 pr-12 py-2.5 border border-secondary-200 rounded-lg focus:ring-primary-500 focus:border-primary-500"
+              className="w-full border-0 bg-transparent py-2.5 pl-10 pr-12 focus:outline-none focus:ring-0"
             />
             <button
               type="button"
               onClick={handleLocationSearch}
-              disabled={locationLoading || !filters.location.trim()}
+              disabled={locationLoading}
               aria-label="Search by location"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md bg-primary-600 p-1.5 text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
+              className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-primary-600 text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
             >
               {locationLoading ? (
                 <Loader className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -258,46 +260,50 @@ export default function JobSearch() {
               )}
             </button>
           </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border transition-colors ${
-                showFilters
-                  ? 'bg-primary-50 border-primary-300 text-primary-700'
-                  : 'border-secondary-300 text-secondary-600 hover:bg-secondary-50'
-              }`}
-            >
-              <Filter className="h-5 w-5" />
-              Filters
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowMap(!showMap)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border transition-colors ${
-                showMap
-                  ? 'bg-primary-50 border-primary-300 text-primary-700'
-                  : 'border-secondary-300 text-secondary-600 hover:bg-secondary-50'
-              }`}
-            >
-              {showMap ? 'Hide Map' : 'Show Map'}
-            </button>
-            {isCandidate && user && (
-              <button
-                type="button"
-                onClick={handleSaveSearch}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-secondary-300 text-secondary-600 hover:bg-secondary-50 transition-colors"
-              >
-                <Save className="h-5 w-5" />
-                Save Search
-              </button>
-            )}
-          </div>
         </div>
+      </div>
 
-        {/* Filters Panel */}
-        {showFilters && (
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setShowFilters(!showFilters)}
+          className={`flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
+            showFilters
+              ? 'border-primary-300 bg-primary-50 text-primary-700'
+              : 'border-secondary-300 bg-white text-secondary-600 hover:bg-secondary-50'
+          }`}
+        >
+          <Filter className="h-4 w-4" />
+          Filters
+        </button>
+        {isCandidate && user && (
+          <button
+            type="button"
+            onClick={handleSaveSearch}
+            className="flex items-center gap-2 rounded-lg border border-secondary-300 bg-white px-3.5 py-2 text-sm font-medium text-secondary-600 transition-colors hover:bg-secondary-50"
+          >
+            <Save className="h-4 w-4" />
+            Save Search
+          </button>
+        )}
+        <div className="ml-auto">
+          <button
+            type="button"
+            onClick={() => setShowMap(!showMap)}
+            className={`flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
+              showMap
+                ? 'border-primary-300 bg-primary-50 text-primary-700'
+                : 'border-secondary-300 bg-white text-secondary-600 hover:bg-secondary-50'
+            }`}
+          >
+            {showMap ? 'Hide Map' : 'Show Map'}
+          </button>
+        </div>
+      </div>
+
+      {/* Filters Panel */}
+      {showFilters && (
+        <div className="mb-6 rounded-xl border border-secondary-200 bg-white p-4">
           <JobFiltersPanel
             filters={filters}
             setFilters={setFilters}
@@ -305,8 +311,8 @@ export default function JobSearch() {
             onLocationSearch={handleLocationSearch}
             onClearLocation={clearLocation}
           />
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Saved Searches */}
       <SavedSearchList
@@ -317,7 +323,7 @@ export default function JobSearch() {
 
       {/* Mobile view toggle */}
       {allJobs.length > 0 && (
-        <div className="flex lg:hidden w-full mb-4 rounded-lg border border-secondary-200 overflow-hidden">
+        <div className="flex md:hidden w-full mb-4 rounded-lg border border-secondary-200 overflow-hidden">
           <button
             type="button"
             onClick={() => setMobileView('list')}
@@ -345,7 +351,7 @@ export default function JobSearch() {
         </div>
       )}
 
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start">
+      <div className="flex flex-col gap-6 md:grid md:grid-cols-[380px_minmax(0,1fr)] md:items-start">
         {/* Detail / map panel. Rendered first in the DOM so heading order
             stays h1 -> h2 -> h3; visually it sits second on desktop and
             below the list on mobile via order utilities. */}
@@ -353,12 +359,12 @@ export default function JobSearch() {
           <aside
             ref={panelRef}
             aria-label="Job details"
-            className={`order-2 lg:order-2 scroll-mt-24 ${
-              showMap ? (mobileView === 'map' ? 'block' : 'hidden lg:block') : 'block'
+            className={`order-2 md:order-2 scroll-mt-24 ${
+              showMap ? (mobileView === 'map' ? 'block' : 'hidden md:block') : 'block'
             }`}
           >
             <h2 className="sr-only">Job details</h2>
-            <div className="lg:sticky lg:top-24">
+            <div className="md:sticky md:top-24">
               {showMap ? (
                 <div className="overflow-hidden rounded-xl border border-secondary-200">
                   <Suspense
@@ -369,10 +375,18 @@ export default function JobSearch() {
                 </div>
               ) : selectedJob ? (
                 <div className="scroll-mt-24 rounded-xl border border-secondary-200 bg-white p-6">
-                  <p className="text-sm font-medium text-secondary-500">
-                    {selectedJob.company_name}
-                  </p>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-secondary-900">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-secondary-100 text-sm font-bold text-secondary-700"
+                    >
+                      {selectedJob.company_name?.charAt(0) || '?'}
+                    </span>
+                    <p className="text-sm font-medium text-secondary-500">
+                      {selectedJob.company_name}
+                    </p>
+                  </div>
+                  <p className="mt-3 text-2xl font-bold tracking-tight text-secondary-900">
                     {selectedJob.title}
                   </p>
 
@@ -427,19 +441,19 @@ export default function JobSearch() {
                     </p>
                   )}
 
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row md:flex-col xl:flex-row">
                     <Link
                       to={`/jobs/${selectedJob.id}`}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-primary-700"
+                      className="inline-flex flex-1 items-center justify-center rounded-lg bg-secondary-900 px-5 py-3 font-semibold text-white transition-colors hover:bg-secondary-800"
                     >
-                      View job details
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      Apply now
                     </Link>
                     <Link
                       to={`/jobs/${selectedJob.id}`}
-                      className="inline-flex flex-1 items-center justify-center rounded-lg border border-secondary-300 px-5 py-3 font-semibold text-secondary-800 transition-colors hover:bg-secondary-50"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-secondary-300 px-5 py-3 font-semibold text-secondary-800 transition-colors hover:bg-secondary-50"
                     >
-                      Apply now
+                      View job details
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -462,8 +476,8 @@ export default function JobSearch() {
 
         {/* Job List */}
         <div
-          className={`order-1 lg:order-1 min-w-0 ${allJobs.length === 0 ? 'lg:col-span-2' : ''} ${
-            showMap && mobileView === 'map' ? 'hidden lg:block' : ''
+          className={`order-1 md:order-1 min-w-0 ${allJobs.length === 0 ? 'md:col-span-2' : ''} ${
+            showMap && mobileView === 'map' ? 'hidden md:block' : ''
           }`}
         >
           {isLoading && page === 1 ? (
@@ -475,18 +489,20 @@ export default function JobSearch() {
               <p className="text-secondary-500 mt-1">Try adjusting your filters or search terms</p>
             </div>
           ) : (
-            <div className="space-y-3">
-              <p className="text-sm font-medium text-secondary-600">
+            <div>
+              <p className="mb-3 text-sm font-medium text-secondary-600">
                 {total} job{total !== 1 ? 's' : ''} found
               </p>
-              {allJobs.map((job) => (
-                <JobCard
-                  key={job.id}
-                  job={job}
-                  selected={job.id === selectedJobId}
-                  onSelect={handleSelectJob}
-                />
-              ))}
+              <div className="overflow-hidden rounded-xl border border-secondary-200 bg-white">
+                {allJobs.map((job) => (
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    selected={job.id === selectedJobId}
+                    onSelect={handleSelectJob}
+                  />
+                ))}
+              </div>
 
               {/* Load More */}
               {hasMore && (
