@@ -41,11 +41,15 @@ test.describe('Job Search', () => {
     }
   })
 
-  test('clicking a job card navigates to job detail', async ({ page }) => {
+  test('clicking a job card previews details and navigates to job detail', async ({ page }) => {
     await page.goto('/jobs')
 
     await page.getByText('Frontend Developer').waitFor()
     await page.getByText('Frontend Developer').click()
+
+    // Selecting a card opens the detail preview panel
+    await expect(page.getByRole('link', { name: /view job details/i })).toBeVisible()
+    await page.getByRole('link', { name: /view job details/i }).click()
 
     // Should navigate to /jobs/:id
     await expect(page).toHaveURL(/\/jobs\/job-001/)

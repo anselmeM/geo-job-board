@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import {
@@ -25,6 +25,20 @@ export default function Navbar() {
   const { toast } = useToast()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [dark, setDark] = useDarkMode()
+  const { pathname } = useLocation()
+
+  function navLinkClass(to, activePaths = [to]) {
+    const active = activePaths.some(
+      (p) =>
+        pathname === p ||
+        (p === '/jobs' && pathname.startsWith('/jobs/') && !pathname.startsWith('/jobs/new')),
+    )
+    return `flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+      active
+        ? 'font-semibold text-primary-700 underline decoration-primary-600 decoration-2 underline-offset-[6px]'
+        : 'font-medium text-secondary-700 hover:text-secondary-900'
+    }`
+  }
 
   async function handleSignOut() {
     try {
@@ -47,7 +61,7 @@ export default function Navbar() {
               <Link
                 to="/jobs"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
+                className={navLinkClass('/jobs')}
               >
                 <Search className="h-5 w-5" />
                 <span>Find Jobs</span>
@@ -55,7 +69,7 @@ export default function Navbar() {
               <Link
                 to="/saved"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
+                className={navLinkClass('/saved')}
               >
                 <Heart className="h-5 w-5" />
                 <span>Saved</span>
@@ -68,7 +82,11 @@ export default function Navbar() {
               <Link
                 to="/dashboard"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
+                className={navLinkClass('/dashboard', [
+                  '/dashboard',
+                  '/employer/jobs',
+                  '/jobs/new',
+                ])}
               >
                 <Briefcase className="h-5 w-5" />
                 <span>My Jobs</span>
@@ -76,7 +94,7 @@ export default function Navbar() {
               <Link
                 to="/company"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
+                className={navLinkClass('/company')}
               >
                 <Building2 className="h-5 w-5" />
                 <span>Company</span>
@@ -88,7 +106,7 @@ export default function Navbar() {
             <Link
               to="/dashboard"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
+              className={navLinkClass('/dashboard')}
             >
               <User className="h-5 w-5" />
               <span>Dashboard</span>
@@ -120,11 +138,7 @@ export default function Navbar() {
         </>
       ) : (
         <>
-          <Link
-            to="/jobs"
-            onClick={() => setMobileOpen(false)}
-            className="text-secondary-700 hover:text-secondary-900 px-3 py-2 font-medium transition-colors"
-          >
+          <Link to="/jobs" onClick={() => setMobileOpen(false)} className={navLinkClass('/jobs')}>
             Jobs
           </Link>
           <Link

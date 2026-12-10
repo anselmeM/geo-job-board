@@ -66,7 +66,10 @@ describe('JobSearch accessibility', () => {
     )
 
     // Open the filters panel so every label/control is in the DOM.
-    fireEvent.click(container.querySelector('button[class*="px-4 py-3"]'))
+    const filtersButton = [...container.querySelectorAll('button')].find((b) =>
+      b.textContent.includes('Filters'),
+    )
+    fireEvent.click(filtersButton)
     await waitFor(() => {
       expect(container.querySelector('#filter-job-type')).toBeInTheDocument()
     })
