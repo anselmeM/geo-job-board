@@ -16,6 +16,8 @@ import EmployerDashboard from './EmployerDashboard'
 import JobAnalytics from './JobAnalytics'
 import Profile from './Profile'
 import CompanyProfile from './CompanyProfile'
+import PrivacyPolicy from './PrivacyPolicy'
+import TermsOfService from './TermsOfService'
 
 expect.extend(toHaveNoViolations)
 
@@ -223,5 +225,15 @@ describe('Accessibility of remaining pages', () => {
   it('Company profile has no a11y violations', async () => {
     employerAuth()
     await expectNoViolations(<CompanyProfile />)
+  })
+
+  it('Privacy policy has no a11y violations', async () => {
+    candidateAuth()
+    await expectNoViolations(<PrivacyPolicy />)
+  })
+
+  it('Terms of service has no a11y violations', async () => {
+    candidateAuth()
+    await expectNoViolations(<TermsOfService />)
   })
 })

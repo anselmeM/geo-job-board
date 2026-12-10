@@ -9,7 +9,7 @@ import { setupAuthenticatedPage, mockSupabaseAPI } from './fixtures.js'
  * tighten script-src without silently breaking JSON-LD, Leaflet, fonts, etc.
  */
 
-const PUBLIC_ROUTES = ['/', '/login', '/register']
+const PUBLIC_ROUTES = ['/', '/login', '/register', '/privacy', '/terms']
 
 async function collectViolations(page) {
   const violations = []

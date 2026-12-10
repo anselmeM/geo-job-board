@@ -35,6 +35,8 @@ const FOOTER_COLUMNS = [
       { label: 'Browse jobs', to: '/jobs' },
       { label: 'Create account', to: '/register' },
       { label: 'Sign in', to: '/login' },
+      { label: 'Privacy Policy', to: '/privacy' },
+      { label: 'Terms of Service', to: '/terms' },
     ],
   },
   {
