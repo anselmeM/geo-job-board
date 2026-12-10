@@ -61,6 +61,45 @@ Master tracker for all planned improvements. Check off items as they're complete
 | 45  | Add dark mode support                         | UI           | 🟢       | ✅     |
 | 46  | Add print styles for job detail               | UI           | 🟢       | ✅     |
 | 47  | Make footer copyright year dynamic            | UI           | 🟢       | ✅     |
+| 48  | Configure custom SMTP for Supabase Auth       | DevOps       | 🔴       | ⬜     |
+| 49  | Set Auth Site/Redirect URLs for production    | DevOps       | 🔴       | ⬜     |
+| 50  | Enable leaked-password protection             | Security     | 🟡       | ⬜     |
+| 51  | Deploy to production host with domain + env   | DevOps       | 🔴       | ⬜     |
+| 52  | Replace demo seed content with real listings  | Data         | 🔴       | ⬜     |
+| 53  | Legal review of Privacy Policy / Terms        | Security     | 🟡       | ⬜     |
+| 54  | Mobile apply flow in /mobile job detail       | UX           | 🟡       | ⬜     |
+| 55  | Mobile chat backend (messages + RLS + UI)     | Data         | 🟡       | ⬜     |
+| 56  | Real mobile resume upload (replace fake flow) | UX           | 🟡       | ⬜     |
+| 57  | Email notifications (application + status)    | Data         | 🟡       | ⬜     |
+| 58  | In-app password change for signed-in users    | UX           | 🟡       | ⬜     |
+| 59  | Self-serve account deletion                   | Data         | 🟡       | ⬜     |
+| 60  | Candidate resume preview from dashboard       | UX           | 🟢       | ⬜     |
+| 61  | Application timeline view for candidates      | UX           | 🟢       | ⬜     |
+| 62  | Quick-save bookmark on job search rows        | UX           | 🟢       | ⬜     |
+| 63  | Job alerts from saved searches                | Data         | 🟢       | ⬜     |
+| 64  | Error monitoring and product analytics        | DevOps       | 🟡       | ⬜     |
+| 65  | Companies directory from live companies data  | UX           | 🟢       | ⬜     |
+| 66  | Salary insights from live job salary ranges   | Data         | 🟢       | ⬜     |
+| 67  | Community boards feature                      | UX           | 🟢       | ⬜     |
+
+---
+
+## Completed Since Roadmap Creation (Dec 2026)
+
+- Clean white/green design system replaces the editorial theme; Glassdoor-pattern
+  landing, two-pane job search (list + map/detail preview), two-pane employer
+  My Jobs, and two-pane candidate Saved/Applications dashboard
+- Auth gating: app pages require sign-in (landing, login, register, password
+  reset, and legal pages stay public), with return-to after login/register
+- Privacy Policy and Terms of Service pages, linked from footer and Register
+- Employer resume access: RLS/storage/profile policies scoped to actual
+  applications, plus an Applications section (resume signed URLs, status
+  management) on Job Analytics
+- Supabase paused project restored via MCP; schema repairs applied and mirrored
+  in repo SQL (PostGIS in extensions schema, storage owner policies,
+  search_path hardening, FK indexes, timeline trigger SECURITY DEFINER fix)
+- Live end-to-end apply verification (candidate apply, duplicate blocked,
+  employer status update writes timeline row)
 
 ---
 
@@ -81,3 +120,9 @@ Items: #4, #14, #15, #18, #19, #22, #23, #24, #32, #33, #34
 ### Phase 4 — Polish & DX (🟢)
 
 Items: #5, #8, #11, #16, #17, #20, #21, #25, #26, #28, #29, #30, #31, #35, #36, #37, #44, #45, #46, #47
+
+### Phase 5 — Launch Blockers & Product Gaps
+
+Launch first: Items #48, #49, #51, #52 (SMTP, redirect URLs, deploy, real content),
+then #50 and #53 (leaked-password protection, legal review), then product gaps
+#54–#64, then optional features #65–#67. Note #57 and #63 depend on #48 (SMTP).
