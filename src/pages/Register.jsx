@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Briefcase, Eye, EyeOff, UserPlus, Users } from 'lucide-react'
 
@@ -14,6 +14,7 @@ export default function Register() {
 
   const { signUp } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -31,7 +32,7 @@ export default function Register() {
 
     try {
       await signUp(email, password, role)
-      navigate('/dashboard')
+      navigate(location.state?.from?.pathname || '/dashboard', { replace: true })
     } catch (error) {
       setError(error.message || 'Failed to create account')
     } finally {

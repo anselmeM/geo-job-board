@@ -9,7 +9,7 @@ import { setupAuthenticatedPage, mockSupabaseAPI } from './fixtures.js'
  * tighten script-src without silently breaking JSON-LD, Leaflet, fonts, etc.
  */
 
-const PUBLIC_ROUTES = ['/', '/jobs', '/jobs/job-001', '/login', '/register']
+const PUBLIC_ROUTES = ['/', '/login', '/register']
 
 async function collectViolations(page) {
   const violations = []
@@ -48,7 +48,7 @@ test.describe('Content Security Policy', () => {
   })
 
   test('job detail renders JSON-LD structured data under strict script-src', async ({ page }) => {
-    await mockSupabaseAPI(page)
+    await setupAuthenticatedPage(page, 'candidate')
 
     const violations = await collectViolations(page)
     await page.goto('/jobs/job-001')
@@ -68,7 +68,7 @@ test.describe('Content Security Policy', () => {
   test('authenticated routes load without CSP violations', async ({ page }) => {
     await setupAuthenticatedPage(page, 'candidate')
 
-    for (const route of ['/dashboard', '/saved', '/profile']) {
+    for (const route of ['/dashboard', '/saved', '/profile', '/jobs', '/jobs/job-001']) {
       const violations = await collectViolations(page)
       await page.goto(route)
       await page.waitForLoadState('networkidle')

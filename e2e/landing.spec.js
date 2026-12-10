@@ -40,11 +40,11 @@ test.describe('Landing Page', () => {
     await expect(page).toHaveURL(/\/register/)
   })
 
-  test('Browse Jobs link navigates to /jobs', async ({ page }) => {
+  test('Browse Jobs link prompts sign-in when unauthenticated', async ({ page }) => {
     await page.goto('/')
 
     await page.getByRole('link', { name: /browse jobs/i }).click()
-    await expect(page).toHaveURL(/\/jobs/)
+    await expect(page).toHaveURL(/\/login/)
   })
 
   test('navbar shows Sign In and Get Started when unauthenticated', async ({ page }) => {

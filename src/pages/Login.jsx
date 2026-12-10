@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Eye, EyeOff, LogIn } from 'lucide-react'
 
@@ -12,6 +12,7 @@ export default function Login() {
 
   const { signIn } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -20,7 +21,7 @@ export default function Login() {
 
     try {
       await signIn(email, password)
-      navigate('/dashboard')
+      navigate(location.state?.from?.pathname || '/dashboard', { replace: true })
     } catch (error) {
       setError(error.message || 'Failed to sign in')
     } finally {
@@ -35,7 +36,11 @@ export default function Login() {
           <h2 className="font-display text-4xl text-secondary-900">Sign in to your account</h2>
           <p className="mt-2 text-secondary-600">
             Or{' '}
-            <Link to="/register" className="font-medium text-primary-600 hover:text-primary-500">
+            <Link
+              to="/register"
+              state={location.state}
+              className="font-medium text-primary-600 hover:text-primary-500"
+            >
               create a new account
             </Link>
           </p>

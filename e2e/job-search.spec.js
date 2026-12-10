@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test'
-import { mockSupabaseAPI, MOCK_JOBS } from './fixtures.js'
+import { setupAuthenticatedPage } from './fixtures.js'
 
 test.describe('Job Search', () => {
   test.beforeEach(async ({ page }) => {
-    await mockSupabaseAPI(page)
+    // Job browsing now requires sign-in; run as a signed-in candidate.
+    await setupAuthenticatedPage(page, 'candidate')
   })
 
   test('loads job listings from mock API', async ({ page }) => {

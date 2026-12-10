@@ -79,9 +79,13 @@ test.describe('Protected Routes', () => {
     await expect(page).toHaveURL(/\/login/, { timeout: 10_000 })
   })
 
-  test('public /jobs route accessible without auth', async ({ page }) => {
+  test('unauthenticated user redirected from /jobs to /login', async ({ page }) => {
     await page.goto('/jobs')
-    await expect(page).toHaveURL(/\/jobs/)
-    await expect(page.getByText('Frontend Developer')).toBeVisible()
+    await expect(page).toHaveURL(/\/login/, { timeout: 10_000 })
+  })
+
+  test('unauthenticated user redirected from /jobs/:id to /login', async ({ page }) => {
+    await page.goto('/jobs/job-001')
+    await expect(page).toHaveURL(/\/login/, { timeout: 10_000 })
   })
 })

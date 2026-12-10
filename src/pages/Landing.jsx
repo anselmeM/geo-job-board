@@ -96,7 +96,7 @@ export default function Landing() {
               to="/jobs"
               className="mt-5 inline-block font-medium text-primary-700 hover:underline"
             >
-              Continue without an account
+              Sign in to search jobs
             </Link>
           </div>
         </div>

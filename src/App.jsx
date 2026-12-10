@@ -54,10 +54,24 @@ function AppLayout() {
               <Route path="/register" element={<Register />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/jobs" element={<JobSearch />} />
-              <Route path="/jobs/:id" element={<JobDetail />} />
 
               {/* Protected routes - General */}
+              <Route
+                path="/jobs"
+                element={
+                  <ProtectedRoute>
+                    <JobSearch />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/jobs/:id"
+                element={
+                  <ProtectedRoute>
+                    <JobDetail />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/dashboard"
                 element={
