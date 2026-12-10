@@ -190,7 +190,7 @@ export default function JobAnalytics() {
       </div>
 
       {/* Applications */}
-      <div className={METRIC_CARD + ' mb-8'}>
+      <div id="applications" className={METRIC_CARD + ' mb-8 scroll-mt-24'}>
         <h2 className="font-display text-2xl text-secondary-900 mb-4">Applications</h2>
 
         {applicationsLoading ? (

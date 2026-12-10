@@ -22,8 +22,20 @@ test.describe('Employer Flows', () => {
     test('displays employer jobs from mock API', async ({ page }) => {
       await page.goto('/employer/jobs')
 
-      // Mock returns MOCK_JOBS for the jobs table
-      await expect(page.getByText('Frontend Developer')).toBeVisible({ timeout: 10_000 })
+      // Mock returns MOCK_JOBS for the jobs table (row heading, not the
+      // detail panel title which is plain text)
+      await expect(page.getByRole('heading', { name: 'Frontend Developer' })).toBeVisible({
+        timeout: 10_000,
+      })
+    })
+
+    test('selecting a job shows its preview and actions', async ({ page }) => {
+      await page.goto('/employer/jobs')
+
+      // First job is auto-selected into the detail panel
+      await expect(page.getByRole('link', { name: /view analytics for/i })).toBeVisible()
+      await page.getByRole('link', { name: /view analytics for/i }).click()
+      await expect(page).toHaveURL(/\/employer\/jobs\/job-001\/analytics/)
     })
 
     test('Post New Job navigates to /jobs/new', async ({ page }) => {
