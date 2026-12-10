@@ -192,6 +192,19 @@ export const jobService = {
     if (error) throw error
   },
 
+  // Applications for one of the employer's jobs, with candidate and resume info
+  async getJobApplications(jobId) {
+    const { data, error } = await supabase
+      .from('applications')
+      .select(
+        '*, profiles:candidate_id(full_name, email), resumes:resume_id(id, filename, storage_path)',
+      )
+      .eq('job_id', jobId)
+      .order('applied_at', { ascending: false })
+    if (error) throw error
+    return data
+  },
+
   // Update application status (for employers)
   async updateApplicationStatus(applicationId, status) {
     const { data, error } = await supabase

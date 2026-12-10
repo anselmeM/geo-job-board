@@ -19,6 +19,7 @@ The SQL files should be executed in this specific order:
 7. **migrations/nearby_jobs_rpc.sql** - Radius search RPC (run AFTER PostGIS)
 8. **migrations/storage-setup.sql** - Creates storage buckets for resumes and company logos
 9. **migrations/perf-indexes.sql** - Covering indexes for foreign keys flagged by the performance advisor
+10. **migrations/employer-resume-access.sql** - Lets an employer read resumes, resume files, and profiles for candidates who applied to their jobs
 
 ## File Analysis
 

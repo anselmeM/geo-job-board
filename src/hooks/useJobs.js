@@ -117,6 +117,14 @@ export function useToggleFavorite() {
   })
 }
 
+export function useJobApplications(jobId) {
+  return useQuery({
+    queryKey: ['employerApplications', jobId],
+    queryFn: () => jobService.getJobApplications(jobId),
+    enabled: !!jobId,
+  })
+}
+
 export function useUpdateApplicationStatus() {
   const queryClient = useQueryClient()
 
@@ -126,6 +134,7 @@ export function useUpdateApplicationStatus() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: appliedJobKeys.all })
       queryClient.invalidateQueries({ queryKey: ['employerApplications'] })
+      queryClient.invalidateQueries({ queryKey: ['analytics'] })
     },
   })
 }

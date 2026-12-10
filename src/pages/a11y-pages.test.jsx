@@ -64,6 +64,20 @@ vi.mock('../hooks/useJobs', () => ({
   useAppliedJobs: () => ({ data: [JOB] }),
   useEmployerJobs: () => ({ data: [JOB], isLoading: false }),
   useDeleteJob: () => ({ mutateAsync: vi.fn() }),
+  useJobApplications: () => ({
+    data: [
+      {
+        id: 'app-1',
+        status: 'pending',
+        applied_at: '2026-11-20T00:00:00Z',
+        cover_letter: 'I would love to join GeoCorp.',
+        profiles: { full_name: 'Jane Candidate', email: 'candidate@test.com' },
+        resumes: { id: 'res-1', filename: 'jane-resume.pdf', storage_path: 'u1/jane-resume.pdf' },
+      },
+    ],
+    isLoading: false,
+  }),
+  useUpdateApplicationStatus: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 
 vi.mock('../hooks/useResumes', () => ({

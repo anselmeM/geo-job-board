@@ -5,12 +5,16 @@ import {
   BarChart3,
   Calendar,
   Eye,
+  FileText,
   Loader2,
   MapPin,
   TrendingUp,
   Users,
 } from 'lucide-react'
 import { useJobAnalytics, useViewsTimeline } from '../hooks/useAnalytics'
+import { useJobApplications, useUpdateApplicationStatus } from '../hooks/useJobs'
+import { useToast } from '../contexts/ToastContext'
+import resumeService from '../services/resumeService'
 import { formatPostedDate } from '../utils/format'
 
 // Window shown in the views timeline (used by both the query and the label).
@@ -40,8 +44,30 @@ export default function JobAnalytics() {
   const { id } = useParams()
   const navigate = useNavigate()
 
+  const { toast } = useToast()
   const { data: analytics, isLoading, error } = useJobAnalytics(id)
   const { data: timeline = [] } = useViewsTimeline(id, VIEWS_TIMELINE_DAYS)
+  const { data: jobApplications = [], isLoading: applicationsLoading } = useJobApplications(id)
+  const updateStatusMutation = useUpdateApplicationStatus()
+
+  async function handleViewResume(application) {
+    if (!application.resumes?.storage_path) return
+    try {
+      const url = await resumeService.getSignedUrl(application.resumes.storage_path)
+      if (url) window.open(url, '_blank', 'noopener,noreferrer')
+    } catch {
+      toast.error('Could not open resume. Please try again.')
+    }
+  }
+
+  async function handleStatusChange(applicationId, status) {
+    try {
+      await updateStatusMutation.mutateAsync({ applicationId, status })
+      toast.success('Application updated')
+    } catch {
+      toast.error('Failed to update application. Please try again.')
+    }
+  }
 
   if (isLoading) {
     return (
@@ -171,6 +197,74 @@ export default function JobAnalytics() {
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Applications */}
+      <div className={METRIC_CARD + ' mb-8'}>
+        <h2 className="font-display text-2xl text-secondary-900 mb-4">Applications</h2>
+
+        {applicationsLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
+          </div>
+        ) : jobApplications.length === 0 ? (
+          <p className="text-secondary-500">No applications yet for this job.</p>
+        ) : (
+          <ul className="divide-y divide-secondary-100">
+            {jobApplications.map((application) => (
+              <li key={application.id} className="flex flex-wrap items-center gap-3 py-4">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-secondary-900">
+                    {application.profiles?.full_name || application.profiles?.email || 'Candidate'}
+                  </p>
+                  <p className="text-sm text-secondary-500">
+                    {application.profiles?.full_name && application.profiles?.email
+                      ? `${application.profiles.email} • `
+                      : ''}
+                    {application.applied_at
+                      ? `Applied ${formatPostedDate(application.applied_at)}`
+                      : ''}
+                  </p>
+                  {application.cover_letter && (
+                    <p className="mt-1 line-clamp-2 text-sm text-secondary-600">
+                      {application.cover_letter}
+                    </p>
+                  )}
+                </div>
+
+                {application.resumes && (
+                  <button
+                    type="button"
+                    onClick={() => handleViewResume(application)}
+                    className="flex items-center gap-1.5 rounded-lg border border-secondary-300 px-3 py-2 text-sm font-medium text-secondary-700 transition-colors hover:bg-secondary-50"
+                  >
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                    <span className="max-w-[180px] truncate">{application.resumes.filename}</span>
+                  </button>
+                )}
+
+                <div>
+                  <label htmlFor={`application-status-${application.id}`} className="sr-only">
+                    Status for{' '}
+                    {application.profiles?.full_name || application.profiles?.email || 'candidate'}
+                  </label>
+                  <select
+                    id={`application-status-${application.id}`}
+                    value={application.status}
+                    onChange={(e) => handleStatusChange(application.id, e.target.value)}
+                    disabled={updateStatusMutation.isPending}
+                    className="rounded-lg border border-secondary-300 bg-white px-2.5 py-2 text-sm text-secondary-800 focus:border-primary-500 focus:ring-primary-500"
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="viewed">Viewed</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Job Details */}

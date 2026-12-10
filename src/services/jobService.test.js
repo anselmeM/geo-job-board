@@ -163,6 +163,24 @@ describe('jobService', () => {
       spy.mockRestore()
     })
   })
+
+  describe('getJobApplications', () => {
+    it('fetches applications with candidate and resume embeds', async () => {
+      const rows = [{ id: 'app-1', status: 'pending' }]
+      mockSupabase.from.mockReturnValue(
+        chain(['select', 'eq', 'order'], { data: rows, error: null }),
+      )
+      await expect(jobService.getJobApplications('job-1')).resolves.toEqual(rows)
+      expect(mockSupabase.from).toHaveBeenCalledWith('applications')
+    })
+
+    it('throws when the query fails', async () => {
+      mockSupabase.from.mockReturnValue(
+        chain(['select', 'eq', 'order'], { data: null, error: new Error('fail') }),
+      )
+      await expect(jobService.getJobApplications('job-1')).rejects.toThrow('fail')
+    })
+  })
 })
 
 describe('geocodingService', () => {
