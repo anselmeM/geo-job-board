@@ -9,10 +9,7 @@ import {
   Map,
   List,
   MapPin,
-  Briefcase,
-  DollarSign,
-  Calendar,
-  Clock,
+  Check,
   ArrowRight,
   MousePointerClick,
 } from 'lucide-react'
@@ -205,6 +202,17 @@ export default function JobSearch() {
       ? 'On Site'
       : selectedJob.job_type
     : ''
+  const highlights = selectedJob
+    ? [
+        salary ? `Salary ${salary}` : null,
+        locationLabel || null,
+        typeLabel ? `${typeLabel} role` : null,
+        selectedJob.application_deadline
+          ? `Apply by ${formatPostedDate(selectedJob.application_deadline)}`
+          : null,
+        selectedJob.created_at ? `Posted ${formatPostedDate(selectedJob.created_at)}` : null,
+      ].filter(Boolean)
+    : []
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
@@ -215,7 +223,7 @@ export default function JobSearch() {
       </header>
 
       {/* Search Header */}
-      <div className="mb-3 rounded-2xl border border-secondary-200 bg-secondary-100 p-1.5 sm:rounded-full">
+      <div className="mx-auto mb-3 w-full max-w-2xl rounded-2xl bg-secondary-100 p-1.5 sm:rounded-full">
         <div className="flex flex-col sm:flex-row sm:items-center">
           {/* Keyword Search */}
           <div className="relative min-w-0 flex-1 border-b border-secondary-300 sm:border-b-0">
@@ -267,10 +275,10 @@ export default function JobSearch() {
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
-          className={`flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
+          className={`flex items-center gap-1.5 px-2 py-1.5 text-sm font-medium transition-colors ${
             showFilters
-              ? 'border-primary-300 bg-primary-50 text-primary-700'
-              : 'border-secondary-300 bg-white text-secondary-600 hover:bg-secondary-50'
+              ? 'text-primary-700 underline decoration-primary-600 decoration-2 underline-offset-[6px]'
+              : 'text-secondary-700 hover:text-secondary-900'
           }`}
         >
           <Filter className="h-4 w-4" />
@@ -280,7 +288,7 @@ export default function JobSearch() {
           <button
             type="button"
             onClick={handleSaveSearch}
-            className="flex items-center gap-2 rounded-lg border border-secondary-300 bg-white px-3.5 py-2 text-sm font-medium text-secondary-600 transition-colors hover:bg-secondary-50"
+            className="flex items-center gap-1.5 px-2 py-1.5 text-sm font-medium text-secondary-700 transition-colors hover:text-secondary-900"
           >
             <Save className="h-4 w-4" />
             Save Search
@@ -290,12 +298,13 @@ export default function JobSearch() {
           <button
             type="button"
             onClick={() => setShowMap(!showMap)}
-            className={`flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-2 py-1.5 text-sm font-medium transition-colors ${
               showMap
-                ? 'border-primary-300 bg-primary-50 text-primary-700'
-                : 'border-secondary-300 bg-white text-secondary-600 hover:bg-secondary-50'
+                ? 'text-primary-700 underline decoration-primary-600 decoration-2 underline-offset-[6px]'
+                : 'text-secondary-700 hover:text-secondary-900'
             }`}
           >
+            <Map className="h-4 w-4" aria-hidden="true" />
             {showMap ? 'Hide Map' : 'Show Map'}
           </button>
         </div>
@@ -351,7 +360,7 @@ export default function JobSearch() {
         </div>
       )}
 
-      <div className="flex flex-col gap-6 md:grid md:grid-cols-[380px_minmax(0,1fr)] md:items-start">
+      <div className="flex flex-col gap-6 md:grid md:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] md:items-start">
         {/* Detail / map panel. Rendered first in the DOM so heading order
             stays h1 -> h2 -> h3; visually it sits second on desktop and
             below the list on mobile via order utilities. */}
@@ -374,88 +383,77 @@ export default function JobSearch() {
                   </Suspense>
                 </div>
               ) : selectedJob ? (
-                <div className="scroll-mt-24 rounded-xl border border-secondary-200 bg-white p-6">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-secondary-100 text-sm font-bold text-secondary-700"
-                    >
-                      {selectedJob.company_name?.charAt(0) || '?'}
-                    </span>
-                    <p className="text-sm font-medium text-secondary-500">
-                      {selectedJob.company_name}
+                <div className="space-y-4">
+                  <div className="scroll-mt-24 rounded-xl border border-secondary-200 bg-white p-6 shadow-sm">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-secondary-200 bg-secondary-100 text-sm font-bold text-secondary-700"
+                      >
+                        {selectedJob.company_name?.charAt(0) || '?'}
+                      </span>
+                      <p className="text-sm font-medium text-secondary-500">
+                        {selectedJob.company_name}
+                      </p>
+                    </div>
+                    <p className="mt-3 text-2xl font-bold tracking-tight text-secondary-900">
+                      {selectedJob.title}
                     </p>
-                  </div>
-                  <p className="mt-3 text-2xl font-bold tracking-tight text-secondary-900">
-                    {selectedJob.title}
-                  </p>
 
-                  <div className="mt-5 space-y-3 text-sm text-secondary-600">
-                    {locationLabel && (
-                      <p className="flex items-center gap-2.5">
-                        <MapPin
-                          className="h-4 w-4 shrink-0 text-secondary-400"
-                          aria-hidden="true"
-                        />
-                        {locationLabel}
-                      </p>
-                    )}
-                    {typeLabel && (
-                      <p className="flex items-center gap-2.5">
-                        <Briefcase
-                          className="h-4 w-4 shrink-0 text-secondary-400"
-                          aria-hidden="true"
-                        />
-                        <span className="capitalize">{typeLabel}</span>
-                      </p>
-                    )}
-                    {salary && (
-                      <p className="flex items-center gap-2.5 font-medium text-secondary-800">
-                        <DollarSign
-                          className="h-4 w-4 shrink-0 text-secondary-400"
-                          aria-hidden="true"
-                        />
-                        {salary}
-                      </p>
-                    )}
-                    {selectedJob.application_deadline && (
-                      <p className="flex items-center gap-2.5">
-                        <Calendar
-                          className="h-4 w-4 shrink-0 text-secondary-400"
-                          aria-hidden="true"
-                        />
-                        Due {formatPostedDate(selectedJob.application_deadline)}
-                      </p>
-                    )}
-                    {selectedJob.created_at && (
-                      <p className="flex items-center gap-2.5">
-                        <Clock className="h-4 w-4 shrink-0 text-secondary-400" aria-hidden="true" />
-                        Posted {formatPostedDate(selectedJob.created_at)}
-                      </p>
-                    )}
-                  </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary-600">
+                      {locationLabel && <span>{locationLabel}</span>}
+                      {salary && (
+                        <>
+                          <span aria-hidden="true">•</span>
+                          <span className="font-medium text-secondary-800">{salary}</span>
+                        </>
+                      )}
+                      {typeLabel && (
+                        <>
+                          <span aria-hidden="true">•</span>
+                          <span className="capitalize">{typeLabel}</span>
+                        </>
+                      )}
+                    </div>
 
-                  {selectedJob.description && (
-                    <p className="mt-5 whitespace-pre-line leading-relaxed text-secondary-600 line-clamp-6">
-                      {selectedJob.description}
-                    </p>
+                    {selectedJob.description && (
+                      <p className="mt-5 whitespace-pre-line leading-relaxed text-secondary-600 line-clamp-6">
+                        {selectedJob.description}
+                      </p>
+                    )}
+
+                    <div className="mt-6 flex flex-col gap-3 min-[480px]:flex-row">
+                      <Link
+                        to={`/jobs/${selectedJob.id}`}
+                        className="inline-flex flex-1 items-center justify-center rounded-lg bg-secondary-900 px-5 py-3 font-semibold text-white transition-colors hover:bg-secondary-800"
+                      >
+                        Apply now
+                      </Link>
+                      <Link
+                        to={`/jobs/${selectedJob.id}`}
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-secondary-300 px-5 py-3 font-semibold text-secondary-800 transition-colors hover:bg-secondary-50"
+                      >
+                        View job details
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                  {highlights.length > 0 && (
+                    <div className="rounded-xl border border-secondary-200 bg-white p-6 shadow-sm">
+                      <p className="font-semibold text-secondary-900">Job highlights</p>
+                      <ul className="mt-3 grid gap-2 text-sm text-secondary-600 sm:grid-cols-2">
+                        {highlights.map((item) => (
+                          <li key={item} className="flex items-center gap-2">
+                            <Check
+                              className="h-4 w-4 shrink-0 text-primary-600"
+                              aria-hidden="true"
+                            />
+                            <span className="capitalize">{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
-
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row md:flex-col xl:flex-row">
-                    <Link
-                      to={`/jobs/${selectedJob.id}`}
-                      className="inline-flex flex-1 items-center justify-center rounded-lg bg-secondary-900 px-5 py-3 font-semibold text-white transition-colors hover:bg-secondary-800"
-                    >
-                      Apply now
-                    </Link>
-                    <Link
-                      to={`/jobs/${selectedJob.id}`}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-secondary-300 px-5 py-3 font-semibold text-secondary-800 transition-colors hover:bg-secondary-50"
-                    >
-                      View job details
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </div>
                 </div>
               ) : (
                 <div className="rounded-xl border border-secondary-200 bg-white p-10 text-center">
@@ -493,7 +491,7 @@ export default function JobSearch() {
               <p className="mb-3 text-sm font-medium text-secondary-600">
                 {total} job{total !== 1 ? 's' : ''} found
               </p>
-              <div className="overflow-hidden rounded-xl border border-secondary-200 bg-white">
+              <div>
                 {allJobs.map((job) => (
                   <JobCard
                     key={job.id}

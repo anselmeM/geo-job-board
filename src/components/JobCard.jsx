@@ -67,9 +67,52 @@ const JobCard = memo(function JobCard({ job, selected = false, onSelect }) {
     </>
   )
 
+  const postedLabel = (() => {
+    if (!job.created_at) return ''
+    const days = Math.floor((Date.now() - new Date(job.created_at).getTime()) / 86400000)
+    if (Number.isNaN(days)) return ''
+    if (days <= 0) return 'today'
+    if (days === 1) return '1d'
+    return days >= 30 ? '30d+' : `${days}d`
+  })()
+  const rowLocation = job.location_city
+    ? `${job.location_city}${job.location_state ? `, ${job.location_state}` : ''}`
+    : job.job_type === 'remote'
+      ? 'Remote'
+      : ''
+  const rowContent = (
+    <>
+      <div className="flex items-start gap-2.5">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-secondary-200 bg-secondary-100 text-xs font-bold text-secondary-700"
+        >
+          {job.company_name?.charAt(0) || '?'}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-secondary-700">{job.company_name}</p>
+          <h3 className="mt-0.5 text-[15px] font-bold leading-snug text-secondary-900 transition-colors group-hover:text-primary-700">
+            {job.title}
+          </h3>
+        </div>
+      </div>
+      {rowLocation && <p className="mt-2 pl-[42px] text-sm text-secondary-500">{rowLocation}</p>}
+      {salary && <p className="mt-0.5 pl-[42px] text-sm text-secondary-600">{salary}</p>}
+      <div className="mt-2 flex items-center justify-between pl-[42px]">
+        <span className="text-xs font-medium capitalize text-primary-700">
+          {job.job_type === 'on-site' ? 'On Site' : job.job_type}
+        </span>
+        <span className="text-xs text-secondary-400">
+          {postedLabel ||
+            (job.application_deadline ? `Due ${formatPostedDate(job.application_deadline)}` : '')}
+        </span>
+      </div>
+    </>
+  )
+
   const className = onSelect
     ? `group block w-full border-b border-secondary-200 px-4 py-4 text-left transition-colors last:border-b-0 ${
-        selected ? 'bg-primary-100' : 'hover:bg-secondary-100'
+        selected ? 'bg-secondary-100' : 'hover:bg-secondary-100'
       }`
     : 'group block w-full rounded-xl border border-secondary-200 bg-white p-4 text-left transition-all hover:border-secondary-300 hover:shadow-sm'
 
@@ -84,7 +127,7 @@ const JobCard = memo(function JobCard({ job, selected = false, onSelect }) {
         aria-pressed={selected}
         className={className}
       >
-        {content}
+        {rowContent}
       </button>
     )
   }
