@@ -18,7 +18,7 @@ BEGIN;
 -- POSTGIS EXTENSION
 -- ============================================
 
-CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA extensions;
 
 -- ============================================
 -- RLS: RESUMES TABLE (candidate-only)
@@ -78,7 +78,7 @@ CREATE POLICY "Employers can view own jobs" ON public.jobs
 -- ============================================
 
 CREATE INDEX IF NOT EXISTS idx_jobs_geo ON public.jobs
-  USING GIST (ST_SetSRID(ST_MakePoint(longitude::double precision, latitude::double precision), 4326))
+  USING GIST (extensions.ST_SetSRID(extensions.ST_MakePoint(longitude::double precision, latitude::double precision), 4326))
   WHERE latitude IS NOT NULL AND longitude IS NOT NULL;
 
 COMMIT;

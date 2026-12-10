@@ -18,6 +18,7 @@ The SQL files should be executed in this specific order:
 6. **migrations/rls-hardening-postgis.sql** - Enables PostGIS + RLS hardening (requires PostGIS)
 7. **migrations/nearby_jobs_rpc.sql** - Radius search RPC (run AFTER PostGIS)
 8. **migrations/storage-setup.sql** - Creates storage buckets for resumes and company logos
+9. **migrations/perf-indexes.sql** - Covering indexes for foreign keys flagged by the performance advisor
 
 ## File Analysis
 

@@ -52,11 +52,14 @@ INSERT INTO storage.buckets (id, name, public, file_size_limit)
 VALUES ('companies', 'companies', true, 2097152);
 
 -- Storage policies for companies
+-- companyService uploads to logos/<employerId>/logo.<ext>, so the owner id
+-- is the second path segment.
 CREATE POLICY "Employers can upload company logos"
   ON storage.objects FOR INSERT
   WITH CHECK (
-    bucket_id = 'companies' 
-    AND auth.uid()::text = (storage.foldername(name))[1]
+    bucket_id = 'companies'
+    AND (storage.foldername(name))[1] = 'logos'
+    AND auth.uid()::text = (storage.foldername(name))[2]
   );
 
 CREATE POLICY "Anyone can view company logos"
@@ -67,5 +70,6 @@ CREATE POLICY "Employers delete own logos"
   ON storage.objects FOR DELETE
   USING (
     bucket_id = 'companies'
-    AND auth.uid()::text = (storage.foldername(name))[1]
+    AND (storage.foldername(name))[1] = 'logos'
+    AND auth.uid()::text = (storage.foldername(name))[2]
   );

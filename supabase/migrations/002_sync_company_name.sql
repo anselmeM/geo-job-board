@@ -13,15 +13,15 @@
 -- For now, add a trigger that keeps company_name in sync with companies.name
 -- so existing queries keep working while new code uses the JOIN.
 
-CREATE OR REPLACE FUNCTION sync_company_name()
+CREATE OR REPLACE FUNCTION public.sync_company_name()
 RETURNS TRIGGER AS $$
 BEGIN
   SELECT name INTO NEW.company_name
-  FROM companies
+  FROM public.companies
   WHERE id = NEW.company_id;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = public;
 
 CREATE OR REPLACE TRIGGER trg_sync_company_name
   BEFORE INSERT OR UPDATE OF company_id ON jobs
