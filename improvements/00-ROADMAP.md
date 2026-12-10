@@ -67,7 +67,7 @@ Master tracker for all planned improvements. Check off items as they're complete
 | 51  | Deploy to production host with domain + env   | DevOps       | 🔴       | ⬜     |
 | 52  | Replace demo seed content with real listings  | Data         | 🔴       | ⬜     |
 | 53  | Legal review of Privacy Policy / Terms        | Security     | 🟡       | ⬜     |
-| 54  | Mobile apply flow in /mobile job detail       | UX           | 🟡       | ⬜     |
+| 54  | Mobile apply flow in /mobile job detail       | UX           | 🟡       | ✅     |
 | 55  | Mobile chat backend (messages + RLS + UI)     | Data         | 🟡       | ⬜     |
 | 56  | Real mobile resume upload (replace fake flow) | UX           | 🟡       | ⬜     |
 | 57  | Email notifications (application + status)    | Data         | 🟡       | ⬜     |

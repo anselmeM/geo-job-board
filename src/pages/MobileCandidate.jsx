@@ -5,16 +5,20 @@ import {
   ArrowLeft,
   Building2,
   Briefcase,
+  Check,
   ChevronRight,
   DollarSign,
+  FileText,
   Loader,
   LogOut,
   MapPin,
   MessageCircle,
   Search,
+  Send,
   Settings,
   Upload,
   User,
+  X,
 } from 'lucide-react'
 import { OnboardingFlow } from '../components/mobile/OnboardingFlow'
 import { BottomDrawer } from '../components/mobile/BottomDrawer'
@@ -26,8 +30,9 @@ import {
   InterviewPreFlightModal,
   SettingsModal,
 } from '../components/mobile/Modals'
-import { useJobs, useSavedJobs } from '../hooks/useJobs'
+import { useJobs, useSavedJobs, useSubmitApplication } from '../hooks/useJobs'
 import { useCandidateApplications } from '../hooks/useAnalytics'
+import { useResumes } from '../hooks/useResumes'
 import { formatSalary, formatPostedDate } from '../utils/format'
 
 export default function MobileCandidatePage() {
@@ -50,13 +55,61 @@ export default function MobileCandidatePage() {
   const [interviewApp, setInterviewApp] = useState(null)
   const [showSettingsModal, setShowSettingsModal] = useState(false)
   const [activeChat, setActiveChat] = useState(null)
+  const [selectedJob, setSelectedJob] = useState(null)
+  const [applyStage, setApplyStage] = useState('details')
+  const [selectedResume, setSelectedResume] = useState('')
+  const [coverLetter, setCoverLetter] = useState('')
+  const [localAppliedIds, setLocalAppliedIds] = useState([])
 
   // Real data
   const { data: jobsData, isLoading: jobsLoading } = useJobs({}, 1)
   const { data: candidateApplications = [], isLoading: applicationsLoading } =
     useCandidateApplications()
   const { data: savedJobs = [] } = useSavedJobs()
+  const { data: resumes = [] } = useResumes()
+  const submitApplication = useSubmitApplication()
   const jobs = jobsData?.jobs ?? []
+
+  const appliedJobIds = new Set([
+    ...candidateApplications.map((app) => app.job_id || app.job?.id).filter(Boolean),
+    ...localAppliedIds,
+  ])
+  const selectedApplied = selectedJob ? appliedJobIds.has(selectedJob.id) : false
+
+  function openJob(job) {
+    setSelectedJob(job)
+    setApplyStage('details')
+  }
+
+  function closeJobSheet() {
+    setSelectedJob(null)
+    setApplyStage('details')
+  }
+
+  function openApplyForm() {
+    setSelectedResume(resumes.find((resume) => resume.is_primary)?.id || resumes[0]?.id || '')
+    setCoverLetter('')
+    setApplyStage('apply')
+  }
+
+  async function handleSubmitApplication() {
+    if (!selectedJob) return
+    try {
+      await submitApplication.mutateAsync({
+        job_id: selectedJob.id,
+        cover_letter: coverLetter || null,
+        ...(selectedResume && { resume_id: selectedResume }),
+      })
+      setLocalAppliedIds((prev) =>
+        prev.includes(selectedJob.id) ? prev : [...prev, selectedJob.id],
+      )
+      setApplyStage('details')
+      toast.success('Application submitted!')
+    } catch (err) {
+      console.error('Error submitting application:', err)
+      toast.error(err?.message || 'Failed to submit application. Please try again.')
+    }
+  }
 
   // Map-friendly projection of real jobs (only the ones with coordinates).
   const mapJobs = jobs
@@ -314,9 +367,11 @@ export default function MobileCandidatePage() {
                 </div>
               ) : (
                 jobs.map((job) => (
-                  <div
+                  <button
                     key={job.id}
-                    className="p-4 bg-secondary-800/50 rounded-xl hover:bg-secondary-800 transition-colors cursor-pointer"
+                    type="button"
+                    onClick={() => openJob(job)}
+                    className="block w-full p-4 bg-secondary-800/50 rounded-xl hover:bg-secondary-800 transition-colors text-left"
                   >
                     <div className="flex justify-between items-start">
                       <div>
@@ -336,7 +391,7 @@ export default function MobileCandidatePage() {
                         {formatSalary(job, 'Not listed')}
                       </span>
                     </div>
-                  </div>
+                  </button>
                 ))
               )}
             </div>
@@ -370,6 +425,138 @@ export default function MobileCandidatePage() {
           })}
         </div>
       </div>
+
+      {selectedJob && (
+        <div className="fixed inset-0 z-50 flex items-end bg-black/80 backdrop-blur-sm">
+          <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-secondary-800 bg-secondary-900 p-6 animate-slide-up">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm text-secondary-400">{selectedJob.company_name}</p>
+                <h3 className="mt-1 text-xl font-bold text-secondary-50">{selectedJob.title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={closeJobSheet}
+                aria-label="Close job details"
+                className="shrink-0 text-secondary-400 transition-colors hover:text-secondary-50"
+              >
+                <X className="h-6 w-6" />
+              </button>
+            </div>
+
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary-400">
+              <span>
+                {[selectedJob.location_city, selectedJob.location_state]
+                  .filter(Boolean)
+                  .join(', ') || selectedJob.location_country}
+              </span>
+              <span aria-hidden="true">•</span>
+              <span>{formatSalary(selectedJob, 'Salary not listed')}</span>
+              <span aria-hidden="true">•</span>
+              <span className="capitalize">
+                {selectedJob.job_type === 'on-site' ? 'On Site' : selectedJob.job_type}
+              </span>
+            </p>
+
+            {applyStage === 'apply' ? (
+              <div className="mt-6 space-y-4">
+                {resumes.length > 0 && (
+                  <div>
+                    <label
+                      htmlFor="mobile-apply-resume"
+                      className="mb-2 block text-sm font-medium text-secondary-50"
+                    >
+                      <FileText className="mr-1 inline h-4 w-4" aria-hidden="true" />
+                      Attach resume (optional)
+                    </label>
+                    <select
+                      id="mobile-apply-resume"
+                      value={selectedResume}
+                      onChange={(e) => setSelectedResume(e.target.value)}
+                      className="w-full rounded-xl border border-secondary-700 bg-secondary-800 px-4 py-3 text-secondary-50 focus:border-primary-500 focus:outline-none"
+                    >
+                      <option value="">No resume attached</option>
+                      {resumes.map((resume) => (
+                        <option key={resume.id} value={resume.id}>
+                          {resume.filename} {resume.is_primary ? '(Primary)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label
+                    htmlFor="mobile-apply-cover"
+                    className="mb-2 block text-sm font-medium text-secondary-50"
+                  >
+                    Cover letter (optional)
+                  </label>
+                  <textarea
+                    id="mobile-apply-cover"
+                    rows={4}
+                    value={coverLetter}
+                    onChange={(e) => setCoverLetter(e.target.value)}
+                    placeholder="Tell the employer why you're a great fit..."
+                    className="w-full rounded-xl border border-secondary-700 bg-secondary-800 px-4 py-3 text-secondary-50 placeholder-secondary-500 focus:border-primary-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setApplyStage('details')}
+                    className="flex-1 rounded-xl border border-secondary-700 py-3 font-semibold text-secondary-50 transition-colors hover:bg-secondary-800"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSubmitApplication}
+                    disabled={submitApplication.isPending}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary-600 py-3 font-semibold text-white transition-colors hover:bg-primary-500 disabled:opacity-50"
+                  >
+                    {submitApplication.isPending ? (
+                      <>
+                        <Loader className="h-5 w-5 animate-spin" aria-hidden="true" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-5 w-5" aria-hidden="true" />
+                        Submit application
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {selectedJob.description && (
+                  <p className="mt-4 whitespace-pre-line leading-relaxed text-secondary-300">
+                    {selectedJob.description}
+                  </p>
+                )}
+                {selectedApplied ? (
+                  <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-primary-500/30 bg-primary-500/15 p-4 font-medium text-primary-300">
+                    <Check className="h-5 w-5" aria-hidden="true" />
+                    You&apos;ve applied to this job
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={openApplyForm}
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 py-3.5 font-semibold text-white transition-colors hover:bg-primary-500"
+                  >
+                    <Send className="h-5 w-5" aria-hidden="true" />
+                    Apply now
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       <ResumeUploadModal isOpen={showResumeModal} onClose={() => setShowResumeModal(false)} />
 
