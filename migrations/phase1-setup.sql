@@ -111,7 +111,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- Create trigger
 DROP TRIGGER IF EXISTS application_status_trigger ON public.applications;
