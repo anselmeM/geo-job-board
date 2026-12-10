@@ -247,6 +247,29 @@ The repo ships header configs for the common static hosts:
 The CSP is defined twice on purpose: as an HTTP header (where supported) and as
 a meta tag in `index.html` (fallback for hosts without header config).
 
+### SPA routing and caching
+
+The app uses client-side routing, so every host must serve `index.html` for
+unknown paths:
+
+- `vercel.json` - `rewrites` send unmatched paths to `/index.html`
+- `public/_redirects` - the equivalent for Netlify / Cloudflare Pages
+- **S3+CloudFront** - set the distribution's error document (403/404) to
+  `/index.html` with a 200 response
+
+Hashed files under `/assets/*` are cached for a year (`immutable`), while
+`index.html` is revalidated on every visit. Both configs ship these rules.
+
+### Pre-deploy checklist
+
+1. `npm ci && npm run build` succeeds.
+2. `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set for the target
+   environment (they are embedded at build time, not read at runtime).
+3. Supabase Auth redirect URLs allow the production domain.
+4. Deep links such as `/jobs/<id>` load directly after deploy.
+5. The browser console shows no CSP violations on `/`, `/jobs`, and
+   `/mobile`.
+
 ## CI Pipeline
 
 GitHub Actions runs on every push and PR to `main`:
