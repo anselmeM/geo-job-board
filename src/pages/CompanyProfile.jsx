@@ -205,7 +205,7 @@ export default function CompanyProfile() {
                 required
                 value={formData.name}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-secondary-300 rounded-xl bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-2 border border-secondary-300 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 placeholder="Enter company name"
               />
             </div>
@@ -223,7 +223,7 @@ export default function CompanyProfile() {
                 rows={4}
                 value={formData.description}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-secondary-300 rounded-xl bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-2 border border-secondary-300 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 placeholder="Tell candidates about your company..."
               />
             </div>
@@ -242,7 +242,7 @@ export default function CompanyProfile() {
                 name="website"
                 value={formData.website}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-secondary-300 rounded-xl bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-2 border border-secondary-300 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 placeholder="https://example.com"
               />
             </div>
@@ -264,7 +264,7 @@ export default function CompanyProfile() {
                 name="size"
                 value={formData.size}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-secondary-300 rounded-xl bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-2 border border-secondary-300 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
               >
                 <option value="">Select company size</option>
                 {COMPANY_SIZES.map((size) => (
@@ -286,7 +286,7 @@ export default function CompanyProfile() {
                     key={industry}
                     type="button"
                     onClick={() => handleIndustryToggle(industry)}
-                    className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                       formData.industry.includes(industry)
                         ? 'bg-primary-100 text-primary-700 border border-primary-300'
                         : 'bg-secondary-100 text-secondary-700 border border-secondary-200 hover:border-secondary-300'
@@ -305,7 +305,7 @@ export default function CompanyProfile() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 text-white font-medium rounded-full hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {saving ? (
               <>

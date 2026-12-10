@@ -57,7 +57,7 @@ export default function CandidateDashboard() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary-700">Candidate</p>
+      <p className="text-sm font-medium text-primary-700">Candidate</p>
       <h1 className="mt-2 text-3xl sm:text-4xl text-secondary-900 mb-8">My Dashboard</h1>
 
       <div className="grid gap-10">
@@ -65,9 +65,7 @@ export default function CandidateDashboard() {
         <section>
           <div className="flex items-center gap-2 mb-4">
             <FileText className="h-4 w-4 text-primary-600" />
-            <h2 className="font-mono text-xs uppercase tracking-wider text-secondary-600">
-              My Resumes
-            </h2>
+            <h2 className="text-lg font-semibold text-secondary-900">My Resumes</h2>
           </div>
 
           <div className="bg-white rounded-2xl border border-secondary-200 p-6">
@@ -101,9 +99,7 @@ export default function CandidateDashboard() {
         <section>
           <div className="flex items-center gap-2 mb-4">
             <Heart className="h-4 w-4 text-primary-600" />
-            <h2 className="font-mono text-xs uppercase tracking-wider text-secondary-600">
-              Saved Jobs
-            </h2>
+            <h2 className="text-lg font-semibold text-secondary-900">Saved Jobs</h2>
           </div>
 
           {savedJobs.length === 0 ? (
@@ -152,9 +148,7 @@ export default function CandidateDashboard() {
         <section>
           <div className="flex items-center gap-2 mb-4">
             <Send className="h-4 w-4 text-primary-600" />
-            <h2 className="font-mono text-xs uppercase tracking-wider text-secondary-600">
-              My Applications
-            </h2>
+            <h2 className="text-lg font-semibold text-secondary-900">My Applications</h2>
           </div>
 
           {appliedJobs.length === 0 ? (
@@ -195,7 +189,7 @@ export default function CandidateDashboard() {
                       </div>
                     </div>
                     <span
-                      className={`px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide rounded-full ring-1 ring-inset ${
+                      className={`px-2 py-0.5 text-xs font-medium rounded-md ring-1 ring-inset ${
                         STATUS_STYLES[job.application_status] || STATUS_STYLES.pending
                       }`}
                     >

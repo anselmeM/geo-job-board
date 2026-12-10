@@ -302,7 +302,7 @@ export default function JobDetail() {
           ) : isCandidate && user ? (
             <button
               onClick={() => setShowApplyModal(true)}
-              className="w-full flex justify-center items-center gap-2 py-3 px-6 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
+              className="w-full flex justify-center items-center gap-2 py-3 px-6 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
             >
               <Send className="h-5 w-5" />
               Apply Now
@@ -310,7 +310,7 @@ export default function JobDetail() {
           ) : isCandidate ? (
             <Link
               to="/login"
-              className="block w-full text-center py-3 px-6 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
+              className="block w-full text-center py-3 px-6 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
             >
               Sign in to Apply
             </Link>

@@ -3,7 +3,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { ArrowUpRight, Briefcase, Search, User } from 'lucide-react'
 
 const CARD =
-  'group bg-white rounded-2xl border border-secondary-200 p-6 text-left transition-all hover:border-secondary-400 hover:shadow-md'
+  'group bg-white rounded-xl border border-secondary-200 p-6 text-left transition-all hover:border-secondary-400 hover:shadow-md'
 
 function ActionCard({ index, icon: Icon, title, body, onClick }) {
   return (
@@ -12,7 +12,7 @@ function ActionCard({ index, icon: Icon, title, body, onClick }) {
         <div className="rounded-xl bg-primary-50 p-3">
           <Icon className="h-6 w-6 text-primary-600" />
         </div>
-        <span className="font-mono text-[11px] text-secondary-400">{index}</span>
+        <span className="text-sm font-semibold text-secondary-400">{index}</span>
       </div>
       <h2 className="mt-4 flex items-center gap-2 text-lg font-semibold text-secondary-900 group-hover:text-primary-700 transition-colors">
         {title}
@@ -29,12 +29,12 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary-700">Workspace</p>
+      <p className="text-sm font-medium text-primary-700">Workspace</p>
       <h1 className="mt-2 text-4xl sm:text-5xl text-secondary-900">
         Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}!
       </h1>
-      <p className="mt-2 font-mono text-xs uppercase tracking-wider text-secondary-500">
-        Signed in as a {profile?.role}
+      <p className="mt-2 text-sm text-secondary-500">
+        Signed in as {profile?.role === 'employer' ? 'an employer' : 'a candidate'}
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

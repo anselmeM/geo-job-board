@@ -52,13 +52,13 @@ export default function EmployerDashboard() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex flex-wrap justify-between items-end gap-4 mb-8">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary-700">Employer</p>
+          <p className="text-sm font-medium text-primary-700">Employer</p>
           <h1 className="mt-2 text-3xl sm:text-4xl text-secondary-900">My Job Listings</h1>
           <p className="mt-1 text-secondary-600">Manage your posted jobs</p>
         </div>
         <button
           onClick={() => navigate('/jobs/new')}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
         >
           <Plus className="h-5 w-5" />
           Post New Job
@@ -74,7 +74,7 @@ export default function EmployerDashboard() {
           <p className="text-secondary-600 mt-1 mb-4">Start by posting your first job listing</p>
           <button
             onClick={() => navigate('/jobs/new')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
           >
             <Plus className="h-5 w-5" />
             Post a Job
@@ -92,7 +92,7 @@ export default function EmployerDashboard() {
                   <div className="flex flex-wrap items-center gap-3">
                     <h2 className="text-lg font-semibold text-secondary-900">{job.title}</h2>
                     <span
-                      className={`px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide rounded-full ring-1 ring-inset ${
+                      className={`px-2 py-0.5 text-xs font-medium rounded-md ring-1 ring-inset ${
                         job.is_active
                           ? 'bg-emerald-50 text-emerald-800 ring-emerald-200'
                           : 'bg-secondary-100 text-secondary-600 ring-secondary-300'

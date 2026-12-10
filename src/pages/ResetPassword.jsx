@@ -108,7 +108,7 @@ export default function ResetPassword() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pl-10 pr-12 px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                  className="block w-full pl-10 pr-12 px-4 py-3 border border-secondary-300 rounded-lg bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                   placeholder="••••••••"
                 />
                 <button
@@ -144,7 +144,7 @@ export default function ResetPassword() {
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="block w-full pl-10 px-4 py-3 border border-secondary-300 rounded-xl bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                  className="block w-full pl-10 px-4 py-3 border border-secondary-300 rounded-lg bg-white shadow-sm focus:ring-primary-500 focus:border-primary-500"
                   placeholder="••••••••"
                 />
               </div>
@@ -154,7 +154,7 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-full shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-lg shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {loading ? (
               <>

@@ -83,7 +83,7 @@ export function ResumeCard({ resume, onDelete, onSetPrimary, showPrimary = true 
         {showPrimary && (
           <>
             {resume.is_primary ? (
-              <span className="flex items-center gap-1 font-mono text-[11px] uppercase tracking-wide text-emerald-700">
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-primary-700">
                 <Check className="w-4 h-4" />
                 Primary
               </span>

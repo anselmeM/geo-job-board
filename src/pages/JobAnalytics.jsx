@@ -20,7 +20,7 @@ import { formatPostedDate } from '../utils/format'
 // Window shown in the views timeline (used by both the query and the label).
 const VIEWS_TIMELINE_DAYS = 14
 
-const METRIC_CARD = 'bg-white rounded-2xl border border-secondary-200 p-6'
+const METRIC_CARD = 'bg-white rounded-xl border border-secondary-200 p-6'
 
 function MetricCard({ icon: Icon, label, value }) {
   return (
@@ -30,10 +30,8 @@ function MetricCard({ icon: Icon, label, value }) {
           <Icon className="w-5 h-5 text-primary-600" />
         </div>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-secondary-500">
-            {label}
-          </p>
-          <p className="font-display text-3xl text-secondary-900">{value}</p>
+          <p className="text-xs font-medium text-secondary-500">{label}</p>
+          <p className="text-3xl font-bold text-secondary-900">{value}</p>
         </div>
       </div>
     </div>
@@ -123,7 +121,7 @@ export default function JobAnalytics() {
           Back to Jobs
         </button>
 
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary-700">Analytics</p>
+        <p className="text-sm font-medium text-primary-700">Analytics</p>
         <h1 className="mt-2 text-3xl sm:text-4xl text-secondary-900">{job.title}</h1>
         <div className="flex items-center gap-2 text-secondary-600 mt-2">
           <span>{job.company_name}</span>
@@ -157,7 +155,7 @@ export default function JobAnalytics() {
             </h2>
           </div>
           <SimpleLineChart data={timeline} dataKey="views" color="var(--color-primary-500)" />
-          <div className="flex justify-between mt-3 font-mono text-[11px] text-secondary-500">
+          <div className="flex justify-between mt-3 text-xs text-secondary-500">
             <span>{timeline[0]?.date}</span>
             <span>{timeline[timeline.length - 1]?.date}</span>
           </div>
@@ -170,31 +168,23 @@ export default function JobAnalytics() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="text-center p-4 bg-accent-500/10 rounded-xl">
-            <p className="font-display text-3xl text-accent-600">{statusBreakdown.pending}</p>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-600">
-              Pending
-            </p>
+            <p className="text-3xl font-bold text-accent-600">{statusBreakdown.pending}</p>
+            <p className="text-xs font-medium text-secondary-600">Pending</p>
           </div>
 
           <div className="text-center p-4 bg-secondary-100 rounded-xl">
-            <p className="font-display text-3xl text-secondary-800">{statusBreakdown.viewed}</p>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-600">
-              Viewed
-            </p>
+            <p className="text-3xl font-bold text-secondary-800">{statusBreakdown.viewed}</p>
+            <p className="text-xs font-medium text-secondary-600">Viewed</p>
           </div>
 
           <div className="text-center p-4 bg-emerald-50 rounded-xl">
-            <p className="font-display text-3xl text-emerald-700">{statusBreakdown.accepted}</p>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-600">
-              Accepted
-            </p>
+            <p className="text-3xl font-bold text-emerald-700">{statusBreakdown.accepted}</p>
+            <p className="text-xs font-medium text-secondary-600">Accepted</p>
           </div>
 
           <div className="text-center p-4 bg-primary-50 rounded-xl">
-            <p className="font-display text-3xl text-primary-700">{statusBreakdown.rejected}</p>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-600">
-              Rejected
-            </p>
+            <p className="text-3xl font-bold text-primary-700">{statusBreakdown.rejected}</p>
+            <p className="text-xs font-medium text-secondary-600">Rejected</p>
           </div>
         </div>
       </div>
@@ -273,16 +263,12 @@ export default function JobAnalytics() {
 
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-500">
-              Job Type
-            </p>
+            <p className="text-xs font-medium text-secondary-500">Job Type</p>
             <p className="font-medium text-secondary-900 capitalize">{job.job_type}</p>
           </div>
 
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-500">
-              Salary Range
-            </p>
+            <p className="text-xs font-medium text-secondary-500">Salary Range</p>
             <p className="font-medium text-secondary-900">
               {job.salary_min && job.salary_max
                 ? `$${job.salary_min.toLocaleString()} - $${job.salary_max.toLocaleString()} ${job.salary_currency}`
@@ -291,16 +277,12 @@ export default function JobAnalytics() {
           </div>
 
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-500">
-              Posted
-            </p>
+            <p className="text-xs font-medium text-secondary-500">Posted</p>
             <p className="font-medium text-secondary-900">{formatPostedDate(job.created_at)}</p>
           </div>
 
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-secondary-500">
-              Deadline
-            </p>
+            <p className="text-xs font-medium text-secondary-500">Deadline</p>
             <p className="font-medium text-secondary-900">
               {job.application_deadline ? formatPostedDate(job.application_deadline) : 'None'}
             </p>

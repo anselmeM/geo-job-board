@@ -9,7 +9,7 @@ export default function SavedSearchList({ searches, onDelete, onRun }) {
 
   return (
     <div className="bg-white rounded-2xl border border-secondary-200 p-4">
-      <h3 className="font-mono text-xs uppercase tracking-wider text-secondary-600 mb-3 flex items-center gap-2">
+      <h3 className="text-sm font-semibold text-secondary-900 mb-3 flex items-center gap-2">
         <Search className="w-4 h-4" />
         Saved Searches
       </h3>
