@@ -5,6 +5,7 @@ import { useToast } from '../contexts/ToastContext'
 import {
   MapPin,
   LogOut,
+  LogIn,
   User,
   Briefcase,
   Search,
@@ -46,7 +47,7 @@ export default function Navbar() {
               <Link
                 to="/jobs"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
+                className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
               >
                 <Search className="h-5 w-5" />
                 <span>Find Jobs</span>
@@ -54,7 +55,7 @@ export default function Navbar() {
               <Link
                 to="/saved"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
+                className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
               >
                 <Heart className="h-5 w-5" />
                 <span>Saved</span>
@@ -67,7 +68,7 @@ export default function Navbar() {
               <Link
                 to="/dashboard"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
+                className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
               >
                 <Briefcase className="h-5 w-5" />
                 <span>My Jobs</span>
@@ -75,7 +76,7 @@ export default function Navbar() {
               <Link
                 to="/company"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
+                className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
               >
                 <Building2 className="h-5 w-5" />
                 <span>Company</span>
@@ -87,7 +88,7 @@ export default function Navbar() {
             <Link
               to="/dashboard"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 text-secondary-700 hover:text-primary-700 px-3 py-2 transition-colors"
+              className="flex items-center gap-2 font-medium text-secondary-700 hover:text-secondary-900 px-3 py-2 transition-colors"
             >
               <User className="h-5 w-5" />
               <span>Dashboard</span>
@@ -120,18 +121,33 @@ export default function Navbar() {
       ) : (
         <>
           <Link
-            to="/login"
+            to="/jobs"
             onClick={() => setMobileOpen(false)}
-            className="text-secondary-600 hover:text-secondary-900 px-3 py-2 font-medium transition-colors"
+            className="text-secondary-700 hover:text-secondary-900 px-3 py-2 font-medium transition-colors"
           >
-            Sign in
+            Jobs
           </Link>
           <Link
             to="/register"
             onClick={() => setMobileOpen(false)}
-            className="bg-primary-600 text-white px-4 py-2 rounded-full font-medium hover:bg-primary-700 transition-colors text-center"
+            className="text-secondary-700 hover:text-secondary-900 px-3 py-2 font-medium transition-colors"
+          >
+            For employers
+          </Link>
+          <Link
+            to="/register"
+            onClick={() => setMobileOpen(false)}
+            className="bg-primary-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-primary-700 transition-colors text-center"
           >
             Get Started
+          </Link>
+          <Link
+            to="/login"
+            onClick={() => setMobileOpen(false)}
+            className="inline-flex items-center justify-center gap-2 bg-secondary-900 text-white px-4 py-2 rounded-lg font-semibold hover:bg-secondary-800 transition-colors text-center"
+          >
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            Sign in
           </Link>
         </>
       )}
@@ -141,7 +157,7 @@ export default function Navbar() {
   return (
     <nav
       aria-label="Main"
-      className="sticky top-0 z-40 bg-secondary-50/95 backdrop-blur border-b border-secondary-200"
+      className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-secondary-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
@@ -149,7 +165,7 @@ export default function Navbar() {
           <div className="flex items-center">
             <Link to="/" className="flex items-center gap-2">
               <MapPin className="h-5 w-5 text-primary-600" />
-              <span className="font-display text-2xl text-secondary-900">GeoJobs</span>
+              <span className="text-xl font-bold tracking-tight text-primary-700">GeoJobs</span>
             </Link>
           </div>
 

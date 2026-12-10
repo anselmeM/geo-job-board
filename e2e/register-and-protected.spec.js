@@ -11,7 +11,7 @@ test.describe('Register Page', () => {
 
     await expect(page.getByRole('heading', { name: /create.*account/i })).toBeVisible()
     await expect(page.getByText(/job seeker/i)).toBeVisible()
-    await expect(page.getByText(/employer/i)).toBeVisible()
+    await expect(page.getByRole('button', { name: /employer/i })).toBeVisible()
   })
 
   test('role selection toggles between candidate and employer', async ({ page }) => {

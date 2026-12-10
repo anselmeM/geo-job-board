@@ -9,19 +9,25 @@ test.describe('Landing Page', () => {
   test('renders hero section with headline and CTA buttons', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Find jobs by')
-    await expect(page.getByText('location', { exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Find a job that fits where you live',
+    )
+    await expect(page.getByText(/location-based roles/i)).toBeVisible()
 
-    const getStarted = page.locator('#main-content').getByRole('link', { name: /get started/i })
+    const getStarted = page
+      .locator('#main-content')
+      .getByRole('link', { name: /create free account/i })
     const browseJobs = page.getByRole('link', { name: /browse jobs/i })
     await expect(getStarted).toBeVisible()
     await expect(browseJobs).toBeVisible()
   })
 
-  test('renders "How GeoJobs Works" features section', async ({ page }) => {
+  test('renders features section', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('heading', { name: /how geojobs works/i })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: /everything you need to get hired/i }),
+    ).toBeVisible()
   })
 
   test('Get Started link navigates to /register', async ({ page }) => {
